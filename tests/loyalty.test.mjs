@@ -154,6 +154,34 @@ test("confirmation consumes an exact hold and cancellation restores the original
   assert.equal(b.loyaltyRedemptionState, "released");
   assert.equal(writes.filter((w) => w.v.kind === "restore").length, 1);
 });
+test("approval after the hold rechecks that the quoted credits are still free", () => {
+  const previous = {
+    id:"released", reference:"AR-RELEASED", expiresAt:now-1, loyaltyCredits:600,
+    loyaltyRedemptionState:"reserved", loyaltyAllocations:[{owner:"guest",credits:600}],
+  };
+  for (const active of [0,500]) {
+    const row = {balance:1000,version:1,holds:{
+      released:{credits:600,expiresAt:now-1},
+      ...(active ? {other:{credits:active,expiresAt:now+10_000}} : {}),
+    }};
+    const prepared = {now,owner:"guest",wallets:new Map([["guest",{ref:{},row}]])};
+    const writes = [];
+    const tx = {create:(r,entry)=>writes.push(entry),set:()=>{}};
+    const booking = {...previous};
+    const approve = () => commitLoyalty(tx,{collection:()=>({doc:()=>({})})},prepared,
+      {booking, previous, operation:"booking-action",input:{action:"approve"}});
+    if (active) {
+      assert.throws(approve,/INSUFFICIENT_LOYALTY_CREDITS/);
+      assert.equal(row.balance,1000);
+    } else {
+      approve();
+      assert.equal(row.balance,400);
+      assert.equal(booking.loyaltyRedemptionState,"redeemed");
+      assert.equal(writes.find(entry=>entry.kind==="redeem").reservedDelta,0);
+    }
+  }
+});
+
 test("nightly reward uses the check-in rate snapshot and no-show never awards a night or restores a confirmed redemption", () => {
   for (const rate of [100, 200, 300]) {
     const rows = [],

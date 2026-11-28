@@ -358,10 +358,13 @@ test("production date changes, expiry, loyalty, contact and cursor boundaries us
     (await call(peer, "guest-contact", { id: created.id })).httpStatus,
     404,
   );
-  // Delayed housekeeping must never keep an expired pending room occupied.
+  // A released hold frees the room while the original request stays open.
   const expired = {
     ...created,
     id: randomUUID(),
+    reference: "AR-REVIEW-OLD",
+    deskAttention: "new",
+    deskDeadline: Date.now() - 1000,
     owner: peer.localId,
     units: ["cottage-1"],
     status: "pending_approval",
@@ -376,17 +379,18 @@ test("production date changes, expiry, loyalty, contact and cursor boundaries us
       .collection("aroha_booking_days")
       .doc(d)
       .set({ date: d, entries: { [expired.id]: expired } });
-  assert.equal(
-    (
-      await call(
-        owner,
-        "booking-action",
-        { id: expired.id, expectedVersion: 1, action: "approve" },
-        { admin: true },
-      )
-    ).httpStatus,
-    409,
-  );
+  assert.equal((await call(owner, "reservation-detail", { id:expired.id }, { admin:true })).status, "pending_approval");
+  const desk = await fetch(base + "/platform", {
+    method: "POST",
+    headers: {
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + owner.idToken,
+      "Idempotency-Key":randomUUID(),
+    },
+    body: JSON.stringify({operation:"searchHostReservations",input:{view:"review",reference:expired.reference}}),
+  });
+  assert.equal(desk.status, 200);
+  assert.equal((await desk.json()).items[0].status, "pending_approval");
   const freshQuote = await call(peer, "quote", {
       ...pick,
       units: ["cottage-1"],
@@ -397,6 +401,21 @@ test("production date changes, expiry, loyalty, contact and cursor boundaries us
     !(await db.collection("aroha_booking_days").doc(pick.arrival).get()).data()
       .entries[expired.id],
   );
+  const conflictingApproval = await call(owner, "booking-action",
+    { id:expired.id, expectedVersion:1, action:"approve" }, { admin:true });
+  assert.equal(conflictingApproval.httpStatus, 409);
+  assert.equal(conflictingApproval.error.code, "AVAILABILITY_CHANGED");
+  const freeAfterHold = { ...expired, id:randomUUID(), reference:"AR-REVIEW-FREE", arrival:plus(day,12), departure:plus(day,13) };
+  await db.collection("aroha_bookings").doc(freeAfterHold.id).set(freeAfterHold);
+  assert.equal((await call(owner, "booking-action",
+    { id:freeAfterHold.id, expectedVersion:1, action:"approve" }, { admin:true })).status, "confirmed");
+  const ended = { ...expired, id:randomUUID(), reference:"AR-REVIEW-ENDED", arrival:plus(day,-6), departure:plus(day,-5) };
+  await db.collection("aroha_bookings").doc(ended.id).set(ended);
+  const endedApproval = await call(owner, "booking-action",
+    { id:ended.id, expectedVersion:1, action:"approve" }, { admin:true });
+  assert.equal(endedApproval.error.code,"VISIT_WINDOW_PASSED");
+  assert.equal((await call(owner, "booking-action",
+    { id:ended.id, expectedVersion:1, action:"decline" }, { admin:true })).status, "declined");
   // Only a committed completion grants the next credit, once.
   const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10),
     past = {

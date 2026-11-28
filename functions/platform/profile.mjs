@@ -31,13 +31,7 @@ export async function profileHandler({ tx, db, ctx, input }) {
       .where("owner", "in", ctx.ownerIds || [ctx.uid])
       .where("status", "in", ["pending_approval", "confirmed", "checked_in"]),
   );
-  if (
-    active.some(
-      (b) =>
-        ["confirmed", "checked_in"].includes(b.status) ||
-        (b.status === "pending_approval" && b.expiresAt > ctx.now),
-    )
-  )
+  if (active.length)
     fail("ACTIVE_RESERVATIONS_RETAIN_PROFILE", 409);
   const related = [];
   for (const owner of (ctx.ownerIds || [ctx.uid]).filter(

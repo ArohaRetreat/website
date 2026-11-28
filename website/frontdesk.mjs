@@ -125,12 +125,12 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
     const f=s.filter, rows=s.page?.items||[];
     const reviewing = s.view === "review", expired = s.view === "expired";
     const description = reviewing
-      ? "Review requests with an active hold, date changes and exclusive retreat offers."
+      ? "Review open requests, date changes and exclusive retreat offers."
       : expired
-        ? "These requests are available for reference after their hold ended."
+        ? "These requests were archived under the previous expiry policy."
         : "Open a guest’s booking to continue their visit.";
     const emptyTitle = reviewing ? "No requests awaiting review." : expired ? "No expired requests match." : "No bookings in this view.";
-    const emptyDescription = reviewing ? "Open Expired requests to find requests whose hold ended." : "Try another view or adjust your filters.";
+    const emptyDescription = reviewing ? "Find archived records in Expired requests." : "Try another view or adjust your filters.";
     const viewTabs = tab === "today" ? `<div class="task-tabs" role="group" aria-label="Today’s visits">${["arrivals","in_house","departures"].map((view)=>`<button type="button" data-desk-view="${view}" aria-pressed="${s.view === view}">${labels[view]}</button>`).join("")}</div>` : "";
     const requestTabs = tab === "overview" ? `<div class="task-tabs" role="group" aria-label="Request views">
       <button type="button" data-request-filter="" aria-pressed="${reviewing && !f.attention}">Active</button>
@@ -138,7 +138,7 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
       ${[["new","New requests"],["change","Date changes"],["offer","Offers"]].map(([value,label])=>`<button type="button" data-request-filter="${value}" aria-pressed="${reviewing && f.attention === value}">${label}</button>`).join("")}
       <button type="button" data-host-tab="offers">Promotions</button>
     </div>` : "";
-    target.innerHTML=`${viewTabs}${requestTabs}<section class="list-surface"><div class="list-top"><div><h2>${labels[s.view]}</h2><p>${description}</p></div><button class="ghost" data-refresh>Refresh</button></div><div class="toolbar"><button class="filter-trigger ${f.kind?'filtered':''}" data-filter="kind">Visit type ${f.kind?'· '+kinds[f.kind]:''}⌄</button><button class="filter-trigger ${f.arrivalFrom||f.arrivalThrough?'filtered':''}" data-filter="date">Arrival date ⌄</button>${s.view==='review'?`<button class="filter-trigger ${f.attention?'filtered':''}" data-filter="attention">Request type ⌄</button>`:s.view==='all'?`<button class="filter-trigger ${f.status?'filtered':''}" data-filter="status">Status ⌄</button>`:''}<span class="sort-trigger">${s.view==='review'?'Response deadline':'Arrival date'} ↑</span></div><div class="chip-line">${Object.entries(f).map(([k,v])=>`<button class="filter-chip" data-remove="${e(k)}">${e(kinds[v]||statuses[v]||attention[v]||(k==='reference'?'Reference: ':k==='arrivalFrom'?'From: ':'Through: ')+v)} ×</button>`).join('')}${Object.keys(f).length?'<button class="clear-filters" data-clear>Clear all</button>':''}</div><p role="status" data-desk-status>${s.page?'':'Loading bookings…'}</p><div data-desk-results ${busy?'aria-busy="true"':''}>${rows.length?`<table class="booking-table"><thead><tr>${['Guest','Visit','Dates',s.view==='review'?'To review':'Status','Total','Action'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(b=>`<tr><td><div class="guest-cell"><span class="avatar" aria-hidden="true">${e(b.guestName.slice(0,1))}</span><div><button class="name-button" data-desk-open="${e(b.id)}">${e(b.guestName)}</button><small>${e(b.reference)}</small></div></div></td><td><span class="cell-main">${kinds[b.kind]}</span><span class="cell-sub">${b.adults} adult(s)${b.childrenCount?' · '+b.childrenCount+' under 10':''}</span></td><td><span class="cell-main">${format(b.arrival)}</span><span class="cell-sub">${b.kind==='day'?'Day visit':'Through '+format(b.kind==='event'?new Date(Date.parse(b.departure+'T00:00:00Z')-86400000).toISOString().slice(0,10):b.departure)}</span></td><td><span class="badge ${b.attention==='change'?'purple':b.status==='confirmed'?'green':''}">${e(attention[b.attention]||statuses[b.status])}</span></td><td class="money">${money(b.totalPaise)}</td><td><button class="row-action" data-desk-open="${e(b.id)}">${s.view==='review'?'Review':s.view==='arrivals'?'Check in':'Open'} →</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty-state"><h3>${s.page?emptyTitle:'Loading your workspace…'}</h3><p>${s.page?emptyDescription:''}</p></div>`}</div><div class="table-footer"><span>Page ${s.stack.length+1}${s.page?' · '+rows.length+' bookings':''}</span><div class="pagination"><button data-previous ${!s.stack.length||busy?'disabled':''}>← Previous</button><button data-next ${!s.page?.nextCursor||busy?'disabled':''}>Next →</button></div></div></section>`;
+    target.innerHTML=`${viewTabs}${requestTabs}<section class="list-surface"><div class="list-top"><div><h2>${labels[s.view]}</h2><p>${description}</p></div><button class="ghost" data-refresh>Refresh</button></div><div class="toolbar"><button class="filter-trigger ${f.kind?'filtered':''}" data-filter="kind">Visit type ${f.kind?'· '+kinds[f.kind]:''}⌄</button><button class="filter-trigger ${f.arrivalFrom||f.arrivalThrough?'filtered':''}" data-filter="date">Arrival date ⌄</button>${s.view==='review'?`<button class="filter-trigger ${f.attention?'filtered':''}" data-filter="attention">Request type ⌄</button>`:s.view==='all'?`<button class="filter-trigger ${f.status?'filtered':''}" data-filter="status">Status ⌄</button>`:''}<span class="sort-trigger">${s.view==='review'?'Hold deadline':'Arrival date'} ↑</span></div><div class="chip-line">${Object.entries(f).map(([k,v])=>`<button class="filter-chip" data-remove="${e(k)}">${e(kinds[v]||statuses[v]||attention[v]||(k==='reference'?'Reference: ':k==='arrivalFrom'?'From: ':'Through: ')+v)} ×</button>`).join('')}${Object.keys(f).length?'<button class="clear-filters" data-clear>Clear all</button>':''}</div><p role="status" data-desk-status>${s.page?'':'Loading bookings…'}</p><div data-desk-results ${busy?'aria-busy="true"':''}>${rows.length?`<table class="booking-table"><thead><tr>${['Guest','Visit','Dates',s.view==='review'?'To review':'Status','Total','Action'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(b=>`<tr><td><div class="guest-cell"><span class="avatar" aria-hidden="true">${e(b.guestName.slice(0,1))}</span><div><button class="name-button" data-desk-open="${e(b.id)}">${e(b.guestName)}</button><small>${e(b.reference)}</small></div></div></td><td><span class="cell-main">${kinds[b.kind]}</span><span class="cell-sub">${b.adults} adult(s)${b.childrenCount?' · '+b.childrenCount+' under 10':''}</span></td><td><span class="cell-main">${format(b.arrival)}</span><span class="cell-sub">${b.kind==='day'?'Day visit':'Through '+format(b.kind==='event'?new Date(Date.parse(b.departure+'T00:00:00Z')-86400000).toISOString().slice(0,10):b.departure)}</span></td><td><span class="badge ${b.attention==='change'?'purple':b.status==='confirmed'?'green':''}">${e(attention[b.attention]||statuses[b.status])}</span></td><td class="money">${money(b.totalPaise)}</td><td><button class="row-action" data-desk-open="${e(b.id)}">${s.view==='review'?'Review':s.view==='arrivals'?'Check in':'Open'} →</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty-state"><h3>${s.page?emptyTitle:'Loading your workspace…'}</h3><p>${s.page?emptyDescription:''}</p></div>`}</div><div class="table-footer"><span>Page ${s.stack.length+1}${s.page?' · '+rows.length+' bookings':''}</span><div class="pagination"><button data-previous ${!s.stack.length||busy?'disabled':''}>← Previous</button><button data-next ${!s.page?.nextCursor||busy?'disabled':''}>Next →</button></div></div></section>`;
     target.querySelectorAll('[data-desk-view]').forEach(b=>b.onclick=()=>{s.view=b.dataset.deskView;s.filter={};clearPage();s.page=null;void load();});
     target.querySelectorAll("[data-request-filter]").forEach((control) => {
       control.onclick = () => {
@@ -166,7 +166,21 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
     target.querySelectorAll('button').forEach(b=>b.disabled=true);
     const viewFilter = s.view === "expired" ? { view: "all", status: "expired" } : { view: s.view };
     try {const result=await call('searchHostReservations',{...s.filter,...viewFilter,limit:25,...(s.cursor?{cursor:s.cursor}:{})});if(g!==generation||!alive())return;s.page=result;s.lastCursor=s.cursor;s.lastStack=[...s.stack];busy=false;draw();notify('Updated '+new Date(result.asOf).toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Kolkata'})+' IST');}
-    catch(err){if(g!==generation||!alive())return;busy=false;if(paging){s.cursor=s.lastCursor;s.stack=[...(s.lastStack||[])];}if([401,403].includes(err.status)||err.code==='SESSION_CHANGED')s.page=null;draw();notify(err.code==='CURSOR_EXPIRED'?'This page expired. Refresh to start again.':'Bookings could not load. Your last results remain shown. Check your access and refresh.');}
+    catch (err) {
+      if (g !== generation || !alive()) return;
+      busy = false;
+      const staleCursor = Boolean(s.cursor) && ["CURSOR_EXPIRED", "INVALID_CURSOR"].includes(err.code);
+      if (staleCursor) {
+        clearPage();
+        s.page = null;
+      } else if (paging) {
+        s.cursor = s.lastCursor;
+        s.stack = [...(s.lastStack || [])];
+      }
+      if ([401,403].includes(err.status) || err.code === "SESSION_CHANGED") s.page = null;
+      draw();
+      notify(staleCursor ? "This page expired. Refresh to start again." : "Bookings could not load. Your last results remain shown. Check your access and refresh.");
+    }
   }
   function filterDialog(type,trigger){
     const d=document.createElement('dialog');d.className='filter-dialog';d.setAttribute('aria-label',type==='date'?'Arrival dates':'Filter bookings');
@@ -198,14 +212,20 @@ export async function openStudioBooking({
       clearTimeout(checkoutTimer);
       if(!d.isConnected)return;
       const review=b.status==='pending_approval',change=b.status==='confirmed'&&b.changeRequest;
-      const starts=b.startsAt||Date.parse(b.arrival+'T00:00:00+05:30'), checkinOpen=Date.now()>=starts;
+      const now = Date.now();
+      const starts=b.startsAt||Date.parse(b.arrival+'T00:00:00+05:30'), checkinOpen=now>=starts;
+      const today = new Date(now + 19_800_000).toISOString().slice(0, 10);
+      const requestWindowPassed = review && (b.arrival < today || (b.kind && Number.isFinite(b.endsAt) && b.endsAt <= now));
+      const prepareOffer = review && b.kind === "event" && !b.pricingVersion && !b.quoteAccepted && !requestWindowPassed;
       const checkoutTime = checkoutOpensAt(b);
       const earlyCheckout = b.status === "checked_in" && needsEarlyCheckout();
       const hint = uncertain ? "The response is uncertain. Resolve this same action before continuing."
+        : requestWindowPassed ? "The visit window has passed. Decline the request to update the guest."
+        : review && !prepareOffer && b.expiresAt <= now ? "The temporary hold has ended. Approval checks current availability."
         : manager && earlyCheckout ? checkoutSchedule(checkoutTime)
         : b.status === "confirmed" && !checkinOpen ? "Check-in opens " + new Date(starts).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}) + " IST."
         : "Booking changes and email delivery are tracked separately.";
-      d.innerHTML=`<div class="dialog-head booking-heading"><div class="booking-heading-copy"><div class="eyebrow">${review||change?'Review request':'Booking details'}</div><h2>${e(b.contact?.name||b.guestName||'Guest')}</h2><div class="dialog-reference">${e(b.reference)} <span class="badge">${e(statuses[b.status])}</span>${b.guestNumber ? `<span class="identity-number">Guest #${Number(b.guestNumber)}</span>` : ""}</div></div><button class="icon-button ghost" data-close aria-label="Close booking details" ${working||uncertain?'disabled':''}>×</button></div><div class="panel-tabs" role="group" aria-label="Booking sections">${['overview',...(manager&&guestIdentityEnabled?['identity']:[]),'payments','messages','activity'].map(x=>`<button data-section="${x}" aria-pressed="${section===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><div class="panel-body" data-body></div><footer class="panel-footer"><p role="status" data-action-status></p><div class="action-row">${manager?(uncertain?'<button class="primary" data-retry>Retry same action</button>':change?'<button class="danger" data-action="decline_change">Keep original dates</button><button class="primary" data-action="approve_change">Approve new dates</button>':review?`<button class="danger" data-action="decline">Decline</button>${b.kind==='event'&&!b.pricingVersion&&!b.quoteAccepted?'':'<button class="primary" data-action="approve">Accept request</button>'}`:b.status==='confirmed'?`<button class="primary" data-action="checkin" ${checkinOpen?'':'disabled'}>Check in guest</button>`:b.status==='checked_in'?`<button class="primary" data-action="complete">${earlyCheckout ? 'Review early checkout' : 'Review checkout'}</button>`:''):''}<button class="${review&&b.kind==='event'&&!b.pricingVersion&&!b.quoteAccepted?'primary':'ghost'}" data-legacy ${uncertain||working?'disabled':''}>${review&&b.kind==='event'&&!b.pricingVersion&&!b.quoteAccepted?'Prepare offer':'More booking options'}</button></div><small data-action-hint aria-live="polite">${e(hint)}</small></footer>`;
+      d.innerHTML=`<div class="dialog-head booking-heading"><div class="booking-heading-copy"><div class="eyebrow">${review||change?'Review request':'Booking details'}</div><h2>${e(b.contact?.name||b.guestName||'Guest')}</h2><div class="dialog-reference">${e(b.reference)} <span class="badge">${e(statuses[b.status])}</span>${b.guestNumber ? `<span class="identity-number">Guest #${Number(b.guestNumber)}</span>` : ""}</div></div><button class="icon-button ghost" data-close aria-label="Close booking details" ${working||uncertain?'disabled':''}>×</button></div><div class="panel-tabs" role="group" aria-label="Booking sections">${['overview',...(manager&&guestIdentityEnabled?['identity']:[]),'payments','messages','activity'].map(x=>`<button data-section="${x}" aria-pressed="${section===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><div class="panel-body" data-body></div><footer class="panel-footer"><p role="status" data-action-status></p><div class="action-row">${manager?(uncertain?'<button class="primary" data-retry>Retry same action</button>':change?'<button class="danger" data-action="decline_change">Keep original dates</button><button class="primary" data-action="approve_change">Approve new dates</button>':review?`<button class="danger" data-action="decline">Decline</button>${requestWindowPassed||prepareOffer?'':'<button class="primary" data-action="approve">Accept request</button>'}`:b.status==='confirmed'?`<button class="primary" data-action="checkin" ${checkinOpen?'':'disabled'}>Check in guest</button>`:b.status==='checked_in'?`<button class="primary" data-action="complete">${earlyCheckout ? 'Review early checkout' : 'Review checkout'}</button>`:''):''}<button class="${prepareOffer?'primary':'ghost'}" data-legacy ${uncertain||working?'disabled':''}>${prepareOffer?'Prepare offer':'More booking options'}</button></div><small data-action-hint aria-live="polite">${e(hint)}</small></footer>`;
       d.querySelector('[data-close]').onclick=close;
       d.querySelectorAll('[data-section]').forEach(x=>{x.disabled=working||uncertain;x.onclick=()=>{section=x.dataset.section;render();d.querySelector('[aria-pressed=true][data-section]')?.focus();};});
       d.querySelector('[data-legacy]').onclick=()=>{d.close();void openLegacy(id);};
@@ -232,7 +252,7 @@ export async function openStudioBooking({
       }
       if(section==='payments')void mountStayPanel(body,{booking:b,manager,staff:true,call,onMutation:async()=>{await fetchBooking();await onChanged();}});
       if(section==='activity')body.innerHTML=bookingTimeline(b.history);
-      if(section==='messages'){body.innerHTML='<p role="status" data-studio-progress>Loading email updates…</p>';void api('communications',{id}).then(p=>{if(!body.isConnected)return;const rows = (p.notifications || []).map((item) => `<article class="note-card"><strong>${e(item.channel.replace(/^guest_/,"").replaceAll("_"," "))}</strong><p>${e(item.status.replaceAll("_"," "))}</p></article>`).join("");
+      if(section==='messages'){body.innerHTML='<p role="status" data-studio-progress>Loading email updates…</p>';void api('communications',{id}).then(p=>{if(!body.isConnected)return;const rows = (p.notifications || []).map((item) => `<article class="note-card"><strong>${e(item.channel === "host_review_reminder" ? "Host review reminder" : item.channel.replace(/^guest_/,"").replaceAll("_"," "))}</strong><p>${e(item.status.replaceAll("_"," "))}</p></article>`).join("");
         body.innerHTML = '<h3>Email updates</h3>' + (rows || '<p>No email updates yet.</p>') + (manager && composeEmail && b.owner ? '<button type="button" class="outline-button" data-compose-booking>Compose email</button>' : '');
         body.querySelector('[data-compose-booking]')?.addEventListener('click', () => { d.close(); composeEmail(b.owner, b.id); });}).catch(()=>{if(body.isConnected)body.textContent='Email updates could not load. Reopen Messages to retry.';});}
     }
@@ -286,7 +306,13 @@ export async function openStudioBooking({
           render();
           d.querySelector("[data-action-status]").textContent = checkoutTimingConflict
             ? checkoutSchedule(checkoutOpensAt(b))
-            : "This action could not complete. Review the latest booking, dates and availability before trying again.";
+            : ({
+              VISIT_WINDOW_PASSED: "The visit window has passed. You can decline the request.",
+              AVAILABILITY_CHANGED: "Availability changed after the request. Review available dates or rooms before making a decision.",
+              INSUFFICIENT_LOYALTY_CREDITS: "The original credits are no longer available. Contact the guest before arranging a new request.",
+              PROMO_NOT_VALID: "The quoted promotion is no longer available. Contact the guest before arranging a new request.",
+              PROMO_EXHAUSTED: "The promotion has reached its redemption limit. Contact the guest before arranging a new request.",
+            }[err.code] || "This action could not complete. Review the latest booking, dates and availability before trying again.");
         } else {
           uncertain = true;
           render();

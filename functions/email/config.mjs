@@ -56,11 +56,21 @@ export function mailSettings(env = process.env, profile = environment) {
 export const validEmail = email;
 
 export function recipientMode(config) { return config.recipientMode || (config.test ? "test-inbox" : "booking"); }
+export const hostOnlyNotification = (channel) =>
+  channel === "host_notification" || channel === "host_review_reminder";
+export function hostRecipients(config) {
+  if (recipientMode(config) === "test-inbox") return { to: config.testRecipient };
+  const to = config.hostTo;
+  return {
+    to,
+    ...(config.hostCc && config.hostCc.toLowerCase() !== to.toLowerCase() ? { cc: config.hostCc } : {}),
+  };
+}
 export function recipientAllowed(job,config) {
   if(job.test!==config.test || !validEmail(job.to)) return false;
   const mode=job.recipientMode || (job.test ? "test-inbox" : "booking");
   if (job.cc !== undefined && (
-    mode !== "booking" || job.channel !== "host_notification" ||
+    mode !== "booking" || !hostOnlyNotification(job.channel) ||
     !validEmail(job.cc) || job.cc.toLowerCase() === job.to.toLowerCase()
   )) return false;
   if(mode==="test-inbox") return config.test && job.to===config.testRecipient;

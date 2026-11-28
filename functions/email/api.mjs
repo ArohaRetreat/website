@@ -3,7 +3,7 @@ import { studioAccess } from "../access.mjs";
 import { sharedCollectionName } from "../environment.mjs";
 import { mailCollection, invoiceCollection } from "./jobs.mjs";
 import { invoicePdf } from "./documents.mjs";
-import { mailSettings } from "./config.mjs";
+import { mailSettings, hostOnlyNotification } from "./config.mjs";
 import { BookingError } from "../booking/domain.mjs";
 export async function communicationCommand(
   db,
@@ -39,7 +39,7 @@ export async function communicationCommand(
       notifications: jobs.docs
         .filter(
           (d) =>
-            d.data().channel !== "host_notification" || actor?.role === "host",
+            !hostOnlyNotification(d.data().channel) || actor?.role === "host",
         )
         .map((d) => {
           const j = d.data();

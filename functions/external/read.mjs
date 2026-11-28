@@ -18,10 +18,7 @@ export const projectReservation = (b) => ({
   reference: b.reference,
   version: b.version,
   kind: b.kind || "private",
-  status:
-    b.status === "pending_approval" && b.expiresAt <= Date.now()
-      ? "expired"
-      : b.status,
+  status: b.status,
   arrival: b.arrival,
   departure: b.departure,
   adults: b.adults ?? b.guests,

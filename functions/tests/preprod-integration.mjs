@@ -172,6 +172,14 @@ test("pre-prod HTTP booking, approval, private invoice and webhook stay inside t
       booking.id,
     );
     await until(() => messages.length === 2);
+    const requestJobs = await db.collection("aroha_preprod_notifications").where("bookingId", "==", booking.id).get();
+    const reminder = requestJobs.docs.find((doc) => doc.data().channel === "host_review_reminder");
+    assert.equal(reminder.data().nextAttemptAt, booking.createdAt + 86_400_000);
+    assert.equal(reminder.data().status, "queued");
+    assert.equal(reminder.data().to, "owner@example.test");
+    assert.equal(reminder.data().cc, "second-host@example.test");
+    const pendingMessages = await call(guest, "/booking/communications", { id: booking.id });
+    assert.deepEqual(pendingMessages.notifications.map((job) => job.channel), ["guest_acknowledgement"]);
     const approved = await call(
       owner,
       "/booking/booking-action",
@@ -395,7 +403,7 @@ test("pre-prod HTTP booking, approval, private invoice and webhook stay inside t
     }, randomUUID());
     assert.equal((await db.collection("aroha_preprod_invoices")
       .doc(pausedApproval.invoiceId).get()).data().status, "void");
-    assert.equal((await db.collection("aroha_preprod_notifications").get()).size, 4);
+    assert.equal((await db.collection("aroha_preprod_notifications").get()).size, 5);
     assert.equal(
       (await call(guest, "/booking/invoice-download", { id: booking.id }))
         .httpStatus,
