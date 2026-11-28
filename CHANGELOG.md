@@ -1,3 +1,8 @@
+## Website 0.34.2 / API 0.19.2 — booking request review
+
+- Open expired requests directly from Requests & Quotes in Host Studio. The active queue continues to show requests that staff can act on.
+- Support a second host inbox on new booking-request notifications.
+
 ## Website 0.34.0 / API 0.19.0 — booking entry and sign-in accounts
 
 - Start an overnight booking on the homepage and carry the dates and adult count through Google sign-in to the booking options.

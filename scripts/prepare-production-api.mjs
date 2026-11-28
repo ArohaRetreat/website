@@ -7,7 +7,7 @@ import {spawnSync} from "node:child_process";
 if(!process.argv.includes("--production") || !process.env.AROHA_PRODUCTION_CONFIG_FILE)throw Error("EXPLICIT_PRODUCTION_CONFIG_REQUIRED");
 const input=JSON.parse(await readFile(process.env.AROHA_PRODUCTION_CONFIG_FILE));
 if(!input.SUPER_ADMIN_EMAILS || input.DT_EXPORT_ENABLED!=="true" || input.AROHA_ENVIRONMENT==="pre-prod")throw Error("PRODUCTION_OWNER_REQUIRED");
-const allowed=['SUPER_ADMIN_EMAILS','DT_EXPORT_ENABLED','MAIL_ENABLED','MAIL_FROM','MAIL_REPLY_TO','MAIL_HOST_TO','MAIL_RECIPIENT_MODE','BILLING_DISPLAY_NAME','BILLING_ADDRESS','BILLING_PAYMENT_INSTRUCTIONS','BILLING_CONFIG_VERSION','BILLING_REGISTRATION_NUMBER'];
+const allowed=['SUPER_ADMIN_EMAILS','DT_EXPORT_ENABLED','MAIL_ENABLED','MAIL_FROM','MAIL_REPLY_TO','MAIL_HOST_TO','MAIL_HOST_CC','MAIL_RECIPIENT_MODE','BILLING_DISPLAY_NAME','BILLING_ADDRESS','BILLING_PAYMENT_INSTRUCTIONS','BILLING_CONFIG_VERSION','BILLING_REGISTRATION_NUMBER'];
 if(Object.keys(input).some(k=>!allowed.includes(k))||Object.values(input).some(v=>typeof v!=='string'||/[\r\n]/.test(v))||!['true','false'].includes(input.MAIL_ENABLED))throw Error('INVALID_PRODUCTION_CONFIGURATION');
 if(input.MAIL_RECIPIENT_MODE && input.MAIL_RECIPIENT_MODE!=='booking')throw Error('PRODUCTION_BOOKING_RECIPIENTS_REQUIRED');
 const mail=mailSettings({...input,MAIL_RECIPIENT_MODE:'booking'},environmentProfile('production'));

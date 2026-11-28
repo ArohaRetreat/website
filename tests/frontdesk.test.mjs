@@ -21,6 +21,29 @@ test('acceptance and check-in are distinct, confirmed operations',async()=>{cons
 test('uncertain action retries the frozen payload and key and blocks alternatives',async()=>{const m=await mount({failAction:true});try{m.d.querySelector('[data-desk-open]').click();await pause();m.d.querySelector('[data-action=approve]').click();await pause();assert.ok(m.d.querySelector('[data-retry]'));assert.equal(m.d.querySelector('[data-action=decline]'),null);assert.equal(m.d.querySelector('[data-close]').disabled,true);m.d.querySelector('[data-retry]').click();await pause();assert.deepEqual(m.actions[0],m.actions[1]);assert.equal(m.b.status,'confirmed');}finally{m.close();}});
 test('view-only staff see detail but no mutation or manual booking action',async()=>{const m=await mount({manager:false});try{assert.equal(m.d.querySelector('#manual-reservation'),null);assert.equal(m.d.querySelector('[data-host-tab=guests]'),null);m.d.querySelector('[data-desk-open]').click();await pause();assert.equal(m.d.querySelector('[data-action]'),null);}finally{m.close();}});
 test('request tabs clear cursors and apply the selected server filter',async()=>{const m=await mount();try{m.d.querySelector('[data-next]').click();await pause();m.d.querySelector('[data-request-filter=change]').click();await pause();assert.equal(m.calls.at(-1).input.view,'review');assert.equal(m.calls.at(-1).input.attention,'change');assert.equal(m.calls.at(-1).input.cursor,undefined);}finally{m.close();}});
+test("expired requests use the read-only archive and return to the active review queue", async () => {
+  const m = await mount();
+  try {
+    m.d.querySelector('[data-request-filter="change"]').click();
+    await pause();
+    m.d.querySelector('[data-next]').click();
+    await pause();
+    m.d.querySelector('[data-desk-view="expired"]').click();
+    await pause();
+    assert.deepEqual({...m.calls.at(-1).input}, {view:"all",status:"expired",limit:25});
+    assert.equal(m.d.querySelector(".list-top h2").textContent, "Expired requests");
+    assert.equal(m.d.querySelector('[data-desk-view="expired"]').getAttribute("aria-pressed"), "true");
+    assert.match(m.d.querySelector(".row-action").textContent, /^Open/);
+    m.b.status = "expired";
+    m.d.querySelector('[data-desk-open]').click();
+    await pause();
+    assert.equal(m.d.querySelector('[data-action="approve"]'), null);
+    m.d.querySelector("dialog [data-close]").click();
+    m.d.querySelector('[data-request-filter=""]').click();
+    await pause();
+    assert.deepEqual({...m.calls.at(-1).input}, {view:"review",limit:25});
+  } finally { m.close(); }
+});
 test('a decline confirmation replaces competing footer actions until the reviewer returns',async()=>{const m=await mount();try{m.d.querySelector('[data-desk-open]').click();await pause();m.d.querySelector('[data-action=decline]').click();assert.equal(m.d.querySelector('.action-row').hidden,true);assert.match(m.d.querySelector('[data-confirm]').textContent,/decline/);m.d.querySelector('[data-keep]').click();assert.equal(m.d.querySelector('.action-row').hidden,false);}finally{m.close();}});
 test('an unpriced exclusive request leads to offer preparation rather than a disabled acceptance',async()=>{const m=await mount();try{m.b.kind='event';m.d.querySelector('[data-desk-open]').click();await pause();assert.equal(m.d.querySelector('[data-action=approve]'),null);assert.equal(m.d.querySelector('[data-legacy]').textContent,'Prepare offer');}finally{m.close();}});
 test('a committed action followed by a failed detail refresh retains its retry key',async()=>{const m=await mount({failRefresh:true});try{m.d.querySelector('[data-desk-open]').click();await pause();m.d.querySelector('[data-action=approve]').click();await pause();assert.equal(m.b.status,'confirmed');assert.ok(m.d.querySelector('[data-retry]'));m.d.querySelector('[data-retry]').click();await pause();assert.deepEqual(m.actions[0],m.actions[1]);assert.equal(m.d.querySelector('[data-retry]'),null);}finally{m.close();}});
