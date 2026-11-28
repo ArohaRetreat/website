@@ -4,6 +4,7 @@ import { resolve, basename } from "node:path";
 import { spawnSync } from "node:child_process";
 import { isDeepStrictEqual } from "node:util";
 import { firebaseClient } from "./delivery/credentials.mjs";
+import { validEmail } from "../functions/email/config.mjs";
 const args = process.argv.slice(2),
   environment = args[args.indexOf("--environment") + 1];
 if (
@@ -67,6 +68,12 @@ try {
   if(replyTo && replyTo !== 'retreataroha@gmail.com')throw Error('UNREVIEWED_REPLY_TO');
   const configurationChanges = replyTo && env.MAIL_REPLY_TO !== replyTo ? ['MAIL_REPLY_TO'] : [];
   if(replyTo)env.MAIL_REPLY_TO=replyTo;
+  if (args.includes("--host-cc")) {
+    const hostCc = args[args.indexOf("--host-cc") + 1];
+    if (!validEmail(hostCc)) throw Error("INVALID_MAIL_HOST_CC");
+    if (env.MAIL_HOST_CC !== hostCc) configurationChanges.push("MAIL_HOST_CC");
+    env.MAIL_HOST_CC = hostCc;
+  }
   const output = resolve(
     "local/" + (preprod ? "preprod-functions" : "production-functions"),
   );

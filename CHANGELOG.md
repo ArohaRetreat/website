@@ -1,3 +1,7 @@
+## Website 0.34.3 / API 0.19.3 — pre-production booking request review
+
+- Include the booking request review fix and optional second host inbox in the SDK update candidate.
+
 ## Website 0.34.1 / API 0.19.1 — dependency maintenance
 
 - Update the Firebase Web SDK to 13.4.0 and the Resend SDK to 6.40.0.
