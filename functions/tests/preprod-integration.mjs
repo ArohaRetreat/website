@@ -154,6 +154,8 @@ test("pre-prod HTTP booking, approval, private invoice and webhook stay inside t
     );
     assert.equal(messages.filter(m=>m.body.to[0]==="owner@example.test").length,1);
     assert.equal(messages.filter(m=>m.body.to[0]==="guest@example.test").length,2);
+    assert.deepEqual(messages.find(m => m.body.to[0] === "owner@example.test").body.cc, ["second-host@example.test"]);
+    assert.ok(messages.filter(m => m.body.to[0] === "guest@example.test").every(m => m.body.cc === undefined));
     assert.equal(
       new Set(messages.map((m) => m.options.idempotencyKey)).size,
       3,

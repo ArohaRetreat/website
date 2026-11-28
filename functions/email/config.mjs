@@ -12,6 +12,7 @@ export function mailSettings(env = process.env, profile = environment) {
     from: env.MAIL_FROM || "",
     replyTo: env.MAIL_REPLY_TO || "retreataroha@gmail.com",
     hostTo: env.MAIL_HOST_TO || "",
+    hostCc: env.MAIL_HOST_CC || "",
     testRecipient: env.MAIL_TEST_RECIPIENT || "",
     recipientMode: env.MAIL_RECIPIENT_MODE || (profile.preprod ? "test-inbox" : "booking"),
     issuer: {
@@ -28,6 +29,7 @@ export function mailSettings(env = process.env, profile = environment) {
     !email(c.from) ||
     !email(c.replyTo) ||
     !email(c.hostTo) ||
+    (c.hostCc && !email(c.hostCc)) ||
     (c.recipientMode === "test-inbox" && !email(c.testRecipient))
   )
     throw Error("MAIL_CONFIG_INCOMPLETE");
@@ -59,6 +61,10 @@ export function recipientMode(config) { return config.recipientMode || (config.t
 export function recipientAllowed(job,config) {
   if(job.test!==config.test || !validEmail(job.to)) return false;
   const mode=job.recipientMode || (job.test ? "test-inbox" : "booking");
+  if (job.cc !== undefined && (
+    mode !== "booking" || job.channel !== "host_notification" ||
+    !validEmail(job.cc) || job.cc.toLowerCase() === job.to.toLowerCase()
+  )) return false;
   if(mode==="test-inbox") return config.test && job.to===config.testRecipient;
   return mode==="booking" && recipientMode(config)==="booking";
 }
