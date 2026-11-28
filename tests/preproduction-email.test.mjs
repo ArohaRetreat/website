@@ -590,6 +590,47 @@ test("booking-mode test emails use verified guest and host recipients while pres
  } finally {if(oldMode===undefined)delete process.env.MAIL_RECIPIENT_MODE;else process.env.MAIL_RECIPIENT_MODE=oldMode;}
 });
 
+test("the additional booking inbox is frozen only on host request notifications", async () => {
+  const oldMode = process.env.MAIL_RECIPIENT_MODE;
+  const oldCc = process.env.MAIL_HOST_CC;
+  try {
+    process.env.MAIL_RECIPIENT_MODE = "booking";
+    process.env.MAIL_HOST_CC = "bookings@example.test";
+    const db = fakeDB(), ids = await queue(db), sent = new Map();
+    process.env.MAIL_HOST_CC = "new-inbox@example.test";
+    for (const id of ids) {
+      await deliverEmail(db, mailCollection(db).doc(id), async (body) => {
+        sent.set(body.tags.find((tag) => tag.name === "channel").value, body);
+        return { id };
+      });
+    }
+    assert.deepEqual(sent.get("host_notification").to, ["host@example.test"]);
+    assert.deepEqual(sent.get("host_notification").cc, ["bookings@example.test"]);
+    assert.deepEqual(sent.get("guest_acknowledgement").to, ["guest@example.test"]);
+    assert.equal(sent.get("guest_acknowledgement").cc, undefined);
+    const guest = (await mailCollection(db).doc(ids[0]).get()).data();
+    assert.equal(recipientAllowed({...guest, cc:"bookings@example.test"}, mailSettings()), false);
+
+    process.env.MAIL_HOST_CC = "Host@EXAMPLE.test";
+    const dedup = fakeDB(), dedupIds = await queue(dedup);
+    assert.equal((await mailCollection(dedup).doc(dedupIds[1]).get()).data().cc, undefined);
+
+    process.env.MAIL_RECIPIENT_MODE = "test-inbox";
+    process.env.MAIL_HOST_CC = "bookings@example.test";
+    const testInbox = fakeDB(), testIds = await queue(testInbox);
+    const host = (await mailCollection(testInbox).doc(testIds[1]).get()).data();
+    assert.equal(host.to, "owner@example.test");
+    assert.equal(host.cc, undefined);
+    assert.equal(recipientAllowed({...host, cc:"bookings@example.test"}, mailSettings()), false);
+    assert.throws(() => mailSettings({...process.env, MAIL_HOST_CC:"invalid"}), /MAIL_CONFIG_INCOMPLETE/);
+  } finally {
+    if (oldMode === undefined) delete process.env.MAIL_RECIPIENT_MODE;
+    else process.env.MAIL_RECIPIENT_MODE = oldMode;
+    if (oldCc === undefined) delete process.env.MAIL_HOST_CC;
+    else process.env.MAIL_HOST_CC = oldCc;
+  }
+});
+
 test("legacy confirmation retries keep their original PDF after a design correction", async()=>{
  const db=fakeDB(),invoice=invoiceSnapshot(booking,profile,1,mailSettings());delete invoice.documentTemplateVersion;
  await invoiceCollection(db).doc(invoice.id).set({...invoice,documentDesignVersion:"pdf-v4"});
