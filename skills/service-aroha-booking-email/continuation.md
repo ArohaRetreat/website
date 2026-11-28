@@ -1,3 +1,7 @@
+## 29 November 2026 · Host request review and second inbox
+
+Issue #192 adds an expired-request view in Requests & Quotes. The active queue still uses the response deadline. Set the approved `MAIL_HOST_CC` on the API and both delivery workers to copy one other host inbox. The host job records CC at creation. Test-inbox routing and existing jobs retain their original recipients. See the [runtime instructions](../../docs/preproduction-email-operations.md#host-booking-request-recipients).
+
 ## Material 3 preprod review — 7 November 2026
 
 Issue111: website0.30/API0.15. Read [interface contract](../../docs/material-studio-v1.md). Shared Material controls/roles and responsive booking/Studio surfaces; visible visit choices; legacy booking options grouped. New email-v5-status includes cancellation Hrudhi; oldv4 renderer retained. Preprod new-mail Reply-To explicitly retreataroha@gmail.com; existing immutable jobs preserved. No domain/API contract/index/data migration. Deploy API+email dispatch/retry and exact-source Hosting only after checks; production held. Source preparation is not deployment or owner acceptance. Fresh private receipts: local/material-release/.

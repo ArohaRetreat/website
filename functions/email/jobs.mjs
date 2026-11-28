@@ -110,9 +110,13 @@ export function queueNotifications(
     event.type === "booking.requested"
       ? ["guest_acknowledgement", "host_notification"]
       : ["guest_confirmation"];
+  const mode = recipientMode(config);
   return channels.map((channel) => {
     const id = hash(environment.name + ":" + event.eventId + ":" + channel),
-      target = channel === "host_notification" ? config.hostTo : profile.email;
+      host = channel === "host_notification",
+      target = host ? config.hostTo : profile.email,
+      cc = host && mode === "booking" && config.hostCc &&
+        config.hostCc.toLowerCase() !== target.toLowerCase() ? config.hostCc : "";
     const job = {
       schemaVersion: 1,
       templateVersion: documentCorrection
@@ -134,9 +138,9 @@ export function queueNotifications(
       sourceEventId: event.eventId,
       sourceContext: contextFields(),
       channel,
-      to:
-        recipientMode(config) === "test-inbox" ? config.testRecipient : target,
-      recipientMode: recipientMode(config),
+      to: mode === "test-inbox" ? config.testRecipient : target,
+      ...(cc ? { cc } : {}),
+      recipientMode: mode,
       from: config.from,
       replyTo: config.replyTo,
       test: config.test,

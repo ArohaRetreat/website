@@ -150,6 +150,7 @@ export async function deliverEmail(
               {
                 from: `Aroha Retreat <${job.from}>`,
                 to: [job.to],
+                ...(job.cc ? { cc: [job.cc] } : {}),
                 replyTo: job.replyTo,
                 ...message,
                 ...(attachments.length ? { attachments } : {}),
