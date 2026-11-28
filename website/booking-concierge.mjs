@@ -150,8 +150,9 @@ export async function startConcierge({
       return;
     }
     S.view = v;
+    const visitView = ["visits", "confirmation", "whatsappFollowUp"].includes(v);
     const hash =
-      v === "visits" || v === "confirmation"
+      visitView
         ? "#visits"
         : v === "credits" ? "#credits" : v === "profile"
           ? "#profile"
@@ -162,7 +163,7 @@ export async function startConcierge({
         ? "plan"
         : v === "options"
           ? "rooms"
-          : v === "confirmation" || v === "visits"
+          : visitView
             ? "visits"
             : v === "profile" || v === "invoices"
               ? "profile"
@@ -276,7 +277,28 @@ export async function startConcierge({
     return `<section class="wrap">${progress(1)}<h1 style="font-size:40px">Let’s find a better fit.</h1>${tripbar()}<div class="empty"><h2>${cap ? "Your group is larger than our overnight capacity." : "These dates don’t have a suitable option."}</h2><p>${cap ? "Aroha currently accommodates up to " + Math.min(policy().nightAdults, S.account.settings.capacity) + " overnight adults. You can plan a day outing or ask about an exclusive retreat; overnight accommodation still needs a separate host agreement." : "Your plans are kept. Try different dates, fewer guests or a different visit type. Availability can change while you plan."}</p><div class="inline-actions">${cap ? primary("Plan a day outing", "switchday") : ""}<button class="secondary" data-act="dates">Choose different dates</button></div></div></section>`;
   }
   function review() {
-    return `<section class="wrap reveal">${progress(2)}<span class="eyebrow">YOUR REQUEST, READY FOR A HUMAN WELCOME</span><h1 style="font-size:42px;margin-top:12px">A few details, then over to us.</h1>${tripbar()}<div class="split"><div><section class="reviewpanel"><h3>${S.kind === "event" ? "Your exclusive-retreat enquiry" : S.selected === "private" ? "Your private stay" : S.kind === "day" ? "Your day outing" : "Your individual stay"}</h3><p>${party()} · ${tripDates()}${S.kind === "stay" ? "<br>" + esc(offer().unitNames.join(" · ")) : ""}</p><div class="inline-actions"><button class="textbutton" data-act="options">Change your option</button></div><p class="help-line">${S.kind === "event" ? "Your hosts will prepare a quote. This enquiry is not an exclusive booking or a hold." : "The price is shown in full. Your request is confirmed only after your hosts approve it."}</p></section><section class="reviewpanel"><h3>So we can welcome you.</h3><div class="profile-note"><span>Filled from your guest profile. Edit name and phone for this visit; Google verifies your email.</span></div><form id="contact"><fieldset style="border:0;padding:0;margin:0;min-width:0" ${S.submissionUnknown ? "disabled" : ""}><div class="columns"><label class="field">Your name<input id="name" autocomplete="name" minlength="2" required maxlength="120" value="${esc(S.name)}"></label><label class="field">Phone number<input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="32" value="${esc(S.phone)}"></label></div><label class="field">Email for your booking updates<input id="email" type="email" autocomplete="email" readonly value="${esc(S.email)}"></label>${S.kind === "event" ? `<label class="field">What are you planning?<select id="occasion"><option value="">Choose an occasion (optional)</option>${["Family gathering", "Celebration", "Team outing", "Something else"].map((t) => `<option ${S.occasion === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}<label class="field">Anything you’d like your hosts to know? <small>Optional</small><textarea id="notes" maxlength="${S.kind === "event" ? 950 : 1000}" placeholder="Arrival plans, a celebration, or something that would help us welcome you…">${esc(S.notes)}</textarea></label><label class="checkline"><input id="save-profile" type="checkbox" ${S.saveProfile ? "checked" : ""}>Save name and phone to my profile for future visits</label><p class="planner-note">Your contact number is used by authorised hosts and included in operational booking events in Dynatrace. Names, private notes and child ages are not sent. Profile edits do not change past booking contacts.</p><label class="checkline"><input id="terms" type="checkbox" required ${S.terms ? "checked" : ""}><span>I understand the accommodation, sharing terms and price shown, that host approval is required, and no online payment is collected. Self-service cancellation is available ${cutoff(S.account.settings.cancelHours)}; later cancellations need the host.</span></label></fieldset></form><small>Contact changes apply to this request. Previous booking contacts are not overwritten.</small></section><section class="reviewpanel"><h3>What happens after I send?</h3><p>First, an acknowledgement. Then your hosts review ${S.kind === "event" ? "the scope and prepare a quote for your acceptance" : "the dates and arrangements"}. Confirmation follows host approval. No payment is taken on this page.</p></section>${S.kind !== "event" ? `<div class="reviewpanel"><details><summary>Have an invitation code?</summary><label class="field">Invitation code<input id="promo-code" maxlength="32" value="${esc(S.promo)}"></label><button class="secondary" data-act="applypromo">Apply code</button></details></div>` : ""}${S.kind==="stay"?`<section class="reviewpanel"><h3>Use your Aroha credits</h3><p>${S.account.loyalty?.creditsAvailable||0} credits available · 1 credit = ₹1. Credits are held temporarily when you send. Your hosts check the balance before applying them at approval.</p><label class="field">Credits to use<input id="redeem-credits" type="number" min="0" step="1" max="${S.account.loyalty?.creditsAvailable||0}" value="${S.redeemCredits}" ${S.submissionUnknown?"disabled":""}></label><button class="secondary" data-act="applycredits" ${S.submissionUnknown?"disabled":""}>Update credits & price</button></section>`:""}${S.error ? `<p class="form-error" role="alert">${esc(S.error)}</p>` : ""}</div>${sidebar(true)}</div></section>`;
+    return `<section class="wrap reveal">${progress(2)}<span class="eyebrow">YOUR REQUEST, READY FOR A HUMAN WELCOME</span><h1 style="font-size:42px;margin-top:12px">A few details, then over to us.</h1>${tripbar()}<div class="split"><div><section class="reviewpanel"><h3>${S.kind === "event" ? "Your exclusive-retreat enquiry" : S.selected === "private" ? "Your private stay" : S.kind === "day" ? "Your day outing" : "Your individual stay"}</h3><p>${party()} · ${tripDates()}${S.kind === "stay" ? "<br>" + esc(offer().unitNames.join(" · ")) : ""}</p><div class="inline-actions"><button class="textbutton" data-act="options">Change your option</button></div><p class="help-line">${S.kind === "event" ? "Your hosts will prepare a quote. This enquiry is not an exclusive booking or a hold." : "The price is shown in full. Your request is confirmed only after your hosts approve it."}</p></section><section class="reviewpanel"><h3>So we can welcome you.</h3><div class="profile-note"><span>Filled from your guest profile. Edit name and phone for this visit; Google verifies your email.</span></div><form id="contact"><fieldset style="border:0;padding:0;margin:0;min-width:0" ${S.submissionUnknown ? "disabled" : ""}><div class="columns"><label class="field">Your name<input id="name" autocomplete="name" minlength="2" required maxlength="120" value="${esc(S.name)}"></label><label class="field">Phone number<input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="32" value="${esc(S.phone)}"></label></div><label class="field">Email for your booking updates<input id="email" type="email" autocomplete="email" readonly value="${esc(S.email)}"></label>${S.kind === "event" ? `<label class="field">What are you planning?<select id="occasion"><option value="">Choose an occasion (optional)</option>${["Family gathering", "Celebration", "Team outing", "Something else"].map((t) => `<option ${S.occasion === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}<label class="field">Anything you’d like your hosts to know? <small>Optional</small><textarea id="notes" maxlength="${S.kind === "event" ? 950 : 1000}" placeholder="Arrival plans, a celebration, or something that would help us welcome you…">${esc(S.notes)}</textarea></label><label class="checkline"><input id="save-profile" type="checkbox" ${S.saveProfile ? "checked" : ""}>Save name and phone to my profile for future visits</label><p class="planner-note">Your contact number is used by authorised hosts and included in operational booking events in Dynatrace. Names, private notes and child ages are not sent. Profile edits do not change past booking contacts.</p><label class="checkline"><input id="terms" type="checkbox" required ${S.terms ? "checked" : ""}><span>I understand the accommodation, sharing terms and price shown, that host approval is required, and no online payment is collected. Self-service cancellation is available ${cutoff(S.account.settings.cancelHours)}; later cancellations need the host.</span></label></fieldset></form><small>Contact changes apply to this request. Previous booking contacts are not overwritten.</small></section><section class="reviewpanel"><h3>What happens after I send?</h3><p>Once your request is saved, you’ll need to message your hosts on WhatsApp with your booking reference. Your visit is confirmed after host approval.</p></section>${S.kind !== "event" ? `<div class="reviewpanel"><details><summary>Have an invitation code?</summary><label class="field">Invitation code<input id="promo-code" maxlength="32" value="${esc(S.promo)}"></label><button class="secondary" data-act="applypromo">Apply code</button></details></div>` : ""}${S.kind==="stay"?`<section class="reviewpanel"><h3>Use your Aroha credits</h3><p>${S.account.loyalty?.creditsAvailable||0} credits available · 1 credit = ₹1. Credits are held temporarily when you send. Your hosts check the balance before applying them at approval.</p><label class="field">Credits to use<input id="redeem-credits" type="number" min="0" step="1" max="${S.account.loyalty?.creditsAvailable||0}" value="${S.redeemCredits}" ${S.submissionUnknown?"disabled":""}></label><button class="secondary" data-act="applycredits" ${S.submissionUnknown?"disabled":""}>Update credits & price</button></section>`:""}${S.error ? `<p class="form-error" role="alert">${esc(S.error)}</p>` : ""}</div>${sidebar(true)}</div></section>`;
+  }
+  function bookingWhatsAppAction(reference, followUp = false) {
+    const message = "Hi Aroha Retreat, I submitted a booking request. My booking reference is " + reference + ".";
+    const href = whatsappUrl(retreatContact.phone) + "?text=" + encodeURIComponent(message);
+    return `<a class="primary booking-whatsapp-action" href="${esc(href)}" target="_blank" rel="noopener noreferrer"${followUp ? ' id="booking-whatsapp-open"' : ""}>Open WhatsApp</a>`;
+  }
+  function whatsappFollowUp() {
+    return `<section class="confirmation reveal" aria-labelledby="booking-whatsapp-title">
+      <span class="pill">Request received</span>
+      <h1 id="booking-whatsapp-title">Message your hosts on WhatsApp</h1>
+      <p>This is a required follow-up. Open WhatsApp and tap <strong>Send</strong> to share your booking reference.</p>
+      <div class="reviewpanel booking-whatsapp-step">
+        <p>Booking reference</p>
+        <strong>${esc(S.record.reference)}</strong>
+        <div class="inline-actions">
+          ${bookingWhatsAppAction(S.record.reference, true)}
+          <div id="booking-whatsapp-next" hidden><button class="secondary" data-act="confirmation">View booking request</button></div>
+        </div>
+      </div>
+      <p>Your request is awaiting host approval.</p>
+    </section>`;
   }
   function confirmation() {
     const r = S.record;
@@ -291,9 +313,9 @@ export async function startConcierge({
       : "";
     const hostContact = `<section class="reviewpanel booking-host-contact">
       <h3>Contact your hosts</h3>
-      <p>Include your booking reference when you get in touch.</p>
+      <p>${r.status === "pending_approval" ? "If you haven’t sent your booking reference yet, open WhatsApp and tap Send." : "Include your booking reference when you get in touch."}</p>
       <div class="inline-actions">
-        <a href="${whatsappUrl(retreatContact.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp ${displayPhone(retreatContact.phone)}</a>
+        ${r.status === "pending_approval" ? bookingWhatsAppAction(r.reference) : `<a href="${whatsappUrl(retreatContact.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp ${displayPhone(retreatContact.phone)}</a>`}
         <a href="mailto:${retreatContact.email}">${retreatContact.email}</a>
       </div></section>`;
     return `<section class="confirmation reveal"><div class="emblem">${cancelled ? "×" : r.status === "pending_approval" ? "✓" : "⌂"}</div><span class="eyebrow">${esc(r.reference)} · ${esc(statusLabel(r.status))}</span><h1>${cancelled ? "Your plans, updated." : r.status === "pending_approval" ? "Your hosts take it from here." : "Your time at Aroha."}</h1><p>${r.status === "pending_approval" ? (r.kind === "event" && !r.pricingVersion ? "Your legacy enquiry is with your hosts. A host quote needs your acceptance before approval." : "Your request stays open for a host decision. Your hosts check current availability before confirming.") : esc(statusLabel(r.status))}</p><div class="reviewpanel" style="margin-top:25px"><h3>${esc(productLabel(r.kind))}</h3><p>${visitDateLabel(r,dateLabel)} · ${r.adults ?? r.guests} adults · ${r.children ?? 0} under 10s</p><p>${esc(r.unitNames?.join(" · ") || "")}</p><div class="billrow"><span>Visit total</span><span>${cash(r.total)}</span></div>${r.note ? '<p style="margin-top:15px">' + esc(r.note) + "</p>" : ""}${holdInfo ? '<p style="margin-top:15px">' + holdInfo + "</p>" : ""}</div>${r.kind === "event" && r.status === "pending_approval" && r.total !== null && !r.quoteAccepted ? `<div class="reviewpanel"><h3>Your host’s offer.</h3><p>${cash(r.total)} for the exclusive date range. Review the host’s arrangements before accepting. Approval still checks exclusivity.</p><div class="inline-actions">${primary("Accept host offer", "acceptoffer")}</div></div>` : ""}${r.changeRequest ? `<div class="reviewpanel"><h3>Date change awaiting host review.</h3><p>${visitDateLabel({...r.changeRequest,kind:r.kind},dateLabel)} · ${cash(r.changeRequest.total)}</p><p>Your original booking remains valid until the host approves.</p></div>` : ""}${hostContact}<div class="inline-actions">${["pending_approval", "confirmed"].includes(r.status) ? '<button class="secondary" data-act="changedates">Request date change</button><button class="textbutton" data-act="editnote">Edit private note</button><button class="textbutton" data-act="cancel">Cancel booking</button>' : ""}<button class="secondary" data-act="communications">Email updates & invoice</button><button class="textbutton" data-act="visits">All visits</button></div><small>Self-service cancellation ${cutoff(r.cancelHours ?? S.account.settings.cancelHours)}; contact your host for later cancellations. No online payment is collected.</small></section>`;
@@ -332,7 +354,7 @@ export async function startConcierge({
       : "";
     if (S.view === "review") syncContact();
     $("#main").innerHTML = (
-      { find, options, review, confirmation, visits, profile, credits, invoices }[S.view] || find
+      { find, options, review, whatsappFollowUp, confirmation, visits, profile, credits, invoices }[S.view] || find
     )();
     let visible =
       ["options", "review"].includes(S.view) && S.data?.available && !S.busy;
@@ -714,6 +736,10 @@ export async function startConcierge({
   document.addEventListener("submit", (e) => e.preventDefault());
   document.addEventListener("click", async (e) => {
     if (!S.account) return;
+    if (e.target.closest("#booking-whatsapp-open")) {
+      $("#booking-whatsapp-next").hidden = false;
+      return;
+    }
     if (e.target.closest("#home")) {
       e.preventDefault();
       syncContact();
@@ -1218,7 +1244,7 @@ export async function startConcierge({
             "Your request was saved. Booking history could not refresh yet.",
           );
         }
-        view("confirmation");
+        view(S.record?.status === "pending_approval" ? "whatsappFollowUp" : "confirmation");
       } catch (e) {
         if (
           typeof e.code === "string" &&
