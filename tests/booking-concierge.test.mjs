@@ -296,6 +296,9 @@ test("signed-in couple compares live quotes, reviews inherited contact and creat
     assert.equal(ui.s.bookings[0].status, "pending_approval");
     assert.equal(ui.s.bookings[0].contact.phone, "+12025550123");
     assert.match(ui.d.body.textContent, /Your hosts take it from here/);
+    const contact = ui.d.querySelector(".booking-host-contact");
+    assert.match(contact.querySelector('a[href="https://wa.me/919380571810"]').textContent, /\+91 93805 71810/);
+    assert.ok(contact.querySelector('a[href="mailto:retreataroha@gmail.com"]'));
     ui.click("#visits");
     await ui.wait();
     ui.click("[data-booking]");

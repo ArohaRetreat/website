@@ -906,6 +906,27 @@
   color: var(--muted);
   font-size: 17px;
 }
+.field-contact {
+  scroll-margin-top: 100px;
+}
+.field-contact h3 {
+  margin: 0 0 8px;
+}
+.field-contact-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+}
+.field-contact-links a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  gap: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
 .field-faqs summary {
   display: flex;
   justify-content: space-between;

@@ -12,4 +12,10 @@ Preprod rollout targets only the four existing preprod Functions and preprod Hos
 
 Verification: tests assert channel-specific stage, text alternative, correct CID attachment matching, image signatures/payload bounds, escaped guest data, invoice and image coexistence, exclusive actual interval, amended copy and legacy payload stability. The opt-in AROHA_EMAIL_REVIEW=1 demo-emulator integration saves actual synthetic worker provider payloads to ignored local/release-evidence/aroha-approved-email-templates/rendered for browser review. No real mail is sent by emulators. Deployment evidence and actual-inbox evidence remain separate.
 
+## Contact details on new guest notifications
+
+New guest acknowledgements and confirmations use `email-v6-contact` and include WhatsApp and email links in the HTML and plain-text bodies. The booking service saves the contact details on the job at creation. The confirmation still includes the same booking and invoice information, including bookings created by staff.
+
+Deploy the workers that render this version before deploying the API that queues it. For a rollback, stop new jobs using the template before retiring its workers. Existing template versions retain their original bodies for retries.
+
 Provider CID contract: https://resend.com/changelog/embed-images-using-cid and the installed Resend6.37.0 SDK map contentId to content_id.

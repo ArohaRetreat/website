@@ -12,10 +12,10 @@ export function sectionLinks(content) {
     ["experiences", "Farm experiences"],
     ["packages", "Ways to visit"],
     ["gallery", "The farm journal"],
-    ["visit", "Plan your visit"],
+    ["visit", "Contact us"],
   ]
     .filter(([id]) => content.sections.some((s) => s.id === id && s.visible))
-    .map(([id, label]) => ({ href: "/#" + id, label }));
+    .map(([id, label]) => ({ href: "/#" + (id === "visit" ? "contact" : id), label }));
 }
 const leaves =
   '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M19 29C8 29 5 18 8 9C20 7 27 16 19 29Z"/><path d="M21 24C20 13 29 8 36 10C38 20 30 27 21 24Z"/><path class="menu-leaf-stem" d="M13 15Q22 25 18 35M29 15L20 26"/></svg>';

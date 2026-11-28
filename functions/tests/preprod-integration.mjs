@@ -191,7 +191,15 @@ test("pre-prod HTTP booking, approval, private invoice and webhook stay inside t
     assert.equal(messages.filter(m=>m.body.to[0]==="owner@example.test").length,1);
     assert.equal(messages.filter(m=>m.body.to[0]==="guest@example.test").length,2);
     assert.deepEqual(messages.find(m => m.body.to[0] === "owner@example.test").body.cc, ["second-host@example.test"]);
-    assert.ok(messages.filter(m => m.body.to[0] === "guest@example.test").every(m => m.body.cc === undefined));
+    const guestMessages = messages.filter(m => m.body.to[0] === "guest@example.test");
+    assert.ok(guestMessages.every(m => m.body.cc === undefined));
+    assert.ok(guestMessages.every(({body}) =>
+      body.html.includes('href="https://wa.me/919380571810"') &&
+      body.html.includes('href="mailto:retreataroha@gmail.com"') &&
+      body.text.includes("WhatsApp +91 93805 71810")
+    ));
+    assert.ok(messages.filter(m => m.body.to[0] === "owner@example.test")
+      .every(({body}) => !body.html.includes("https://wa.me/")));
     assert.equal(
       new Set(messages.map((m) => m.options.idempotencyKey)).size,
       3,
