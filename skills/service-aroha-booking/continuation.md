@@ -1,3 +1,7 @@
+## Guest WhatsApp follow-up · issue #200
+
+The guest portal shows the required follow-up after a successful online request. The WhatsApp link prefills a message containing the booking reference. Pending booking details keep the same action for returning guests. The click reveals the next action in the portal. Host decisions still use the shared booking domain. See the [concierge guide](../../docs/booking-concierge-v1.md#required-whatsapp-follow-up).
+
 ## Request review and reminders · issue #197
 
 Pending status follows decisions. The inventory ledger still uses the temporary timestamp in `expiresAt`. Approval after that timestamp rechecks capacity, promotion limits and available credits through the shared domain. See the [booking contract](../../docs/booking-products-contract.md#pending-request-and-hold-policy) and [mail rollout](../../docs/preproduction-email-operations.md#pending-request-reminders).
