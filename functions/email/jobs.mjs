@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { environment, collectionName } from "../environment.mjs";
 import { mailSettings, validEmail, recipientMode } from "./config.mjs";
+import { retreatContact } from "../retreat-contact.mjs";
 import {
   contextFields,
   bookingEvent,
@@ -114,20 +115,25 @@ export function queueNotifications(
   return channels.map((channel) => {
     const id = hash(environment.name + ":" + event.eventId + ":" + channel),
       host = channel === "host_notification",
+      manual = booking.source === "host_manual",
+      privateReservation = booking.source === "host_private",
+      includeContact = !host && !documentCorrection,
       target = host ? config.hostTo : profile.email,
       cc = host && mode === "booking" && config.hostCc &&
         config.hostCc.toLowerCase() !== target.toLowerCase() ? config.hostCc : "";
     const job = {
       schemaVersion: 1,
       templateVersion: documentCorrection
-        ? booking.source === "host_private"
+        ? privateReservation
           ? "email-v3-private-correction"
           : "email-v3-correction"
-        : booking.source === "host_manual"
-          ? "email-v4-manual"
-          : booking.source === "host_private"
-            ? "email-v3-private"
-            : "email-v3",
+        : includeContact
+          ? "email-v6-contact"
+          : manual
+            ? "email-v4-manual"
+            : privateReservation
+              ? "email-v3-private"
+              : "email-v3",
       ...(invoice?.documentTemplateVersion
         ? { documentTemplateVersion: invoice.documentTemplateVersion }
         : {}),
@@ -148,7 +154,9 @@ export function queueNotifications(
       subjectPrefix: config.test ? "[PRE-PROD TEST] " : "",
       snapshot: {
         reference: booking.reference,
-        ...(booking.source === "host_private"
+        ...(includeContact ? { hostContact: retreatContact } : {}),
+        ...(includeContact && manual ? { manualBooking: true } : {}),
+        ...(privateReservation
           ? {
               privateReservation: true,
               guestCountPending: booking.guestCountPending === true,

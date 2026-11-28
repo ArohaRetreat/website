@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { visitWindow } from "./visit-window.mjs";
 import { environment } from "../environment.mjs";
+import { displayPhone, whatsappUrl } from "../retreat-contact.mjs";
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const stages = ["Request sent", "Review", "Confirmed", "Check in", "Check out", "Feedback"];
 const files = new Map();
@@ -11,7 +12,7 @@ function asset(filename, contentId) {
 const bodyFont = "'Source Sans 3',Arial,sans-serif";
 const headingFont = "Lora,Georgia,serif";
 export function approvedEmailTemplate(job) {
-  const b = job.snapshot, privateReservation = ["email-v3-private","email-v3-private-correction"].includes(job.templateVersion) && b.privateReservation === true, corrected = ["email-v3-correction","email-v3-private-correction"].includes(job.templateVersion), host = job.channel === "host_notification", confirmed = job.channel === "guest_confirmation";
+  const b = job.snapshot, privateReservation = ["email-v3-private","email-v3-private-correction","email-v6-contact"].includes(job.templateVersion) && b.privateReservation === true, corrected = ["email-v3-correction","email-v3-private-correction"].includes(job.templateVersion), host = job.channel === "host_notification", confirmed = job.channel === "guest_confirmation";
   if (!["guest_acknowledgement", "host_notification", "guest_confirmation"].includes(job.channel)) throw Error("UNKNOWN_EMAIL_CHANNEL");
   const legacyEvent = b.kind === "event" && !b.pricingVersion;
   const stage = confirmed ? 2 : 0;
@@ -30,7 +31,20 @@ export function approvedEmailTemplate(job) {
   const test = job.test ? "PRE-PRODUCTION TEST · Isolated test booking. No real reservation or payment is requested." : "";
   const attendance = privateReservation && b.guestCountPending ? "Guest count to be arranged with your hosts" : `${b.guests} guests`;
   const summary = `${visitWindow(b)}\n${attendance} · Booking ${b.reference}`;
-  const text = [test,subject,opening,body,"YOUR AROHA JOURNEY: " + alt,caption,now,next,summary,action + ": " + url,note,"With warmth,\nYour hosts at Aroha"].filter(Boolean).join("\n\n");
+  const contact = !host && job.templateVersion === "email-v6-contact" ? b.hostContact : undefined;
+  const contactText = contact
+    ? `Contact your hosts
+WhatsApp ${displayPhone(contact.phone)} · ${whatsappUrl(contact.phone)}
+Email ${contact.email}
+Include your booking reference when you get in touch.`
+    : "";
+  const contactHtml = contact ? `<div style="margin:0 0 24px;border-left:3px solid #65836b;padding:11px 16px;background:#f0f1e6;font-size:15px">
+    <strong>Contact your hosts</strong><br>
+    <a href="${esc(whatsappUrl(contact.phone))}" style="color:#163e2d">WhatsApp ${esc(displayPhone(contact.phone))}</a><br>
+    <a href="mailto:${esc(contact.email)}" style="color:#163e2d">${esc(contact.email)}</a><br>
+    Include your booking reference when you get in touch.
+  </div>` : "";
+  const text = [test,subject,opening,body,"YOUR AROHA JOURNEY: " + alt,caption,now,next,summary,action + ": " + url,note,contactText,"With warmth,\nYour hosts at Aroha"].filter(Boolean).join("\n\n");
   const html = `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><style>
 @font-face{font-family:Lora;src:url('${environment.origin}/assets/fonts/Lora.woff2')}@font-face{font-family:'Source Sans 3';src:url('${environment.origin}/assets/fonts/Source.woff2')}
 @media only screen and (max-width:540px){.outer{padding:12px!important}.content{padding-left:22px!important;padding-right:22px!important}.email-title{font-size:33px!important}.logo{width:115px!important;height:auto!important}.image-band{height:auto!important}}
@@ -46,7 +60,7 @@ ${test ? `<tr><td class="content" style="padding:14px 38px;background:#f6e8bd;co
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0f1e6;border:1px solid #d8dfc9"><tr><td style="padding:18px 18px 0;font-size:10px;color:#596b4c">YOUR AROHA JOURNEY <span style="color:#8d5c37"> · 0${stage+1} / 06</span></td></tr><tr><td style="padding:20px 0 0"><img src="cid:aroha-journey" width="562" height="281" alt="${esc(alt)}" style="display:block;border:0;width:100%;height:auto;color:#55664b;font-size:12px"></td></tr><tr><td style="padding:16px 18px;background:#e5ead9;border-top:1px solid #d8dfc9;font-size:13px;color:#4e6343;line-height:1.5"><strong>● ${stages[stage]}.</strong> ${esc(caption)}</td></tr></table>
 <div style="padding:24px 0 25px;border-bottom:1px solid #dedccf"><p style="margin:0;font-size:10px;color:#8d5c37">RIGHT NOW</p><h2 style="font-family:${headingFont};font-weight:400;font-size:24px;line-height:1.35;margin:7px 0 9px">${now}</h2><p style="font-size:15px;line-height:1.7;color:#66725c;margin:0">${esc(next)}</p></div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-bottom:1px solid #dedccf"><tr><td style="padding:25px 0 23px"><p style="margin:0 0 8px;font-size:10px;color:#748067">YOUR VISIT · IST</p><p style="margin:0;font-family:${headingFont};font-size:21px;line-height:1.5;color:#29452e">${esc(visitWindow(b))}</p><p style="margin:12px 0 0;font-size:13px;color:#5f6f54">${esc(attendance)} · Booking ${esc(b.reference)}</p></td></tr></table>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:25px;background:#163e2d"><tr><td style="padding:15px 20px"><a href="${esc(url)}" style="display:block;color:#fffdf3;text-decoration:none;font-weight:600;font-size:15px">${esc(action)} ↗</a></td></tr></table><p style="font-size:12px;line-height:1.7;color:#70775f;margin:16px 0 24px">${esc(note)}</p><p style="margin:0 0 27px;font-size:14px;color:#647354">With warmth,<br><strong style="font-weight:500;color:#314c33">Your hosts at Aroha</strong></p></td></tr>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:25px;background:#163e2d"><tr><td style="padding:15px 20px"><a href="${esc(url)}" style="display:block;color:#fffdf3;text-decoration:none;font-weight:600;font-size:15px">${esc(action)} ↗</a></td></tr></table><p style="font-size:12px;line-height:1.7;color:#70775f;margin:16px 0 24px">${esc(note)}</p>${contactHtml}<p style="margin:0 0 27px;font-size:14px;color:#647354">With warmth,<br><strong style="font-weight:500;color:#314c33">Your hosts at Aroha</strong></p></td></tr>
 <tr><td class="content" align="center" style="background:#edeede;padding:23px 38px 25px;color:#67765b;font-size:10px"><p style="margin:0">COME AS GUESTS. RETURN AS FAMILY.</p><p style="margin:7px 0 0;font-size:11px">Aroha Retreat · Kanakapura</p><p style="margin:7px 0 0;font-size:10px">Sent for your booking. Reply to reach your hosts.</p></td></tr></table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr></table></body></html>`;

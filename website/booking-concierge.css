@@ -574,6 +574,21 @@ small {
   font-size: 44px;
   margin: 12px 0 19px;
 }
+.booking-host-contact h3 {
+  margin-bottom: 8px;
+}
+.booking-host-contact .inline-actions {
+  margin: 8px 0 0;
+  gap: 0 20px;
+}
+.booking-host-contact a {
+  display: inline-grid;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
 .confirmation .timeline {
   margin: 28px 0;
   display: grid;

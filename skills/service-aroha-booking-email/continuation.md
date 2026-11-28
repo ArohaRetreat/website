@@ -1,3 +1,7 @@
+## Guest booking contact links · issue #195
+
+New guest acknowledgements and confirmations use `email-v6-contact`. Contact details are captured in the job snapshot for retry stability. The new renderer retains staff-created booking notes and confirmation attachments. See the [email template delivery guide](../../docs/approved-email-templates-v1.md#contact-details-on-new-guest-notifications) for rollout order.
+
 ## 29 November 2026 · Host request review and second inbox
 
 Issue #192 adds an expired-request view in Requests & Quotes. The active queue still uses the response deadline. Set the approved `MAIL_HOST_CC` on the API and both delivery workers to copy one other host inbox. The host job records CC at creation. Test-inbox routing and existing jobs retain their original recipients. See the [runtime instructions](../../docs/preproduction-email-operations.md#host-booking-request-recipients).
