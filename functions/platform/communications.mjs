@@ -1,5 +1,6 @@
 import { col, fail } from "./core.mjs";
 import { communicationRetryPatch } from "../email/retry.mjs";
+import { hostOnlyNotification } from "../email/config.mjs";
 const view = (j) => ({
   id: j.id,
   version: j.version,
@@ -17,7 +18,7 @@ export async function communicationsHandler({ tx, db, ctx, input, booking }) {
     fail("NOT_FOUND", 404);
   if (ctx.operation === "getCommunication") {
     if (
-      j.channel === "host_notification" &&
+      hostOnlyNotification(j.channel) &&
       (!ctx.all || ctx.modules.bookings === "none")
     )
       fail("NOT_FOUND", 404);

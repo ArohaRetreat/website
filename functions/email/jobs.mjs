@@ -1,6 +1,8 @@
 import { createHash } from "node:crypto";
 import { environment, collectionName } from "../environment.mjs";
-import { mailSettings, validEmail, recipientMode } from "./config.mjs";
+import { mailSettings, validEmail, recipientMode, hostRecipients } from "./config.mjs";
+import { reviewReminderJob } from "./review-reminder.mjs";
+import { retreatContact } from "../retreat-contact.mjs";
 import {
   contextFields,
   bookingEvent,
@@ -111,23 +113,40 @@ export function queueNotifications(
       ? ["guest_acknowledgement", "host_notification"]
       : ["guest_confirmation"];
   const mode = recipientMode(config);
-  return channels.map((channel) => {
+  const enqueue = (job) => {
+    tx.create(mailCollection(db).doc(job.id), job);
+    queueCommitted(tx, db, bookingEvent({
+      id: "mail:" + job.id + ":queued",
+      type: "email.queued",
+      authority: "server-confirmed",
+      actor: event.actor,
+      entity: booking.id,
+      jobId: job.id,
+      invoiceId: invoice?.id,
+      outcome: "succeeded",
+      at: now,
+    }));
+    return job.id;
+  };
+  const ids = channels.map((channel) => {
     const id = hash(environment.name + ":" + event.eventId + ":" + channel),
       host = channel === "host_notification",
-      target = host ? config.hostTo : profile.email,
-      cc = host && mode === "booking" && config.hostCc &&
-        config.hostCc.toLowerCase() !== target.toLowerCase() ? config.hostCc : "";
+      manual = booking.source === "host_manual",
+      privateReservation = booking.source === "host_private",
+      includeContact = !host && !documentCorrection;
     const job = {
       schemaVersion: 1,
       templateVersion: documentCorrection
-        ? booking.source === "host_private"
+        ? privateReservation
           ? "email-v3-private-correction"
           : "email-v3-correction"
-        : booking.source === "host_manual"
-          ? "email-v4-manual"
-          : booking.source === "host_private"
-            ? "email-v3-private"
-            : "email-v3",
+        : includeContact
+          ? channel === "guest_acknowledgement" ? "email-v7-request" : "email-v6-contact"
+          : manual
+            ? "email-v4-manual"
+            : privateReservation
+              ? "email-v3-private"
+              : "email-v3",
       ...(invoice?.documentTemplateVersion
         ? { documentTemplateVersion: invoice.documentTemplateVersion }
         : {}),
@@ -138,8 +157,7 @@ export function queueNotifications(
       sourceEventId: event.eventId,
       sourceContext: contextFields(),
       channel,
-      to: mode === "test-inbox" ? config.testRecipient : target,
-      ...(cc ? { cc } : {}),
+      ...(host ? hostRecipients(config) : { to: mode === "test-inbox" ? config.testRecipient : profile.email }),
       recipientMode: mode,
       from: config.from,
       replyTo: config.replyTo,
@@ -148,7 +166,9 @@ export function queueNotifications(
       subjectPrefix: config.test ? "[PRE-PROD TEST] " : "",
       snapshot: {
         reference: booking.reference,
-        ...(booking.source === "host_private"
+        ...(includeContact ? { hostContact: retreatContact } : {}),
+        ...(includeContact && manual ? { manualBooking: true } : {}),
+        ...(privateReservation
           ? {
               privateReservation: true,
               guestCountPending: booking.guestCountPending === true,
@@ -176,22 +196,12 @@ export function queueNotifications(
       nextAttemptAt: now,
       createdAt: now,
     };
-    tx.create(mailCollection(db).doc(id), job);
-    queueCommitted(
-      tx,
-      db,
-      bookingEvent({
-        id: "mail:" + id + ":queued",
-        type: "email.queued",
-        authority: "server-confirmed",
-        actor: event.actor,
-        entity: booking.id,
-        jobId: id,
-        invoiceId: invoice?.id,
-        outcome: "succeeded",
-        at: now,
-      }),
-    );
-    return id;
+    return enqueue(job);
   });
+  if (event.type === "booking.requested") {
+    ids.push(enqueue(reviewReminderJob(booking, config, {
+      now, eventId: event.eventId, sourceContext: contextFields(),
+    })));
+  }
+  return ids;
 }

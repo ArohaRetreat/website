@@ -1,3 +1,7 @@
+## Request review and reminders · issue #197
+
+Pending status follows decisions. The inventory ledger still uses the temporary timestamp in `expiresAt`. Approval after that timestamp rechecks capacity, promotion limits and available credits through the shared domain. See the [booking contract](../../docs/booking-products-contract.md#pending-request-and-hold-policy) and [mail rollout](../../docs/preproduction-email-operations.md#pending-request-reminders).
+
 ## Material 3 preprod review — 7 November 2026
 
 Issue111: website0.30/API0.15. Read [interface contract](../../docs/material-studio-v1.md). Shared Material controls/roles and responsive booking/Studio surfaces; visible visit choices; legacy booking options grouped. New email-v5-status includes cancellation Hrudhi; oldv4 renderer retained. Preprod new-mail Reply-To explicitly retreataroha@gmail.com; existing immutable jobs preserved. No domain/API contract/index/data migration. Deploy API+email dispatch/retry and exact-source Hosting only after checks; production held. Source preparation is not deployment or owner acceptance. Fresh private receipts: local/material-release/.

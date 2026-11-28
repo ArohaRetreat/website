@@ -137,10 +137,6 @@ function validate(schema, value) {
       fail("INVALID_FIELD_VALUE");
   }
 }
-const effective = (b, now) =>
-  b.status === "pending_approval" && b.expiresAt <= now
-    ? { ...b, status: "expired" }
-    : b;
 const guardMember = (m, write = false) =>
   m.exists &&
   (write
@@ -332,7 +328,7 @@ export async function bookingState(
   }
   const result = await query.get(),
     page = result.docs.slice(0, 25),
-    all = new Map(page.map((d) => [d.id, effective(d.data(), now)]));
+    all = new Map(page.map((d) => [d.id, d.data()]));
   let nextCursor = null;
   if (result.docs.length > 25) {
     nextCursor = randomUUID();
@@ -359,7 +355,7 @@ export async function bookingState(
     );
     activeBookings = rows
       .filter((d) => d.exists && ownerIds.includes(d.data().owner))
-      .map((d) => effective(d.data(), now));
+      .map((d) => d.data());
   }
   if (admin) {
     if (
@@ -381,7 +377,7 @@ export async function bookingState(
       .limit(201)
       .get();
     if (overdue.size > 200) fail("RECONCILIATION_REQUIRED", 409);
-    for (const d of overdue.docs) all.set(d.id, effective(d.data(), now));
+    for (const d of overdue.docs) all.set(d.id, d.data());
     calendarDays = dayRefs.map((r, i) =>
       calendarSummary(
         {
@@ -413,7 +409,7 @@ export async function bookingState(
     missing.splice(150);
     if (missing.length)
       for (const d of await db.getAll(...missing.map((id) => col.doc(id))))
-        if (d.exists) all.set(d.id, effective(d.data(), now));
+        if (d.exists) all.set(d.id, d.data());
     const as = await collection(db, "audit")
       .orderBy("at", "desc")
       .limit(10)
@@ -670,7 +666,7 @@ export async function bookingCommand(
     }
     if (operation === "reservation-detail") {
       if (!target) fail("NOT_FOUND", 404);
-      const detail = withoutContact(effective(target, now));
+      const detail = withoutContact(target);
       if (admin && !detail.guestNumber) {
         const guestNumber = await readGuestNumber(tx, db, ownerContext.ownerIds);
         if (guestNumber !== null) detail.guestNumber = guestNumber;
@@ -729,7 +725,7 @@ export async function bookingCommand(
         ? await tx.getAll(...activeIds.map((id) => reservations(db).doc(id)))
         : [];
     for (const d of activeSnaps) if (d.exists) map.set(d.id, d.data());
-    if (target) map.set(target.id, effective(target, now));
+    if (target) map.set(target.id, target);
     if (days.length) {
       const overdue = await tx.get(
         reservations(db)

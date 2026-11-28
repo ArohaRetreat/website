@@ -3,9 +3,12 @@ import { statusEmailTemplate as legacyStatusEmailTemplate } from './templates-st
 import { statusEmailTemplate } from "./templates-status.mjs";
 import { emailTemplate as legacyTemplate } from "./templates-legacy.mjs";
 import { approvedEmailTemplate } from "./templates-approved.mjs";
+import { reviewReminderTemplate } from "./review-reminder.mjs";
 
 // Jobs retain their original payload on retry, including provider idempotency.
 export function emailTemplate(job) {
+  if (job.templateVersion === "email-v1-review-reminder")
+    return reviewReminderTemplate(job);
   if (job.templateVersion === "email-v1-studio-message") {
     const { subject, message } = job.manual;
     const safe = message.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -15,7 +18,10 @@ export function emailTemplate(job) {
       html: `<!doctype html><html lang="en"><body style="background:#f1f4ee;color:#20352a;font-family:Arial,sans-serif;padding:16px"><main style="margin:auto;max-width:560px;border-radius:20px;background:#fff;padding:24px"><p style="font-weight:bold;color:#28533f">Aroha Retreat</p><p style="line-height:1.6">${safe.replace(/\n/g, "<br>")}</p></main></body></html>`,
     };
   }
-  if (job.templateVersion === "email-v4-manual") {
+  if (
+    job.templateVersion === "email-v4-manual" ||
+    (job.templateVersion === "email-v6-contact" && job.snapshot.manualBooking)
+  ) {
     const result = approvedEmailTemplate(job),
       note =
         "Your hosts recorded this booking for you. Sign in to Aroha with the email receiving this message to see your visit and loyalty.";
@@ -41,6 +47,8 @@ export function emailTemplate(job) {
       "email-v3-private",
       "email-v3-correction",
       "email-v3-private-correction",
+      "email-v6-contact",
+      "email-v7-request",
     ].includes(job.templateVersion)
   )
     throw Error("UNKNOWN_EMAIL_TEMPLATE");
