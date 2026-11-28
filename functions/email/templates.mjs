@@ -3,9 +3,12 @@ import { statusEmailTemplate as legacyStatusEmailTemplate } from './templates-st
 import { statusEmailTemplate } from "./templates-status.mjs";
 import { emailTemplate as legacyTemplate } from "./templates-legacy.mjs";
 import { approvedEmailTemplate } from "./templates-approved.mjs";
+import { reviewReminderTemplate } from "./review-reminder.mjs";
 
 // Jobs retain their original payload on retry, including provider idempotency.
 export function emailTemplate(job) {
+  if (job.templateVersion === "email-v1-review-reminder")
+    return reviewReminderTemplate(job);
   if (job.templateVersion === "email-v1-studio-message") {
     const { subject, message } = job.manual;
     const safe = message.replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
@@ -45,6 +48,7 @@ export function emailTemplate(job) {
       "email-v3-correction",
       "email-v3-private-correction",
       "email-v6-contact",
+      "email-v7-request",
     ].includes(job.templateVersion)
   )
     throw Error("UNKNOWN_EMAIL_TEMPLATE");

@@ -232,16 +232,18 @@ export function commitLoyalty(
     for (const a of previous.loyaltyAllocations || []) {
       const w = wallets.get(a.owner),
         hold = w?.row.holds?.[booking.id];
-      if (
-        !hold ||
-        hold.credits !== a.credits ||
-        hold.expiresAt <= now ||
-        w.row.balance < a.credits
-      )
-        fail("LOYALTY_RECONCILIATION_REQUIRED");
-      delete w.row.holds[booking.id];
+      const holdReleased = previous.expiresAt <= now;
+      if (hold) {
+        if (hold.credits !== a.credits || w.row.balance < a.credits)
+          fail("LOYALTY_RECONCILIATION_REQUIRED");
+        delete w.row.holds[booking.id];
+      } else {
+        if (!holdReleased) fail("LOYALTY_RECONCILIATION_REQUIRED");
+        if (walletSnapshot(w.row, now).available < a.credits)
+          fail("INSUFFICIENT_LOYALTY_CREDITS");
+      }
       w.row.balance -= a.credits;
-      journal(a.owner, "redeem", -a.credits, -a.credits);
+      journal(a.owner, "redeem", -a.credits, hold ? -a.credits : 0);
     }
     booking.loyaltyRedemptionState = "redeemed";
   }

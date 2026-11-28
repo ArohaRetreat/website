@@ -8,7 +8,8 @@ const code=feedback+'\nconst mountStayPanel=async()=>{};const mountGuestIdentity
 const pause=()=>new Promise(r=>setTimeout(r,0));
 async function mount({manager=true,failAction=false,failRefresh=false,rejectAction,waitForAction,tab='overview'}={}){
  const dom=new JSDOM('<div id="app"></div>',{url:'https://example.test',runScripts:'outside-only'}),w=dom.window;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};w.eval(code);
- const b={id:'synthetic',reference:'AR-TEST',guestName:'Synthetic guest',kind:'individual',status:'pending_approval',version:1,arrival:'2026-11-06',departure:'2026-11-08',adults:1,children:0,history:[],unitNames:[],total:700000,expiresAt:Date.now()+3600000};const calls=[],actions=[];
+ const now = Date.now();
+ const b={id:'synthetic',reference:'AR-TEST',guestName:'Synthetic guest',kind:'individual',status:'pending_approval',version:1,arrival:new Date(now+19_800_000).toISOString().slice(0,10),departure:new Date(now+19_800_000+86_400_000).toISOString().slice(0,10),startsAt:now-1000,endsAt:now+3_600_000,adults:1,children:0,history:[],unitNames:[],total:700000,expiresAt:Date.now()+3600000};const calls=[],actions=[];
  w.document.querySelector('#app').innerHTML=w.desk.hostShell({tab,manager,content:''});
  const call=async(op,input)=>{calls.push({op,input});return{items:[{...b,...deskFields(b),attention:deskFields(b).deskAttention,totalPaise:b.total,childrenCount:0}],asOf:Date.now(),nextCursor:input.cursor?null:'12345678-1234-1234-1234-123456789012'};};
  let detailReads=0;const api=async(op,input,key)=>{if(op==='reservation-detail'){detailReads++;if(failRefresh&&detailReads===2)throw Error('read response lost');return structuredClone(b);}if(op==='booking-action'){actions.push({input,key});if(waitForAction)await waitForAction;if(failAction&&actions.length===1)throw Error('network');if(rejectAction&&actions.length===1)throw rejectAction;b.status=({approve:'confirmed',checkin:'checked_in',complete:'completed'})[input.action]||'declined';b.version++;return b;}if(op==='communications')return{notifications:[]};throw Error(op);};
@@ -21,6 +22,22 @@ test('acceptance and check-in are distinct, confirmed operations',async()=>{cons
 test('uncertain action retries the frozen payload and key and blocks alternatives',async()=>{const m=await mount({failAction:true});try{m.d.querySelector('[data-desk-open]').click();await pause();m.d.querySelector('[data-action=approve]').click();await pause();assert.ok(m.d.querySelector('[data-retry]'));assert.equal(m.d.querySelector('[data-action=decline]'),null);assert.equal(m.d.querySelector('[data-close]').disabled,true);m.d.querySelector('[data-retry]').click();await pause();assert.deepEqual(m.actions[0],m.actions[1]);assert.equal(m.b.status,'confirmed');}finally{m.close();}});
 test('view-only staff see detail but no mutation or manual booking action',async()=>{const m=await mount({manager:false});try{assert.equal(m.d.querySelector('#manual-reservation'),null);assert.equal(m.d.querySelector('[data-host-tab=guests]'),null);m.d.querySelector('[data-desk-open]').click();await pause();assert.equal(m.d.querySelector('[data-action]'),null);}finally{m.close();}});
 test('request tabs clear cursors and apply the selected server filter',async()=>{const m=await mount();try{m.d.querySelector('[data-next]').click();await pause();m.d.querySelector('[data-request-filter=change]').click();await pause();assert.equal(m.calls.at(-1).input.view,'review');assert.equal(m.calls.at(-1).input.attention,'change');assert.equal(m.calls.at(-1).input.cursor,undefined);}finally{m.close();}});
+test("a released hold keeps the request reviewable and a past visit can be declined", async () => {
+  const m = await mount();
+  try {
+    m.b.expiresAt = Date.now() - 1000;
+    m.d.querySelector("[data-desk-open]").click();
+    await pause();
+    assert.ok(m.d.querySelector('[data-action="approve"]'));
+    assert.match(m.d.querySelector("[data-action-hint]").textContent,/temporary hold has ended/);
+    m.d.querySelector('dialog [data-close]').click();
+    m.b.endsAt = Date.now() - 1000;
+    m.d.querySelector("[data-desk-open]").click();
+    await pause();
+    assert.equal(m.d.querySelector('[data-action="approve"]'),null);
+    assert.ok(m.d.querySelector('[data-action="decline"]'));
+  } finally {m.close();}
+});
 test("expired requests use the read-only archive and return to the active review queue", async () => {
   const m = await mount();
   try {

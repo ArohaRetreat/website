@@ -2,6 +2,7 @@
 
 - Include the booking request review fix and optional second host inbox in the SDK update candidate.
 - Add direct WhatsApp and email links to Contact us, guest booking details, and new guest acknowledgement and confirmation emails.
+- Keep unreviewed requests open after their temporary holds release. Remind hosts once when a request is still waiting for a decision.
 
 ## Website 0.34.1 / API 0.19.1 — dependency maintenance
 

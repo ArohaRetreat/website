@@ -32,6 +32,14 @@ In booking mode, set `MAIL_HOST_CC` to copy one additional host address on each 
 
 For a reviewed runtime release, pass `--host-cc ADDRESS` to `scripts/prepare-runtime-release.mjs`. Deploy the API, email dispatcher and retry worker from the same prepared runtime. Existing jobs keep their original recipients.
 
+## Pending request reminders
+
+New booking requests queue one host-only reminder in the existing notification outbox. The regular reminder is due 24 hours after submission. If a visit starts sooner, the reminder is due halfway to the start. For a same-day request submitted after the start, the scheduled end is the reference. The existing retry worker reads due jobs on its configured cadence. A request that has been approved, declined, withdrawn or archived suppresses its reminder. Existing host To and CC settings also apply here.
+
+The API workers enqueue the `email-v1-review-reminder` and `email-v7-request` versions. Deploy the dispatch and retry workers with these renderers before the API. Keep the renderers available for queued jobs during rollback. At cutover, reconcile any known closed requests whose previous expiry was only computed on reads. Apply any archival writes to reviewed references with current version checks. New submissions schedule their reminder automatically.
+
+The incremental workload is one deferred job and at most one provider email per booking request. In booking mode the email can have two host recipients. For 100 requests, this adds 100 queued jobs and up to 100 reminders. The early dispatch guard returns before opening the email lease for jobs scheduled in the future. Reminders reuse the same bounded due-job query, so there are zero additional schedules and zero added idle polling queries. Actual delivery and costs can be checked against the existing receipts and provider usage. [Firestore billing](https://firebase.google.com/docs/firestore/pricing)
+
 ## Runtime metadata changes
 
 Edit `config/observability-runtime.json`, increment `version`, validate and explicitly publish. The private Firestore document is `aroha_runtime_config/observability`; browser endpoint returns only its environment's tag/version. Tags apply on the next page load with optional monitoring consent. Preprod never falls back to the production tag. Backend transport refreshes within60seconds and retains the previous working transport if refresh fails, emitting a bounded warning. A tenant cutover requires its matching token in the referenced Secret Manager version and runtime IAM, then verification of all signals. Existing CI/delivery credentials and tenant routing are maintained separately; changing this runtime file does not rotate GitHub secrets or move historical data.

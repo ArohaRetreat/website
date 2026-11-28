@@ -128,12 +128,12 @@ export const occupies = (b, now) =>
   ["confirmed", "checked_in"].includes(b.status) ||
   (b.status === "pending_approval" && b.expiresAt > now);
 const overlaps = (a, b) => a.arrival < b.departure && b.arrival < a.departure;
-function stay(input, now) {
+function stay(input, now, allowToday = false) {
   const arrival = date(input.arrival),
     departure = date(input.departure),
     day = todayIST(now);
   if (
-    arrival < addDays(day, 1) ||
+    arrival < (allowToday ? day : addDays(day, 1)) ||
     arrival > addDays(day, 365) ||
     departure <= arrival ||
     departure > addDays(arrival, 31)
@@ -141,9 +141,9 @@ function stay(input, now) {
     fail("INVALID_STAY_DATES");
   return { arrival, departure, guests: int(input.guests, 1, 30) };
 }
-export function availability(state, input, now = Date.now(), exclude) {
+export function availability(state, input, now = Date.now(), exclude, { allowToday = false } = {}) {
   if (input.kind) return productAvailability(state, input, now, exclude);
-  const selection = stay(input, now),
+  const selection = stay(input, now, allowToday),
     active = state.bookings.filter(
       (b) => b.id !== exclude && occupies(b, now) && overlaps(b, selection),
     );
@@ -283,14 +283,39 @@ const host = (actor) => {
 const version = (record, expected) => {
   if (record.version !== expected) fail("VERSION_CONFLICT", 409);
 };
-export function expire(state, now = Date.now()) {
-  for (const b of state.bookings)
-    if (b.status === "pending_approval" && b.expiresAt <= now) {
-      b.status = "expired";
-      b.version++;
-      b.history.push({ status: "expired", at: now });
-      event(state, { id: "system" }, "booking.expired", b.id, now);
-    }
+function requireReviewableVisit(state, booking, now) {
+  const window = interval(booking, state, now);
+  if (
+    booking.arrival < todayIST(now) ||
+    (booking.kind ? window.end <= now : window.start <= now)
+  ) fail("VISIT_WINDOW_PASSED", 409);
+}
+function confirmAvailability(state, b, now) {
+  requireReviewableVisit(state, b, now);
+  if (b.kind) {
+    if (b.kind === "event" && (!b.quoteAccepted || b.total === null))
+      fail("EVENT_QUOTE_REQUIRED", 409);
+    const check = productAvailability(state, b, now, b.id);
+    if (!check.available) fail("AVAILABILITY_CHANGED", 409);
+    if (
+      b.kind === "individual" &&
+      b.allocations.some((allocation) =>
+        (check.units.find((unit) => unit.id === allocation.unitId)?.freeAdults ?? 0) < allocation.adults)
+    ) fail("AVAILABILITY_CHANGED", 409);
+  } else if (!occupies(b, now)) {
+    assertLegacyCapacity(state, b, now, b.id);
+    const check = availability(state, b, now, b.id, { allowToday: true });
+    if (b.units.some((id) => !check.units.find((unit) => unit.id === id)?.available))
+      fail("AVAILABILITY_CHANGED", 409);
+  }
+  if (b.promo && !occupies(b, now)) {
+    const promo = state.promos.find((p) => p.code === b.promo && p.active);
+    const today = todayIST(now);
+    if (!promo || today < promo.from || today > promo.until)
+      fail("PROMO_NOT_VALID", 409);
+    if (promoUses(state, promo.code, now, b.id) >= promo.maxUses)
+      fail("PROMO_EXHAUSTED", 409);
+  }
 }
 export function mutate(state, actor, operation, input, now = Date.now()) {
   if (!actor) fail("SIGN_IN_REQUIRED", 401);
@@ -445,12 +470,9 @@ export function mutate(state, actor, operation, input, now = Date.now()) {
       return b;
     }
     if (["offer_event", "accept_event"].includes(input.action)) {
-      if (
-        b.kind !== "event" ||
-        b.status !== "pending_approval" ||
-        b.expiresAt <= now
-      )
+      if (b.kind !== "event" || b.status !== "pending_approval")
         fail("INVALID_TRANSITION", 409);
+      requireReviewableVisit(state, b, now);
       if (b.pricingVersion) fail("PUBLISHED_EVENT_RATE", 409);
       if (input.action === "offer_event") {
         host(actor);
@@ -469,7 +491,7 @@ export function mutate(state, actor, operation, input, now = Date.now()) {
             startsAt: b.startsAt,
             endsAt: b.endsAt,
             expiresAt: Math.min(
-              b.expiresAt,
+              interval(b, state, now).end,
               now + int(input.holdHours, 1, 72) * 3600000,
             ),
           });
@@ -492,22 +514,6 @@ export function mutate(state, actor, operation, input, now = Date.now()) {
       b.history.push({ status: input.action, at: now });
       event(state, actor, "booking." + input.action, b.id, now);
       return b;
-    }
-    if (input.action === "approve" && b.kind) {
-      if (b.kind === "event" && (!b.quoteAccepted || b.total === null))
-        fail("EVENT_QUOTE_REQUIRED", 409);
-      const check = productAvailability(state, b, now, b.id);
-      if (!check.available) fail("AVAILABILITY_CHANGED", 409);
-      // Keep the guest's snapshotted amount and original assigned sleeping places.
-      if (
-        b.kind === "individual" &&
-        b.allocations.some(
-          (x) =>
-            !check.units.find((u) => u.id === x.unitId)?.freeAdults ||
-            check.units.find((u) => u.id === x.unitId).freeAdults < x.adults,
-        )
-      )
-        fail("AVAILABILITY_CHANGED", 409);
     }
     if (input.action === "assign_rooms") {
       host(actor);
@@ -561,6 +567,7 @@ export function mutate(state, actor, operation, input, now = Date.now()) {
       host(actor);
       const t = transitions[input.action];
       if (!t || b.status !== t[0]) fail("INVALID_TRANSITION", 409);
+      if (input.action === "approve") confirmAvailability(state, b, now);
       const beforeDeparture = ["complete", "no_show"].includes(input.action) &&
         (b.kind ? now < b.endsAt : todayIST(now) < b.departure);
       earlyCheckout = beforeDeparture && input.action === "complete" && input.earlyCheckout === true;
