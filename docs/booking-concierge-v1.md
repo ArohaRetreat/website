@@ -23,6 +23,12 @@ Individual accommodation is excluded for children. Couples can compare full priv
 
 Existing API validation/error codes, idempotency, private cursors/pagination, data/index/TTL and capacity/audit contracts stay unchanged. No REST/MCP policy fork or new public unauthenticated capacity endpoint. Host management permissions are not broadened. Authentication changes clear private UI immediately and suppress stale in-flight private responses. Client-side state is not saved to localStorage; existing Auth remains session-scoped.
 
+## Required WhatsApp follow-up
+
+The review page tells guests they need to message their hosts on WhatsApp after submitting. A saved request shows the booking reference and an **Open WhatsApp** button. The button opens a message containing the reference. The guest taps **Send** in WhatsApp. Selecting the link reveals **View booking request** in the portal.
+
+A guest can reopen a pending item from **Your visits** to find the same prefilled link. The request stays in the host review queue while the guest follows up. The link opens the chat, and sending and delivery take place in WhatsApp.
+
 ## Observation and environment
 
 The guest entry uses `journeyStep` and existing bookingApi instrumentation, with only approved step/outcome/kind enums and real request correlation. Client observations respect monitoring consent; server response and committed events retain existing authority. No second RUM tag/exporter or fake trace ancestry. Runtime metadata still selects the preprod tag and service environment. Existing server log/metric/trace and business-event transport is unchanged. Capture/delivery acceptance, tenant searchability and native RUM linkage are distinct evidence.

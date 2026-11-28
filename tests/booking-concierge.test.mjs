@@ -277,7 +277,27 @@ async function mount({
     },
   };
 }
-test("signed-in couple compares live quotes, reviews inherited contact and creates one host-reviewed request", async () => {
+function assertBookingWhatsAppLink(link, reference) {
+  assert(link);
+  const href = new URL(link.href);
+  assert.equal(href.origin, "https://wa.me");
+  assert.equal(href.pathname, "/919380571810");
+  assert.deepEqual([...href.searchParams.keys()], ["text"]);
+  assert.equal(href.searchParams.get("text"),
+    "Hi Aroha Retreat, I submitted a booking request. My booking reference is " + reference + ".");
+  assert.equal(link.target, "_blank");
+  assert.equal(link.rel, "noopener noreferrer");
+}
+
+function continueAfterWhatsApp(ui) {
+  const link = ui.d.querySelector("#booking-whatsapp-open");
+  link.addEventListener("click", (event) => event.preventDefault(), { once: true });
+  link.click();
+  assert.equal(ui.d.querySelector("#booking-whatsapp-next").hidden, false);
+  ui.click('#booking-whatsapp-next button');
+}
+
+test("signed-in couple submits one request, opens WhatsApp and returns to booking details", async () => {
   const ui = await mount();
   try {
     await ui.dates();
@@ -287,6 +307,7 @@ test("signed-in couple compares live quotes, reviews inherited contact and creat
     ui.click('[data-act="review"]');
     assert.equal(ui.d.querySelector("#phone").value, "+12025550123");
     assert(ui.d.querySelector("#email").readOnly);
+    assert.match(ui.d.body.textContent, /need to message your hosts on WhatsApp/);
     ui.terms();
     ui.click('[data-act="submit"]');
     await ui.wait(
@@ -295,19 +316,29 @@ test("signed-in couple compares live quotes, reviews inherited contact and creat
     );
     assert.equal(ui.s.bookings[0].status, "pending_approval");
     assert.equal(ui.s.bookings[0].contact.phone, "+12025550123");
-    assert.match(ui.d.body.textContent, /Your hosts take it from here/);
-    const contact = ui.d.querySelector(".booking-host-contact");
-    assert.match(contact.querySelector('a[href="https://wa.me/919380571810"]').textContent, /\+91 93805 71810/);
-    assert.ok(contact.querySelector('a[href="mailto:retreataroha@gmail.com"]'));
+    const { reference } = ui.s.bookings[0];
+    assert.match(ui.d.querySelector("#main").textContent, /This is a required follow-up/);
+    assert.match(ui.d.querySelector("#main").textContent, /awaiting host approval/);
+    assert.equal(ui.d.querySelector("#booking-whatsapp-next").hidden, true);
+    assert.equal(ui.d.querySelector('[data-act="cancel"]'), null);
+    assertBookingWhatsAppLink(ui.d.querySelector("#booking-whatsapp-open"), reference);
+    continueAfterWhatsApp(ui);
+    assert.equal(ui.createCalls.length, 1);
+    assert(ui.d.querySelector('[data-act="cancel"]'));
     ui.click("#visits");
     await ui.wait();
     ui.click("[data-booking]");
     await ui.wait();
+    const contact = ui.d.querySelector(".booking-host-contact");
+    assertBookingWhatsAppLink(contact.querySelector(".booking-whatsapp-action"), reference);
+    assert(contact.querySelector('a[href="mailto:retreataroha@gmail.com"]'));
     ui.click('[data-act="cancel"]');
     ui.click('[data-act="confirmcancel"]');
     await ui.wait();
     assert.equal(ui.s.bookings[0].status, "cancelled");
     assert.match(ui.d.body.textContent, /Cancelled/);
+    assert.equal(ui.d.querySelector(".booking-whatsapp-action"), null);
+    assert(ui.d.querySelector('.booking-host-contact a[href="https://wa.me/919380571810"]'));
   } finally {
     ui.close();
   }
@@ -360,6 +391,7 @@ for (const kind of ["day", "event"])
         assert.equal(b.kind, kind);
         assert.equal(b.departure, kind === "event" ? addDays(until, 1) : until);
         assert.equal(b.total, kind === "event" ? 6000000 : 350000);
+        assertBookingWhatsAppLink(ui.d.querySelector("#booking-whatsapp-open"), b.reference);
       } finally {
         ui.close();
       }
@@ -486,6 +518,7 @@ test("named-room override stays uncommitted until a server quote, then updates f
     ui.terms();
     ui.click('[data-act="submit"]');
     await ui.wait(() => ui.s.bookings.length === 1);
+    continueAfterWhatsApp(ui);
     ui.click('[data-act="editnote"]');
     ui.change("#booking-note", "A later arrival");
     ui.click('[data-act="savenote"]');
