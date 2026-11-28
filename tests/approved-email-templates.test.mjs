@@ -39,6 +39,28 @@ test('approved confirmation distinguishes amendment, payment invoice, actual tim
  assert.ok(!m.html.includes('12 Dec'));assert.ok(!m.text.includes('paid in full'));
  const prod=emailTemplate({...job,test:false,subjectPrefix:''});assert.ok(!prod.text.includes('PRE-PRODUCTION'));assert.ok(!prod.subject.startsWith('[PRE-PROD'));
 });
+test("new guest emails include saved contact links and keep manual and private booking details", () => {
+  const hostContact = {phone:"919380571810", email:"retreataroha@gmail.com"};
+  for (const [channel, bookingDetails, expected] of [
+    ["guest_acknowledgement", {}, /awaiting|your hosts review/i],
+    ["guest_confirmation", {manualBooking:true}, /Your hosts recorded this booking for you/],
+    ["guest_confirmation", {privateReservation:true,guestCountPending:true}, /Guest count to be arranged/],
+  ]) {
+    const snapshot = {...job.snapshot, ...bookingDetails, hostContact};
+    const m = emailTemplate({...job,channel,templateVersion:"email-v6-contact",snapshot});
+    assert.match(m.text, expected);
+    assert.match(m.text, /WhatsApp \+91 93805 71810/);
+    assert.match(m.text, /retreataroha@gmail\.com/);
+    const {window} = new JSDOM(m.html);
+    try {
+      const d = window.document;
+      assert.ok(d.querySelector('a[href="https://wa.me/919380571810"]'));
+      assert.ok(d.querySelector('a[href="mailto:retreataroha@gmail.com"]'));
+      assert.equal(m.attachments.length,3);
+    } finally { window.close(); }
+    assert.equal(emailTemplate({...job,channel,snapshot}).html.includes("https://wa.me/"),false);
+  }
+});
 test('approved-email frontend release requires matching template-capable API',()=>{
  assert.equal(compatibleBookingApi('0.23.2','0.8.2'),false);
  assert.equal(compatibleBookingApi('0.23.2','0.8.3'),true);

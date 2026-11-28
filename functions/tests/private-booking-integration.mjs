@@ -29,8 +29,9 @@ test('private reservations are manager-only, conflict-safe, inclusive, idempoten
  const args={hostId:actor,id:a[0].id,expectedVersion:1,key:randomUUID(),config};
  const result=await confirmPrivateReservationByEmail(db,args);assert.deepEqual(await confirmPrivateReservationByEmail(db,args),result);
  assert.equal((await db.collection('aroha_notifications').get()).size,1);
- const j=(await db.collection('aroha_notifications').doc(result.jobIds[0]).get()).data();assert.equal(j.to,input.email);assert.equal(j.templateVersion,'email-v3-private');
- const m=emailTemplate(j);assert.match(m.html,/Guest count to be arranged/);assert.ok(!m.text.includes('0 guests'));assert.match(m.text,/Reply to this email/);assert.match(m.text,/Explore Aroha Retreat/);assert.ok(!m.html.includes('/book/#visits'));assert.ok(!m.subject.includes('PRE-PROD'));
+ const j=(await db.collection('aroha_notifications').doc(result.jobIds[0]).get()).data();assert.equal(j.to,input.email);assert.equal(j.templateVersion,'email-v6-contact');
+ assert.equal(j.snapshot.privateReservation,true);
+ const m=emailTemplate(j);assert.match(m.html,/Guest count to be arranged/);assert.ok(!m.text.includes('0 guests'));assert.match(m.text,/Reply to this email/);assert.match(m.text,/WhatsApp/);assert.match(m.html,/mailto:retreataroha@gmail\.com/);assert.match(m.text,/Explore Aroha Retreat/);assert.ok(!m.html.includes('/book/#visits'));assert.ok(!m.subject.includes('PRE-PROD'));
  const invoice=(await db.collection('aroha_invoices').doc(result.invoiceId).get()).data();assert.equal(invoice.amountPaid,0);assert.equal(invoice.balanceDue,39000000);
  await assert.rejects(confirmPrivateReservationByEmail(db,{...args,key:randomUUID()}),e=>e.code==='VERSION_CONFLICT');
  assert.equal(invoice.documentTemplateVersion,'pdf-v4');

@@ -144,7 +144,7 @@ for (const [kind, adults, kids, total] of [
         assert.equal(s.bookings[0].status, "pending_approval");
         assert.equal(s.bookings[0].children, kids.length);
         if (kind === "event")
-          assert.match(d.querySelector("#detail").textContent, /held until/);
+          assert.match(d.querySelector("#detail").textContent, /request stays open.*temporary hold/);
       } finally {
         ui.close();
       }

@@ -18,24 +18,30 @@ export async function hostHandler({ tx, db, ctx, input }) {
     let q=bookings;
     if(input.reference) q=q.where('reference','==',input.reference.trim().toUpperCase());
     if(input.kind) q=q.where('deskKind','==',input.kind);
-    if(view==='review') q=q.where('deskAttention','in',input.attention?[input.attention]:['new','change','offer']).where('deskDeadline','>',ctx.now);
+    if(view==='review') q=q.where('deskAttention','in',input.attention?[input.attention]:['new','change','offer']);
     if(view==='arrivals') q=q.where('status','==','confirmed').where('arrival','==',today);
     if(view==='in_house') q=q.where('status','==','checked_in');
     if(view==='departures') q=q.where('status','==','checked_in');
-    if(view==='all' && input.status && input.status!=='expired') q=q.where('status','==',input.status);
-    if(view==='all' && ['pending_approval','expired'].includes(input.status))q=q.where('arrival','>=',input.arrivalFrom||'0001-01-01');
-    if(view==='all' && input.status==='pending_approval')q=q.where('expiresAt','>',ctx.now);
+    if(view==='all' && input.status) q=q.where('status','==',input.status);
     if(input.arrivalFrom) q=q.where('arrival','>=',input.arrivalFrom);
     if(input.arrivalThrough) q=q.where('arrival','<=',input.arrivalThrough);
     const orderField=view==='review'?'deskDeadline':'arrival';
-    let queries=view==='all'&&input.status==='expired'?[q.where('status','==','expired'),q.where('status','==','pending_approval').where('expiresAt','<=',ctx.now)]:q;
+    let queries=q;
     if(view==='departures') {
       queries=[];
       if(!input.kind||['private','individual'].includes(input.kind))queries.push((input.kind?q:q.where('deskKind','in',['private','individual'])).where('departure','==',today));
       if(!input.kind||input.kind==='day')queries.push((input.kind?q:q.where('deskKind','==','day')).where('arrival','==',today));
       if(!input.kind||input.kind==='event')queries.push((input.kind?q:q.where('deskKind','==','event')).where('departure','==',addDays(today,1)));
     }
-    const result=await queryPage(tx,db,ctx,'desk:'+digest({...filters,today:view==='arrivals'||view==='departures'?today:null}),input,queries,b=>({...projectReservation(b),guestName:String(b.contact?.name||b.guestName||'Guest').slice(0,120),attention:deskFields({...b,status:projectReservation(b).status}).deskAttention,responseDeadline:b.deskDeadline===Number.MAX_SAFE_INTEGER?null:b.deskDeadline}),{orderField,secondaryFields:view==='review'&&(input.arrivalFrom||input.arrivalThrough)?['arrival']:view==='all'&&['pending_approval','expired'].includes(input.status)?['expiresAt']:[]});
+    const secondaryFields = view === "review" && (input.arrivalFrom || input.arrivalThrough) ? ["arrival"] : [];
+    const result = await queryPage(tx, db, ctx,
+      "desk:v2:" + digest({...filters,today:view==='arrivals'||view==='departures'?today:null}),
+      input, queries, (booking) => ({
+        ...projectReservation(booking),
+        guestName: String(booking.contact?.name || booking.guestName || "Guest").slice(0,120),
+        attention: deskFields(booking).deskAttention,
+        responseDeadline: booking.deskDeadline === Number.MAX_SAFE_INTEGER ? null : booking.deskDeadline,
+      }), {orderField, secondaryFields});
     return {...result,asOf:ctx.now};
   }
   if (ctx.operation === "getHostBookingSummary") {
@@ -51,34 +57,19 @@ export async function hostHandler({ tx, db, ctx, input }) {
     ];
     // A separate read-only snapshot avoids locking every matched reservation while
     // the outer transaction rechecks current staff membership and records the read.
-    const { counts, elapsed } = await db.runTransaction(
-      async (read) => ({
-        counts: await Promise.all(
-          statuses.map((s) =>
-            read
-              .get(bookings.where("status", "==", s).count())
-              .then((s) => s.data().count),
-          ),
-        ),
-        elapsed: (
-          await read.get(
-            bookings
-              .where("status", "==", "pending_approval")
-              .where("expiresAt", "<=", ctx.now)
-              .count(),
-          )
-        ).data().count,
-      }),
+    const counts = await db.runTransaction(
+      (read) => Promise.all(statuses.map(async (status) =>
+        (await read.get(bookings.where("status", "==", status).count())).data().count)),
       { readOnly: true },
     );
     return {
-      pendingReview: counts[0] - elapsed,
+      pendingReview: counts[0],
       confirmed: counts[1],
       checkedIn: counts[2],
       completed: counts[3],
       cancelled: counts[4],
       declined: counts[5],
-      expired: counts[6] + elapsed,
+      expired: counts[6],
       noShow: counts[7],
       asOf: ctx.now,
     };

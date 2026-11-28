@@ -673,6 +673,8 @@ export const arohaBookingEmailDispatch = onDocumentCreated(
   },
   async (event) => {
     if (!event.data) return;
+    const job = event.data.data();
+    if (job?.nextAttemptAt > Date.now()) return;
     return withEmailDelivery(async () => {
       const r = await deliverEmail(
         db,
@@ -685,7 +687,7 @@ export const arohaBookingEmailDispatch = onDocumentCreated(
           ),
       );
       return { delivered: r.accepted ? 1 : 0, failed: r.failed ? 1 : 0 };
-    }, event.data.data()?.sourceContext);
+    }, job?.sourceContext);
   },
 );
 const retryBookingMail = () =>

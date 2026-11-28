@@ -1,3 +1,9 @@
+## Website 0.34.4 / API 0.19.4 — booking review and guest contact
+
+- Keep booking requests pending after temporary inventory holds end. Check current availability and the quoted benefits before approval.
+- Send one host reminder for an unanswered request through the existing mail queue. Imminent visits get a reminder sooner.
+- Add WhatsApp and email links to Contact us, guest booking details, and the guest acknowledgement and confirmation emails.
+
 ## Website 0.34.2 / API 0.19.2 — booking request review
 
 - Open expired requests directly from Requests & Quotes in Host Studio. The active queue continues to show requests that staff can act on.

@@ -298,7 +298,7 @@ test("invoice snapshots reconcile integer amounts, preserve version history and 
 test("atomic request jobs route guest and host messages only to the approved test inbox and retries do not double-send", async () => {
   const db = fakeDB(),
     ids = await queue(db);
-  assert.equal(ids.length, 2);
+  assert.equal(ids.length, 3);
   for (const id of ids) {
     const j = (await mailCollection(db).doc(id).get()).data();
     assert.equal(j.to, "owner@example.test");
@@ -572,7 +572,7 @@ test("booking-mode test emails use verified guest and host recipients while pres
   assert.equal(c.replyTo,"hosts@example.test");assert.equal(c.test,true);
   assert.doesNotThrow(()=>mailSettings({...process.env,MAIL_TEST_RECIPIENT:""}));
   const db=fakeDB(),ids=await queue(db), sent=[];
-  for(const id of ids){const j=(await mailCollection(db).doc(id).get()).data();assert.equal(j.recipientMode,"booking");assert.equal(j.to,j.channel==="host_notification"?"host@example.test":"guest@example.test");await deliverEmail(db,mailCollection(db).doc(id),async body=>{sent.push(body);return{id:randomBytes(8).toString("hex")};});}
+  for(const id of ids){const j=(await mailCollection(db).doc(id).get()).data();assert.equal(j.recipientMode,"booking");assert.equal(j.to,j.channel.startsWith("host_")?"host@example.test":"guest@example.test");await deliverEmail(db,mailCollection(db).doc(id),async body=>{sent.push(body);return{id:randomBytes(8).toString("hex")};});}
   assert.equal(sent.length,2);assert(sent.every(m=>m.subject.startsWith("[PRE-PROD TEST]")));
   const old=(await mailCollection(legacy).doc(legacyIds[0]).get()).data();delete old.recipientMode;
   assert(recipientAllowed(old,mailSettings()));assert.equal(old.to,"owner@example.test");
@@ -635,6 +635,53 @@ test("live issuer preserves a separate establishment registration without inferr
  const c=mailSettings({MAIL_ENABLED:'true',MAIL_FROM:'sender@example.test',MAIL_REPLY_TO:'host@example.test',MAIL_HOST_TO:'host@example.test',BILLING_DISPLAY_NAME:'Aroha Retreat',BILLING_ADDRESS:'Sample business address',BILLING_PAYMENT_INSTRUCTIONS:'Arrange payment with hosts',BILLING_REGISTRATION_NUMBER:'REG/EXAMPLE/2026'},environmentProfile('production'));
  assert.equal(c.issuer.registrationNumber,'REG/EXAMPLE/2026');assert.equal(c.test,false);assert.equal(c.issuer.gstin,undefined);
  assert.throws(()=>mailSettings({MAIL_ENABLED:'true',MAIL_FROM:'sender@example.test',MAIL_REPLY_TO:'host@example.test',MAIL_HOST_TO:'host@example.test',BILLING_DISPLAY_NAME:'Aroha Retreat',BILLING_ADDRESS:'Sample business address',BILLING_PAYMENT_INSTRUCTIONS:'Arrange payment with hosts',BILLING_REGISTRATION_NUMBER:'<script>'},environmentProfile('production')),/INVALID_BILLING_CONFIG/);
+});
+
+test("an unanswered request sends one deferred host reminder and a decision suppresses it", async () => {
+  const oldMode = process.env.MAIL_RECIPIENT_MODE;
+  const oldCc = process.env.MAIL_HOST_CC;
+  process.env.MAIL_RECIPIENT_MODE = "booking";
+  process.env.MAIL_HOST_CC = "second-host@example.test";
+  try {
+    for (const status of ["pending_approval", "confirmed", "declined", "cancelled", "expired"]) {
+      const db = fakeDB(), [, , id] = await queue(db);
+      const ref = mailCollection(db).doc(id);
+      const job = (await ref.get()).data();
+      assert.equal(job.channel, "host_review_reminder");
+      assert.equal(job.nextAttemptAt, job.createdAt + 86_400_000);
+      await db.collection(collectionName("bookings")).doc(booking.id).update({ status });
+      const sent = [];
+      const send = async (body, options) => {
+        sent.push({ body, options });
+        return { data: { id:"reminder-message" }, error:null };
+      };
+      await deliverEmail(db, ref, send, { now:job.nextAttemptAt - 1 });
+      assert.equal(sent.length, 0);
+      await Promise.all([
+        deliverEmail(db, ref, send, { now:job.nextAttemptAt }),
+        deliverEmail(db, ref, send, { now:job.nextAttemptAt }),
+      ]);
+      assert.equal(sent.length, status === "pending_approval" ? 1 : 0);
+      if (sent.length) {
+        assert.deepEqual(sent[0].body.to, ["host@example.test"]);
+        assert.deepEqual(sent[0].body.cc, ["second-host@example.test"]);
+        assert.match(sent[0].body.text, /still needs your review/);
+        assert.match(sent[0].body.html, /Open Host Studio/);
+      }
+    }
+  } finally {
+    if (oldMode === undefined) delete process.env.MAIL_RECIPIENT_MODE;
+    else process.env.MAIL_RECIPIENT_MODE = oldMode;
+    if (oldCc === undefined) delete process.env.MAIL_HOST_CC;
+    else process.env.MAIL_HOST_CC = oldCc;
+  }
+});
+
+test("imminent bookings get their reminder within the visit window", async () => {
+  const { reviewReminderAt } = await import("../functions/email/review-reminder.mjs");
+  const now = 1_800_000_000_000;
+  assert.equal(reviewReminderAt({startsAt:now+7_200_000},now),now+3_600_000);
+  assert.equal(reviewReminderAt({startsAt:now, endsAt:now+3_600_000},now),now+1_800_000);
 });
 
 test("legacy confirmation retries keep their original PDF after a design correction", async()=>{

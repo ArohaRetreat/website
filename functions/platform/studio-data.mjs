@@ -121,7 +121,7 @@ export async function studioDashboard({ tx, db, ctx }) {
     checkedIn.where("deskKind", "==", "day").where("arrival", "==", today),
     checkedIn.where("deskKind", "==", "event").where("departure", "==", addDays(today, 1)),
   ];
-  const review = bookings.where("deskAttention", "in", ["new", "change", "offer"]).where("deskDeadline", ">", ctx.now);
+  const review = bookings.where("deskAttention", "in", ["new", "change", "offer"]);
   const from = addDays(today, -6);
   const start = Date.parse(from + "T00:00:00+05:30");
   const [counts, arrivalRows, departureRows, inHouseRows, paymentRows] = await Promise.all([
