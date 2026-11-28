@@ -1,3 +1,8 @@
+## Website 0.34.5 / API 0.19.4 — WhatsApp booking follow-up
+
+- Add a required WhatsApp follow-up after a guest submits a booking request. The chat opens with the booking reference prefilled.
+- Keep the same WhatsApp action available from pending bookings in Your visits.
+
 ## Website 0.34.4 / API 0.19.4 — booking review and guest contact
 
 - Keep booking requests pending after temporary inventory holds end. Check current availability and the quoted benefits before approval.
