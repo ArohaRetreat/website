@@ -71,12 +71,25 @@ test("the date picker commits a valid overnight range only on Apply", () => {
     assert.equal(departure.value, "");
     assert.equal(document.activeElement, checkout);
 
+    const nextMonth = new Date(`${arrivalDay.slice(0, 7)}-01T12:00:00Z`);
+    nextMonth.setUTCMonth(nextMonth.getUTCMonth() + 1);
+    const crossMonthCheckout = nextMonth.toISOString().slice(0, 10);
+    nextMonth.setUTCDate(0);
+    const crossMonthArrival = nextMonth.toISOString().slice(0, 10);
+    const blankCells = () => [...dialog().querySelectorAll("tbody td:not(:has(button))")];
+
     checkIn.click();
-    dialog().querySelector(`[data-range-day="${arrivalDay}"]`).click();
-    dialog().querySelector(`[data-range-day="${checkoutDay}"]`).click();
+    assert.ok(blankCells().length > 0);
+    assert.ok(blankCells().every((cell) => cell.textContent === ""));
+    assert.equal(dialog().querySelector(`[data-range-day="${crossMonthCheckout}"]`), null);
+    dialog().querySelector(`[data-range-day="${crossMonthArrival}"]`).click();
+    assert.ok(blankCells().every((cell) => cell.textContent === ""));
+    dialog().querySelector(`[data-range-day="${crossMonthCheckout}"]`).click();
     dialog().querySelector("[data-apply]").click();
     assert.equal(document.getElementById("home-stay-error").textContent, "");
-    assert.deepEqual(readHomepageStay(new FormData(form)), { arrival: arrivalDay, departure: checkoutDay, adults: 2 });
+    assert.deepEqual(readHomepageStay(new FormData(form)), {
+      arrival: crossMonthArrival, departure: crossMonthCheckout, adults: 2,
+    });
     assert.equal(dialog(), null);
   } finally { dom.window.close(); }
 });

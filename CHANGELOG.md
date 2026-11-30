@@ -1,3 +1,7 @@
+## Website 0.34.6 — homepage calendar
+
+- Show only the displayed month’s dates in the homepage booking calendar. Use the month arrows to view adjacent months.
+
 ## Website 0.34.5 / API 0.19.4 — WhatsApp booking follow-up
 
 - Add a required WhatsApp follow-up after a guest submits a booking request. The chat opens with the booking reference prefilled.
