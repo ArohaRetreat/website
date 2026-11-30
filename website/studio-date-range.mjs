@@ -71,10 +71,8 @@ function chooseDates({
     const filledRange = homepage && start && end;
     const rows = Array.from({ length: rowCount }, (_, row) => "<tr>" + Array.from({ length: 7 }, (_, col) => {
       const index = row * 7 + col - offset;
+      if (index < 0 || index >= count) return "<td></td>";
       const day = shift(month, index);
-      if (index < 0 || index >= count) {
-        return homepage ? `<td class="outside-month" aria-hidden="true">${Number(day.slice(-2))}</td>` : "<td></td>";
-      }
       const selected = day === start || (!single && day === end);
       let range = "";
       if (!single && day > start && day < end) range = "in-range";
