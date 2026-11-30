@@ -1,3 +1,7 @@
+## Resend SDK promotion · issue #190
+
+API 0.19.5 uses Resend 6.40.0 with the lockfile verified in pre-prod via PR #191. Deploy the production API and mail workers from the checked main revision with live configuration and secret bindings preserved. Verify the public API version, protected-route access and the three Functions revisions independently of Hosting. Historical mail jobs retain their existing delivery state.
+
 ## Prepared manual booking and loyalty — 6 November 2026
 
 Issue114/111: website0.27.0/API0.13.0, external contract1.3.0/121operations. Read [contract](../../docs/api/manual-booking-loyalty-v1.3.md). New customer alias/linking, nightly wallet, search-first host modules and guest redemption share transactional policy. Source prepared; verify CI and actual environment release before claiming deployment. Preprod first, independent selected production promotion; frozen email-v3/PDF-v4, CMS/Natura and unrelated bookings preserved. New credit invoices use pdf-v4-loyalty; manual confirmations email-v4-manual. Never replay historical emails or award bulk historical credits. Matching derived-search migration is CAS guarded and dry-run first. Real guest changes belong only in private delivery receipts.

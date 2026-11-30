@@ -1,3 +1,7 @@
+## Website 0.34.7 / API 0.19.5 — dependency maintenance
+
+- Update Firebase Web to 13.4.0 and Resend to 6.40.0 using the pins verified in pre-production.
+
 ## Website 0.34.6 — homepage calendar
 
 - Show only the displayed month’s dates in the homepage booking calendar. Use the month arrows to view adjacent months.
