@@ -2193,7 +2193,6 @@
 .home-stay-calendar .md-calendar-grid { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .home-stay-calendar .md-calendar-grid th { height: 27px; padding: 0; color: var(--stay-muted); font-size: 13px; font-weight: 650; text-align: center; }
 .home-stay-calendar .md-calendar-grid td { position: relative; height: 44px; padding: 0; text-align: center; }
-.home-stay-calendar .md-calendar-grid .outside-month { color: var(--stay-muted); opacity: .55; font-size: 14px; }
 .home-stay-calendar .md-calendar-grid button {
   position: relative;
   width: 100%;

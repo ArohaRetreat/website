@@ -1,3 +1,7 @@
+## Website 0.34.6 — homepage calendar
+
+- Show only the displayed month’s dates in the homepage booking calendar. Use the month arrows to view adjacent months.
+
 ## Website 0.34.3 / API 0.19.3 — pre-production booking request review
 
 - Include the booking request review fix and optional second host inbox in the SDK update candidate.
