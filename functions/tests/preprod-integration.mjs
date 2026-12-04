@@ -617,12 +617,21 @@ test('reusable acceptance scenarios use real HTTP contracts and retire only thei
   }
   let last=0;
   try {
-    const report=await runBookingScenarios({runId,execution:'emulator',source:process.env.AROHA_TEST_SOURCE||'local-validation',call:async(op,body,{admin=false,anonymous=false,start,key=randomUUID()}={})=>{
+    const scenarioRun=(runId,suite)=>runBookingScenarios({runId,suite,execution:'emulator',source:process.env.AROHA_TEST_SOURCE||'local-validation',call:async(op,body,{admin=false,anonymous=false,start,key=randomUUID()}={})=>{
       await new Promise(r=>setTimeout(r,Math.max(0,last+1500-Date.now())));last=Date.now();
       const q=new URLSearchParams();if(admin)q.set('admin','1');if(start)q.set('start',start);
       const r=await fetch(base+'/booking/'+op+(q.size?'?'+q:''),{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json','Idempotency-Key':key,'X-Aroha-Journey':runId,...(anonymous?{}:{Authorization:'Bearer '+user.idToken})},...(body===undefined?{}:{body:JSON.stringify(body)}),signal:AbortSignal.timeout(30000)});
       const b=await r.json();return{status:r.status,body:b,code:b.error?.code,requestId:r.headers.get('X-Request-Id')};
     }});
+    const smoke=await scenarioRun(randomUUID(),'smoke');
+    assert.deepEqual(smoke.cases.map(c=>[c.id,c.status,c.code]),[
+      ['public-config','passed',undefined],['public-calendar','passed',undefined],
+      ['day-lifecycle','passed',undefined],['cleanup','passed',undefined],
+    ]);
+    assert.equal(smoke.createdIds.length,1);
+    assert.equal(smoke.cleanup.status,'passed');
+    assert.equal((await call(user,'/booking/reservation-detail',{id:smoke.createdIds[0]})).status,'cancelled');
+    const report=await scenarioRun(runId,'full');
     report.project='demo-aroha';
     await mkdir('local/test-evidence',{recursive:true});await writeFile('local/test-evidence/emulator-scenarios.json',JSON.stringify(report,null,2),{mode:0o600});
     assert.deepEqual(report.cases.filter(c=>c.status==='failed').map(c=>({id:c.id,code:c.code})),[]);
