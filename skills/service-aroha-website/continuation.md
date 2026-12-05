@@ -1,3 +1,7 @@
+## Firebase Web SDK promotion · issue #190
+
+Website 0.34.7 uses Firebase Web 13.4.0 with the lockfile verified in pre-prod via PR #191. Confirm the live Hosting revision and check booking and Studio Google sign-in startup after publication.
+
 ## Homepage booking calendar · issue #203
 
 Website 0.34.6 leaves out-of-month cells blank in the homepage stay picker. The shared range picker still aligns weekdays, supports month navigation and carries cross-month stays into the booking portal. This is a Hosting release.
