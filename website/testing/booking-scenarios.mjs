@@ -5,12 +5,15 @@ export const addDays=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toIS
 export const todayIST=()=>new Date(Date.now()+19800000).toISOString().slice(0,10);
 const fail=c=>{throw Object.assign(Error(c),{code:c});};
 const assert=(v,c)=>{if(!v)fail(c);};
-export async function runBookingScenarios({call,runId,source,onCase=()=>{},onProgress=()=>{},stop=()=>false,onCheckpoint=()=>{},execution="live-browser-api"}){
- const report={schemaVersion:1,runId,source,environment:'pre-prod',execution,startedAt:new Date().toISOString(),cases:[],createdIds:[],requestIds:[],cleanup:{status:'pending'}},own=new Map(),promos=new Set();
+const smokeCases = new Set(['public-config', 'public-calendar', 'day-lifecycle', 'cleanup']);
+export async function runBookingScenarios({call,runId,source,suite='full',onCase=()=>{},onProgress=()=>{},stop=()=>false,onCheckpoint=()=>{},execution="live-browser-api"}){
+ if (!['full','smoke'].includes(suite)) throw Error('INVALID_SCENARIO_SUITE');
+ const smoke = suite === 'smoke';
+ const report={schemaVersion:1,runId,source,suite,environment:'pre-prod',execution,startedAt:new Date().toISOString(),cases:[],createdIds:[],requestIds:[],cleanup:{status:'pending'}},own=new Map(),promos=new Set();
  const invoke=async(op,body,opt={})=>{if(stop()&&!cleaning)fail('RUN_STOPPED');const r=await call(op,body,opt);if(r.requestId)report.requestIds.push(r.requestId);return r;};
  const ok=async(op,body,opt)=>{const r=await invoke(op,body,opt);if(r.status>=400)throw Object.assign(Error(r.code||'API_REQUEST_FAILED'),{code:r.code||'API_REQUEST_FAILED',status:r.status});return r.body;};
  const expect=async(op,body,status,opt)=>{const r=await invoke(op,body,opt);assert((Array.isArray(status)?status:[status]).includes(r.status),'UNEXPECTED_HTTP_STATUS');return r;};
- const execute=async(id,fn)=>{const c={id,execution:report.execution,startedAt:new Date().toISOString(),status:'passed',bookingIds:[]};onProgress(id);try{await fn(c);}catch(e){c.status=e.blocked||e.code==='RUN_STOPPED'?'blocked':'failed';c.code=/^[A-Z_]{1,64}$/.test(e.code||'')?e.code:'ASSERTION_FAILED';}c.finishedAt=new Date().toISOString();report.cases.push(c);onCase(c);return c;};
+ const execute=async(id,fn)=>{if(smoke&&!smokeCases.has(id))return;const c={id,execution:report.execution,startedAt:new Date().toISOString(),status:'passed',bookingIds:[]};onProgress(id);try{await fn(c);}catch(e){c.status=e.blocked||e.code==='RUN_STOPPED'?'blocked':'failed';c.code=/^[A-Z_]{1,64}$/.test(e.code||'')?e.code:'ASSERTION_FAILED';}c.finishedAt=new Date().toISOString();report.cases.push(c);onCase(c);return c;};
  const blocked=c=>{throw Object.assign(Error(c),{code:c,blocked:true});};
  let pub,guest,host,start,room,cleaning=false,headroom=0;
  const plan=(kind,adults=2,childrenAges=[],offset=0,units=[])=>({kind,adults,childrenAges,guests:adults+childrenAges.length,arrival:addDays(start,offset),departure:addDays(start,offset+1),units});
@@ -20,9 +23,9 @@ export async function runBookingScenarios({call,runId,source,onCase=()=>{},onPro
  const action=async(b,action,admin=true)=>{b=await refresh(b.id);const r=await ok('booking-action',{id:b.id,expectedVersion:b.version,action},{admin});own.set(r.id,r);return r;};
  const retire=async b=>{b=await refresh(b.id);if(['pending_approval','confirmed'].includes(b.status))await action(b,'cancel',true);};
  const receipt=async b=>{const detail=await ok('communications',{id:b.id},{admin:true});assert(detail.invoice&&detail.invoice.total===b.total,'INVOICE_TOTAL_MISMATCH');const r=await ok('invoice-download',{id:b.id},{admin:true});assert(r.contentType==='application/pdf'&&r.contentBase64?.startsWith('JVBER'),'INVOICE_DOCUMENT_MISSING');if(execution==='live-browser-api')return waitMail(b.id,['guest_acknowledgement','host_notification','guest_confirmation']);return detail;};
- await execute('public-config',async()=>{pub=await ok('public',undefined,{anonymous:true});assert(pub.environment==='pre-prod'&&pub.delivery==='email_enabled','WRONG_TEST_ENVIRONMENT');assert(pub.settings.products.siteAdults===35&&pub.settings.products.nightAdults===10,'UNEXPECTED_CAPACITY');});
+ const publicConfig=await execute('public-config',async()=>{pub=await ok('public',undefined,{anonymous:true});assert(pub.environment==='pre-prod'&&pub.delivery==='email_enabled','WRONG_TEST_ENVIRONMENT');assert(pub.settings.products.siteAdults===35&&pub.settings.products.nightAdults===10,'UNEXPECTED_CAPACITY');});
  await execute('public-calendar',async()=>{const p={start:addDays(todayIST(),100),days:14,kind:'event',adults:1,childrenAges:[]},r=await ok('calendar',p,{anonymous:true});assert(r.days.length===14&&!JSON.stringify(r).match(/owner|contact|reference|email|phone/),'PUBLIC_CALENDAR_DISCLOSURE');});
- try{if(!pub)blocked('PUBLIC_POLICY_REQUIRED');guest=await ok('state');host=await ok('state',undefined,{admin:true});assert(host.actor?.bookingAccess==='manager','MANAGER_REQUIRED');room=pub.units.find(u=>u.active&&u.ready!==false);assert(room,'NO_READY_ROOM');
+ try{if(publicConfig.status!=='passed')blocked('PUBLIC_POLICY_REQUIRED');guest=await ok('state');host=await ok('state',undefined,{admin:true});assert(host.actor?.bookingAccess==='manager','MANAGER_REQUIRED');room=pub.units.find(u=>u.active&&u.ready!==false);if(!smoke)assert(room,'NO_READY_ROOM');
   for(let offset=100;offset<240;offset+=15){const candidate=addDays(todayIST(),offset),s=await ok('state',undefined,{admin:true,start:candidate});if(s.calendarDays.every(d=>!d.reservations.length)&&!s.blocks.some(b=>b.arrival<addDays(candidate,15)&&b.departure>candidate)){start=candidate;break;}}
   if(!start)blocked('NO_FREE_TEST_WINDOW');const existing=(guest.activeBookings||guest.bookings).filter(b=>['confirmed','pending_approval','checked_in'].includes(b.status));headroom=3-existing.length;report.existingActiveCount=existing.length;if(headroom<1)blocked('TEST_ACCOUNT_ACTIVE_LIMIT_HEADROOM');
  }catch(e){for(const [id]of SCENARIOS.slice(2,-1))await execute(id,()=>blocked(e.code||'REAL_GOOGLE_HOST_SESSION_REQUIRED'));report.cleanup={status:'not-needed'};report.finishedAt=new Date().toISOString();return report;}
@@ -36,7 +39,13 @@ export async function runBookingScenarios({call,runId,source,onCase=()=>{},onPro
   await execute('contact-validation',async()=>{const q=await ok('quote',plan('day'));await expect('create',{quoteId:q.id,contact:{name:'E2E',phone:'bad'}},[400,422]);await expect('create',{quoteId:q.id,email:'forged@example.test'},422);});
   await execute('profile-prefill',async()=>{const p=await ok('profile');assert(JSON.stringify(p)===JSON.stringify(guest.profile),'PROFILE_IDENTITY_MISMATCH');if(!p.name||!p.phone)blocked('PROFILE_NOT_FILLED');});
   let confirmed;
-  await execute('day-lifecycle',async c=>{const {b}=await create(plan('day'),c);assert(b.status==='pending_approval','REQUEST_NOT_PENDING');const approved=await action(b,'approve');assert(approved.status==='confirmed','HOST_APPROVAL_FAILED');await receipt(approved);await retire(approved);});
+  await execute('day-lifecycle',async c=>{const {b}=await create(plan('day'),c);assert(b.status==='pending_approval','REQUEST_NOT_PENDING');const approved=await action(b,'approve');assert(approved.status==='confirmed','HOST_APPROVAL_FAILED');await receipt(approved);
+    if(smoke){
+      const guestInvoice=await ok('invoice-download',{id:b.id});
+      assert(guestInvoice.contentType==='application/pdf'&&guestInvoice.contentBase64?.startsWith('JVBER'),'GUEST_INVOICE_DOCUMENT_MISSING');
+      await expect('invoice-download',{id:b.id},401,{anonymous:true});
+    }
+    await retire(approved);});
   await execute('shared-lifecycle',async c=>{const {b}=await create(plan('individual',2,[],1),c);const cancelled=await action(b,'cancel',false);assert(cancelled.status==='cancelled','GUEST_CANCEL_FAILED');});
   await execute('private-lifecycle',async c=>{const {b}=await create(plan('private',2,[4,8],2,[room.id]),c);confirmed=await action(b,'approve');assert(confirmed.total===900000,'FAMILY_CONFIRMED_PRICE_MISMATCH');await receipt(confirmed);});
   await execute('early-checkin',async()=>{if(!confirmed)blocked('PRIVATE_APPROVAL_REQUIRED');await expect('booking-action',{id:confirmed.id,expectedVersion:confirmed.version,action:'checkin'},409,{admin:true});await expect('booking-action',{id:confirmed.id,expectedVersion:confirmed.version,action:'complete'},409,{admin:true});});

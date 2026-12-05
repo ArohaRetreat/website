@@ -1,3 +1,7 @@
+## One-booking acceptance · issue #101
+
+Pre-production website 0.34.8 offers a one-booking run in the [booking acceptance lab](../../docs/preprod-booking-e2e-v1.md). It checks a labelled day visit, approval, delivery status, private PDF access and cleanup through existing authenticated APIs. Inbox appearance and real-device checks are recorded separately.
+
 ## Guest WhatsApp follow-up · issue #200
 
 The guest portal shows the required follow-up after a successful online request. The WhatsApp link prefills a message containing the booking reference. Pending booking details keep the same action for returning guests. The click reveals the next action in the portal. Host decisions still use the shared booking domain. See the [concierge guide](../../docs/booking-concierge-v1.md#required-whatsapp-follow-up).

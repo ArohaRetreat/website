@@ -1,3 +1,7 @@
+## Website 0.34.8 — pre-production booking acceptance
+
+- Add a one-booking acceptance run that verifies approval, delivery status and private invoice access, then cancels the labelled test booking.
+
 ## Website 0.34.6 — homepage calendar
 
 - Show only the displayed month’s dates in the homepage booking calendar. Use the month arrows to view adjacent months.

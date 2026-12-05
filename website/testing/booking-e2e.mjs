@@ -24,7 +24,10 @@ async function call(runId,op,body,{admin=false,anonymous=false,start,key:request
   });
   const result=await response.json();return{status:response.status,body:result,code:result.error?.code,requestId:response.headers.get('X-Request-Id')};
 }
-async function identity(){await auth.authStateReady();$('#run').disabled=!auth.currentUser||busy;status(auth.currentUser?'Signed in. The server will verify host-manager access before creating fixtures.':'Sign in with an existing authorized Google host account.');}
+const setRunButtons = () => {
+  for (const button of document.querySelectorAll('[data-scenario-suite]')) button.disabled = !auth.currentUser || busy;
+};
+async function identity(){await auth.authStateReady();setRunButtons();status(auth.currentUser?'Signed in. The server will verify host-manager access before creating fixtures.':'Sign in with an existing authorized Google host account.');}
 $('#signin').onclick=async()=>{try{await login();await identity();}catch(e){status('Sign-in did not complete. '+(e.code||'AUTH_FAILED'));}};
 $('#stop').onclick=()=>{stopped=true;status('Stopping after the current request. Run-owned reservations will still be retired.');};
 $('#download').onclick=()=>{if(report)download(report,'aroha-e2e-'+report.runId+'.json');};
@@ -44,17 +47,20 @@ $('#recover').onclick=async()=>{
     localStorage.removeItem(key);status('Recovery complete: run-owned pending/confirmed reservations cancelled and test promos disabled.');
   }catch(e){status('Recovery requires review: '+e.message);}finally{busy=false;}
 };
-$('#run').onclick=async()=>{
+async function run(suite){
   if(busy)return;if(localStorage.getItem(key)){status('Recover the unfinished run before creating more fixtures.');return;}
-  busy=true;stopped=false;$('#run').disabled=true;$('#results').replaceChildren();
+  busy=true;stopped=false;setRunButtons();$('#results').replaceChildren();
   const runId=crypto.randomUUID(),source=$('#source').textContent;
-  try{report=await runBookingScenarios({runId,source,call:(...a)=>call(runId,...a),stop:()=>stopped,
+  try{report=await runBookingScenarios({runId,source,suite,call:(...a)=>call(runId,...a),stop:()=>stopped,
     onCheckpoint:m=>localStorage.setItem(key,JSON.stringify(m)),
     onProgress:id=>status('Running '+id+' · '+runId),
     onCase:c=>{const li=document.createElement('li');li.textContent=c.status.toUpperCase()+' — '+(SCENARIOS.find(s=>s[0]===c.id)?.[1]||c.id)+(c.code?' ('+c.code+')':'');li.dataset.status=c.status;$('#results').append(li);}
   });if(report.cleanup.status==='passed')localStorage.removeItem(key);$('#download').disabled=false;
   download(report,'aroha-e2e-'+report.runId+'.json');
   status('Run finished. '+report.cases.filter(c=>c.status==='passed').length+' passed; '+report.cases.filter(c=>c.status==='failed').length+' failed; '+report.cases.filter(c=>c.status==='blocked').length+' blocked. Cleanup: '+report.cleanup.status+'. Download the sanitized report for telemetry export.');
-  }catch{status('Run interrupted. Recover run-owned fixtures before running again.');}finally{busy=false;$('#run').disabled=false;}
-};
+  }catch{status('Run interrupted. Recover run-owned fixtures before running again.');}finally{busy=false;setRunButtons();}
+}
+for (const button of document.querySelectorAll('[data-scenario-suite]')) {
+  button.onclick = () => run(button.dataset.scenarioSuite);
+}
 await identity();
