@@ -40,7 +40,7 @@ export function compatibleBookingApi(websiteVersion, apiVersion) {
   const api=/^0\.(\d+)\.(\d+)$/.exec(apiVersion || "");
   const requiredPatch = Number(website[1])>23 || (Number(website[1])===23 && Number(website[2])>=2) ? 3
     : Number(website[1])===23 && Number(website[2])>=1 ? 2 : Number(website[1])>=23 ? 1 : 0;
-  if(Number(website[1])===34)return !!api&&Number(api[1])===19;
+  if(Number(website[1])===34)return !!api&&Number(api[1])===19&&(Number(website[2])<10||Number(api[2])>=6);
   if(Number(website[1])===33)return !!api&&[18,19].includes(Number(api[1]));
   if(Number(website[1])===32)return !!api&&[17,18].includes(Number(api[1]));
   if(Number(website[1])===31)return !!api&&Number(api[1])===16;

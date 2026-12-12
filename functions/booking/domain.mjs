@@ -9,6 +9,7 @@ import {
 // Production booking policy. Firestore adapter loads and commits bounded transactional ledgers.
 import { createHash, randomUUID } from "node:crypto";
 import {DomainError} from "../domain.mjs";
+import { maxPromoPercent } from "./promotion-limits.mjs";
 export class BookingError extends DomainError {
   constructor(code, status = 422) {
     super(code,status);
@@ -738,7 +739,7 @@ export function mutate(state, actor, operation, input, now = Date.now()) {
       id: randomUUID(),
       code,
       kind: input.kind === "fixed" ? "fixed" : "percent",
-      value: int(input.value, 1, input.kind === "fixed" ? 10000000 : 50),
+      value: int(input.value, 1, input.kind === "fixed" ? 10000000 : maxPromoPercent),
       maxUses: int(input.maxUses, 1, 100),
       active: true,
       from: date(input.from),
