@@ -1,6 +1,6 @@
 ## Guest booking navigation and loading · issue #218
 
-Website 0.34.11 adds a shared startup shell, active navigation, screen transitions and progress feedback to the guest portal. Reduced motion and keyboard navigation keep screen changes immediate. Account reads retain the current screen until the destination is ready and discard responses superseded by a newer destination. This is a Hosting release.
+Website 0.34.11 adds a shared startup shell, active navigation, screen transitions and progress feedback to the guest portal. Reduced motion and keyboard navigation keep screen changes immediate. Account reads retain the current screen until the destination is ready and discard responses superseded by a newer destination. Website 0.34.12 lets the header wrap at narrow widths, including during font loading. This is a Hosting release.
 
 ## Full-range promo discounts · issue #215
 

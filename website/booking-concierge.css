@@ -1481,6 +1481,8 @@ html[data-atmosphere="sunset"] footer img {
 @media (max-width: 360px) {
   #app .header nav {
     gap: 2px;
+    flex-wrap: wrap;
+    overflow: visible;
   }
   #app .header nav button {
     padding-inline: 7px;

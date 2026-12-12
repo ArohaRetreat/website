@@ -1,3 +1,7 @@
+## Website 0.34.12 — compact booking navigation
+
+- Keep all booking navigation buttons visible on narrow screens while the portal opens.
+
 ## Website 0.34.11 — booking portal navigation
 
 - Highlight the current booking section and add short transitions when changing screens.
