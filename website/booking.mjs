@@ -1717,13 +1717,22 @@ function bind() {
   );
   document.querySelector("#new-promo")?.addEventListener("click", () => {
     open(
-      `<p class="eyebrow">AN INVITATION TO SLOW DOWN</p><h2>Create an offer.</h2><form id="promo-form"><label>Invitation code<div class="promo-field"><input name="code" id="generated-code" value="AROHA${crypto.randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase()}" pattern="[A-Za-z0-9]{4,24}" maxlength="24" required><button class="outline-button" type="button" id="generate-code">Generate</button></div></label><div class="two-fields"><label>Offer type<select name="kind"><option value="percent">Percentage off</option><option value="fixed">Fixed amount (₹)</option></select></label><label>Discount value<input type="number" name="value" min="1" max="100000" value="10" required></label><label>Valid from<input type="date" name="from" value="${day()}" required></label><label>Valid until<input type="date" name="until" value="${day(90)}" required></label><label>Total redemption limit<input type="number" name="maxUses" value="20" min="1" max="100" required></label></div><button class="button full" type="submit">Create invitation code →</button></form>`,
+      `<p class="eyebrow">AN INVITATION TO SLOW DOWN</p><h2>Create an offer.</h2><form id="promo-form"><label>Invitation code<div class="promo-field"><input name="code" id="generated-code" value="AROHA${crypto.randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase()}" pattern="[A-Za-z0-9]{4,24}" maxlength="24" required><button class="outline-button" type="button" id="generate-code">Generate</button></div></label><div class="two-fields"><label>Offer type<select name="kind"><option value="percent">Percentage off</option><option value="fixed">Fixed amount (₹)</option></select></label><label>Discount value<input type="number" name="value" min="1" max="50" value="10" required aria-describedby="promo-value-limit"><small id="promo-value-limit">1–50% off</small></label><label>Valid from<input type="date" name="from" value="${day()}" required></label><label>Valid until<input type="date" name="until" value="${day(90)}" required></label><label>Total redemption limit<input type="number" name="maxUses" value="20" min="1" max="100" required></label></div><button class="button full" type="submit">Create invitation code →</button></form>`,
     );
     dialog.querySelector("#generate-code").onclick = () =>
       (dialog.querySelector("#generated-code").value =
         "AROHA" +
         crypto.randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase());
-    dialog.querySelector("#promo-form").onsubmit = (e) => {
+    const form = dialog.querySelector("#promo-form");
+    const offerType = form.elements.kind;
+    const discount = form.elements.value;
+    const limit = form.querySelector("#promo-value-limit");
+    offerType.addEventListener("change", () => {
+      const fixed = offerType.value === "fixed";
+      discount.max = fixed ? "100000" : "50";
+      limit.textContent = fixed ? "₹1–₹1,00,000 off" : "1–50% off";
+    });
+    form.onsubmit = (e) => {
       e.preventDefault();
       const f = new FormData(e.currentTarget),
         kind = f.get("kind");

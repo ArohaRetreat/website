@@ -1,3 +1,7 @@
+## Invitation code validation · issue #212
+
+Host Studio applies the booking API's existing limit for each discount type before submitting a promo. Percentage offers accept 1–50%. Fixed discounts accept whole rupees through ₹1,00,000 and are sent as paise.
+
 ## Guest WhatsApp follow-up · issue #200
 
 The guest portal shows the required follow-up after a successful online request. The WhatsApp link prefills a message containing the booking reference. Pending booking details keep the same action for returning guests. The click reveals the next action in the portal. Host decisions still use the shared booking domain. See the [concierge guide](../../docs/booking-concierge-v1.md#required-whatsapp-follow-up).
