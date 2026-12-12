@@ -1,3 +1,7 @@
+## Website 0.34.10 / API 0.19.6 — full-range promo discounts
+
+- Allow percentage promos from 1% to 100% in Host Studio and the booking API. New fully discounted promo bookings receive an invoice that shows no payment is due.
+
 ## Website 0.34.9 — invitation code validation
 
 - Show and enforce the discount limit for the selected offer type when creating an invitation code in Host Studio.

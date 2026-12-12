@@ -1,4 +1,5 @@
 import {visitDateLabel} from "../website/booking-visit-label.mjs";
+import { maxPromoPercent } from "../functions/booking/promotion-limits.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
@@ -72,6 +73,7 @@ async function mount(s, role = "guest", hash = "") {
     await readFile(new URL("../website/booking.mjs", import.meta.url), "utf8")
   )
     .replace(/^import .*studio-feedback\.mjs.*;$/m, feedback)
+    .replace(/^import .*promotion-limits\.mjs.*;$/m, `const maxPromoPercent = ${maxPromoPercent};`)
     .replace(/import \{[^\n]+\} from ['"]\.\/material-controls.mjs['"];/, 'const installMaterialControls=()=>{},confirmMaterial=async()=>window.confirm();')
     .replace(/^import .* from ["']\.\/frontdesk\.mjs["'];$/m,`const hostShell=({content})=>'<button data-host-tab="calendar">Calendar</button>'+content,mountFrontDesk=async()=>{},hostTabAllowed=()=>true,hostDestinations=()=>[],openStudioBooking=({id})=>detail(id),mountStudioDashboard=async()=>{};`)
     .replace(/^import .* from ["']\.\/(?:studio-views|booking-documents|guest-dialogs)\.mjs["'];$/gm, "").replace("const hostShell=", "const applyStudioAppearance=()=>{},studioInitials=()=>'';const hostShell=").replace(/import \{mountHostOperations,openManualBooking\} from '\.\/host-operations.mjs';/, 'const mountHostOperations=async()=>{},openManualBooking=()=>{};').replace(/import \{auth\} from '\.\/firebase-auth.mjs';/, 'const auth={currentUser:null};').replace(/import \{mountStayPanel\} from '\.\/stay-panel.mjs';/, "").replace(

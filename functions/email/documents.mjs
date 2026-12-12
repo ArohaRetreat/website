@@ -7,7 +7,7 @@ export async function invoicePdf(
   { designVersion = invoice.documentDesignVersion || invoice.documentTemplateVersion || "legacy" } = {},
 ) {
   if (invoice.environment !== environment.name) throw Error("INVOICE_ENVIRONMENT_MISMATCH");
-  if (!["legacy", "pdf-v4", "pdf-v4-financial", "pdf-v4-loyalty"].includes(designVersion))
+  if (!["legacy", "pdf-v4", "pdf-v4-financial", "pdf-v4-loyalty", "pdf-v4-complimentary"].includes(designVersion))
     throw Error("UNKNOWN_DOCUMENT_TEMPLATE");
   const buffer = await operationSpan("invoice.generate", () => renderInvoicePdf(invoice, { designVersion }));
   if (buffer.length > 1048576) throw Error("INVOICE_DOCUMENT_TOO_LARGE");
