@@ -1,3 +1,7 @@
+## Website 0.34.9 — invitation code validation
+
+- Show and enforce the discount limit for the selected offer type when creating an invitation code in Host Studio.
+
 ## Website 0.34.7 / API 0.19.5 — dependency maintenance
 
 - Update Firebase Web to 13.4.0 and Resend to 6.40.0 using the pins verified in pre-production.
