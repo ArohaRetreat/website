@@ -1,3 +1,7 @@
+## Guest booking navigation and loading · issue #218
+
+Website 0.34.11 adds a shared startup shell, active navigation, screen transitions and progress feedback to the guest portal. Reduced motion and keyboard navigation keep screen changes immediate. Account reads retain the current screen until the destination is ready and discard responses superseded by a newer destination. This is a Hosting release.
+
 ## Full-range promo discounts · issue #215
 
 The shared promotion cap is 100% for creation and updates. New fully discounted promo bookings keep the published subtotal and discount and use a versioned complimentary invoice with zero due. Release the API and mail workers before website 0.34.10.
