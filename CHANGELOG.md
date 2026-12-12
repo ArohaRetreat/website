@@ -1,3 +1,7 @@
+## Website 0.34.9 — invitation code validation
+
+- Show and enforce the discount limit for the selected offer type when creating an invitation code in Host Studio.
+
 ## Website 0.34.8 — pre-production booking acceptance
 
 - Add a one-booking acceptance run that verifies approval, delivery status and private invoice access, then cancels the labelled test booking.
