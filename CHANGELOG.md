@@ -1,3 +1,8 @@
+## Website 0.34.11 — booking portal navigation
+
+- Highlight the current booking section and add short transitions when changing screens.
+- Show progress while opening the portal, checking prices, loading visits or credits, and sending a request.
+
 ## Website 0.34.10 / API 0.19.6 — full-range promo discounts
 
 - Allow percentage promos from 1% to 100% in Host Studio and the booking API. New fully discounted promo bookings receive an invoice that shows no payment is due.

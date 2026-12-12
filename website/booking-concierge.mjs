@@ -1,3 +1,4 @@
+import { bookingLoading, bookingPortalShell } from "./booking-portal-shell.mjs";
 import { mountGuestIdentity } from "./guest-identity.mjs";
 import {mountCreditWallet} from './host-operations.mjs';
 import {visitDateLabel} from "./booking-visit-label.mjs";
@@ -24,10 +25,10 @@ export async function startConcierge({
     new Date(Date.parse(d + "T00:00:00Z") + n * 86400000)
       .toISOString()
       .slice(0, 10);
-  document.querySelector("#app").innerHTML =
-    '<div class="website-return"><a href="/">← Back to website</a></div><header class="header"><a href="#plan" id="home" aria-label="Plan a visit at Aroha"><img id="logo" src="/assets/brand/logo-forest.svg" alt="Aroha Retreat"></a><nav aria-label="Your account"><button id="help">Need a hand?</button><button id="visits">Your visits</button><button id="credits">Your credits</button><button id="profile">Profile</button><button id="atmosphere" aria-pressed="false">Sunset</button><button id="account" disabled>Opening…</button></nav></header><aside id="pending-request"></aside><main id="main" tabindex="-1"><div class="loading" role="status">Opening your booking portal…</div></main><div id="mobile-action"></div><div id="toast" role="status" aria-live="polite"></div><dialog id="sheet" aria-label="Booking details"><button class="close" aria-label="Close dialog">×</button><div id="sheet-content"></div></dialog><footer><img src="/assets/brand/logo-forest.svg" alt=""><span>Small enough to feel personal.<br>Aroha Retreat · Kanakapura</span><a href="/" >Explore Aroha ↗</a><a href="/admin/#bookings">Host Studio ↗</a></footer>';
   const $ = (s) => document.querySelector(s),
     $$ = (s) => [...document.querySelectorAll(s)];
+  const app = $("#app");
+  if (!$("#booking-activity")) app.innerHTML = bookingPortalShell;
   const S = {
     view: "find",
     kind: "stay",
@@ -62,6 +63,11 @@ export async function startConcierge({
   let showHomepageSignIn = pendingHomepageStay;
   if (homepageStay) Object.assign(S, homepageStay, { hasDates: true });
   let identityGeneration = 0;
+  let navigationVersion = 0;
+  let renderedScreen;
+  let navigationProgress = "";
+  let authProgress = "";
+  let actionProgress = "";
   const transport = api;
   api = async (...args) => {
     const op = args[0],
@@ -138,16 +144,33 @@ export async function startConcierge({
       4000,
     );
   }
+  function updateActivity() {
+    const status = actionProgress || authProgress || navigationProgress;
+    $("#booking-activity").toggleAttribute("data-active", Boolean(status));
+    const announcement = $("#booking-activity-status");
+    if (announcement.textContent !== status) announcement.textContent = status;
+  }
+  function setNavigationProgress(destination) {
+    navigationProgress = {
+      visits: "Loading your visits…",
+      credits: "Loading your credits…",
+    }[destination] || "";
+    for (const id of ["visits", "credits"])
+      $("#" + id).toggleAttribute("data-pending", id === destination);
+    updateActivity();
+  }
   function view(v) {
-    if (v === "find" && S.busy) {
-      requestVersion++;
-      S.busy = false;
-    }
     if (S.submissionUnknown && ["find", "options"].includes(v)) {
       toast(
         "A request response is unresolved. Check Your visits or retry the same request before planning another.",
       );
       return;
+    }
+    navigationVersion++;
+    setNavigationProgress(null);
+    if (v !== "options" && S.busy) {
+      requestVersion++;
+      S.busy = false;
     }
     S.view = v;
     const visitView = ["visits", "confirmation", "whatsappFollowUp"].includes(v);
@@ -180,7 +203,7 @@ export async function startConcierge({
   }
   function find() {
     if (showHomepageSignIn && !S.account?.actor) {
-      return `<section class="resume-stay reveal" aria-labelledby="resume-stay-title">
+      return `<section class="resume-stay" aria-labelledby="resume-stay-title">
         <h1 id="resume-stay-title">Sign in to continue</h1>
         <p>Continue with Google to check availability for your stay.</p>
         <div class="resume-stay-summary"><strong>${tripDates()}</strong><span>${party()}</span></div>
@@ -191,7 +214,7 @@ export async function startConcierge({
         </div>
       </section>`;
     }
-    return `<section class="landing reveal"><div class="welcome"><div class="welcome-copy"><span class="eyebrow">YOUR TIME AT AROHA</span><h1>Make time<br>for yourself.</h1><p>Start with the people and the dates. We’ll help you find the right way to stay.</p>${S.account?.settings.paused ? '<p class="disabled-notice">Your hosts have paused new requests. Your existing visits remain accessible.</p>' : ""}${S.error ? '<p class="form-error" role="alert">' + esc(S.error) + "</p>" : ""}<div class="planner"><div class="intent" aria-label="Kind of visit">${[
+    return `<section class="landing"><div class="welcome"><div class="welcome-copy"><span class="eyebrow">YOUR TIME AT AROHA</span><h1>Make time<br>for yourself.</h1><p>Start with the people and the dates. We’ll help you find the right way to stay.</p>${S.account?.settings.paused ? '<p class="disabled-notice">Your hosts have paused new requests. Your existing visits remain accessible.</p>' : ""}${S.error ? '<p class="form-error" role="alert">' + esc(S.error) + "</p>" : ""}<div class="planner"><div class="intent" aria-label="Kind of visit">${[
       ["stay", "Stay overnight"],
       ["day", "Visit for the day"],
       ["event", "The whole retreat"],
@@ -246,7 +269,8 @@ export async function startConcierge({
   }
   function options() {
     if (S.busy)
-      return `<div class="wrap">${progress(1)}<div class="loading" role="status">Finding the right fit for your party…</div></div>`;
+      return `<div class="wrap">${progress(1)}${bookingLoading("Checking availability and prices…")}
+        <div class="booking-skeleton" aria-hidden="true"><div></div><div></div></div></div>`;
     if (!S.data?.available) return unavailable();
     let title =
       S.kind === "day"
@@ -270,14 +294,14 @@ export async function startConcierge({
             .filter(Boolean)
             .join("")
         : simpleOffer(qs.offer);
-    return `<section class="wrap reveal">${progress(1)}<span class="eyebrow">${S.kind === "stay" ? "OPTIONS FOR YOUR PARTY" : "YOUR VISIT"}</span><h1 style="font-size:42px;margin-top:12px">${title}</h1><p class="lead">${S.kind === "stay" ? "Compare complete prices, not just “from” rates. Your hosts confirm the final allocation." : "One request for everyone. Clear arrangements before you send."}</p>${tripbar()}<div class="split"><div>${cards}${S.ages.length && S.kind === "stay" ? '<p class="help-line">Individual accommodation is not offered for children. Private rooms keep your family together.</p>' : ""}<button class="textbutton" data-act="help">Questions about room sharing, children or arrival?</button></div>${sidebar()}</div></section>`;
+    return `<section class="wrap">${progress(1)}<span class="eyebrow">${S.kind === "stay" ? "OPTIONS FOR YOUR PARTY" : "YOUR VISIT"}</span><h1 style="font-size:42px;margin-top:12px">${title}</h1><p class="lead">${S.kind === "stay" ? "Compare complete prices, not just “from” rates. Your hosts confirm the final allocation." : "One request for everyone. Clear arrangements before you send."}</p>${tripbar()}<div class="split"><div>${cards}${S.ages.length && S.kind === "stay" ? '<p class="help-line">Individual accommodation is not offered for children. Private rooms keep your family together.</p>' : ""}<button class="textbutton" data-act="help">Questions about room sharing, children or arrival?</button></div>${sidebar()}</div></section>`;
   }
   function unavailable() {
     let cap = S.data?.reason === "overnight_limit";
     return `<section class="wrap">${progress(1)}<h1 style="font-size:40px">Let’s find a better fit.</h1>${tripbar()}<div class="empty"><h2>${cap ? "Your group is larger than our overnight capacity." : "These dates don’t have a suitable option."}</h2><p>${cap ? "Aroha currently accommodates up to " + Math.min(policy().nightAdults, S.account.settings.capacity) + " overnight adults. You can plan a day outing or ask about an exclusive retreat; overnight accommodation still needs a separate host agreement." : "Your plans are kept. Try different dates, fewer guests or a different visit type. Availability can change while you plan."}</p><div class="inline-actions">${cap ? primary("Plan a day outing", "switchday") : ""}<button class="secondary" data-act="dates">Choose different dates</button></div></div></section>`;
   }
   function review() {
-    return `<section class="wrap reveal">${progress(2)}<span class="eyebrow">YOUR REQUEST, READY FOR A HUMAN WELCOME</span><h1 style="font-size:42px;margin-top:12px">A few details, then over to us.</h1>${tripbar()}<div class="split"><div><section class="reviewpanel"><h3>${S.kind === "event" ? "Your exclusive-retreat enquiry" : S.selected === "private" ? "Your private stay" : S.kind === "day" ? "Your day outing" : "Your individual stay"}</h3><p>${party()} · ${tripDates()}${S.kind === "stay" ? "<br>" + esc(offer().unitNames.join(" · ")) : ""}</p><div class="inline-actions"><button class="textbutton" data-act="options">Change your option</button></div><p class="help-line">${S.kind === "event" ? "Your hosts will prepare a quote. This enquiry is not an exclusive booking or a hold." : "The price is shown in full. Your request is confirmed only after your hosts approve it."}</p></section><section class="reviewpanel"><h3>So we can welcome you.</h3><div class="profile-note"><span>Filled from your guest profile. Edit name and phone for this visit; Google verifies your email.</span></div><form id="contact"><fieldset style="border:0;padding:0;margin:0;min-width:0" ${S.submissionUnknown ? "disabled" : ""}><div class="columns"><label class="field">Your name<input id="name" autocomplete="name" minlength="2" required maxlength="120" value="${esc(S.name)}"></label><label class="field">Phone number<input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="32" value="${esc(S.phone)}"></label></div><label class="field">Email for your booking updates<input id="email" type="email" autocomplete="email" readonly value="${esc(S.email)}"></label>${S.kind === "event" ? `<label class="field">What are you planning?<select id="occasion"><option value="">Choose an occasion (optional)</option>${["Family gathering", "Celebration", "Team outing", "Something else"].map((t) => `<option ${S.occasion === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}<label class="field">Anything you’d like your hosts to know? <small>Optional</small><textarea id="notes" maxlength="${S.kind === "event" ? 950 : 1000}" placeholder="Arrival plans, a celebration, or something that would help us welcome you…">${esc(S.notes)}</textarea></label><label class="checkline"><input id="save-profile" type="checkbox" ${S.saveProfile ? "checked" : ""}>Save name and phone to my profile for future visits</label><p class="planner-note">Your contact number is used by authorised hosts and included in operational booking events in Dynatrace. Names, private notes and child ages are not sent. Profile edits do not change past booking contacts.</p><label class="checkline"><input id="terms" type="checkbox" required ${S.terms ? "checked" : ""}><span>I understand the accommodation, sharing terms and price shown, that host approval is required, and no online payment is collected. Self-service cancellation is available ${cutoff(S.account.settings.cancelHours)}; later cancellations need the host.</span></label></fieldset></form><small>Contact changes apply to this request. Previous booking contacts are not overwritten.</small></section><section class="reviewpanel"><h3>What happens after I send?</h3><p>Once your request is saved, you’ll need to message your hosts on WhatsApp with your booking reference. Your visit is confirmed after host approval.</p></section>${S.kind !== "event" ? `<div class="reviewpanel"><details><summary>Have an invitation code?</summary><label class="field">Invitation code<input id="promo-code" maxlength="32" value="${esc(S.promo)}"></label><button class="secondary" data-act="applypromo">Apply code</button></details></div>` : ""}${S.kind==="stay"?`<section class="reviewpanel"><h3>Use your Aroha credits</h3><p>${S.account.loyalty?.creditsAvailable||0} credits available · 1 credit = ₹1. Credits are held temporarily when you send. Your hosts check the balance before applying them at approval.</p><label class="field">Credits to use<input id="redeem-credits" type="number" min="0" step="1" max="${S.account.loyalty?.creditsAvailable||0}" value="${S.redeemCredits}" ${S.submissionUnknown?"disabled":""}></label><button class="secondary" data-act="applycredits" ${S.submissionUnknown?"disabled":""}>Update credits & price</button></section>`:""}${S.error ? `<p class="form-error" role="alert">${esc(S.error)}</p>` : ""}</div>${sidebar(true)}</div></section>`;
+    return `<section class="wrap">${progress(2)}<span class="eyebrow">YOUR REQUEST, READY FOR A HUMAN WELCOME</span><h1 style="font-size:42px;margin-top:12px">A few details, then over to us.</h1>${tripbar()}<div class="split"><div><section class="reviewpanel"><h3>${S.kind === "event" ? "Your exclusive-retreat enquiry" : S.selected === "private" ? "Your private stay" : S.kind === "day" ? "Your day outing" : "Your individual stay"}</h3><p>${party()} · ${tripDates()}${S.kind === "stay" ? "<br>" + esc(offer().unitNames.join(" · ")) : ""}</p><div class="inline-actions"><button class="textbutton" data-act="options">Change your option</button></div><p class="help-line">${S.kind === "event" ? "Your hosts will prepare a quote. This enquiry is not an exclusive booking or a hold." : "The price is shown in full. Your request is confirmed only after your hosts approve it."}</p></section><section class="reviewpanel"><h3>So we can welcome you.</h3><div class="profile-note"><span>Filled from your guest profile. Edit name and phone for this visit; Google verifies your email.</span></div><form id="contact"><fieldset style="border:0;padding:0;margin:0;min-width:0" ${S.submissionUnknown ? "disabled" : ""}><div class="columns"><label class="field">Your name<input id="name" autocomplete="name" minlength="2" required maxlength="120" value="${esc(S.name)}"></label><label class="field">Phone number<input id="phone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" required maxlength="32" value="${esc(S.phone)}"></label></div><label class="field">Email for your booking updates<input id="email" type="email" autocomplete="email" readonly value="${esc(S.email)}"></label>${S.kind === "event" ? `<label class="field">What are you planning?<select id="occasion"><option value="">Choose an occasion (optional)</option>${["Family gathering", "Celebration", "Team outing", "Something else"].map((t) => `<option ${S.occasion === t ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : ""}<label class="field">Anything you’d like your hosts to know? <small>Optional</small><textarea id="notes" maxlength="${S.kind === "event" ? 950 : 1000}" placeholder="Arrival plans, a celebration, or something that would help us welcome you…">${esc(S.notes)}</textarea></label><label class="checkline"><input id="save-profile" type="checkbox" ${S.saveProfile ? "checked" : ""}>Save name and phone to my profile for future visits</label><p class="planner-note">Your contact number is used by authorised hosts and included in operational booking events in Dynatrace. Names, private notes and child ages are not sent. Profile edits do not change past booking contacts.</p><label class="checkline"><input id="terms" type="checkbox" required ${S.terms ? "checked" : ""}><span>I understand the accommodation, sharing terms and price shown, that host approval is required, and no online payment is collected. Self-service cancellation is available ${cutoff(S.account.settings.cancelHours)}; later cancellations need the host.</span></label></fieldset></form><small>Contact changes apply to this request. Previous booking contacts are not overwritten.</small></section><section class="reviewpanel"><h3>What happens after I send?</h3><p>Once your request is saved, you’ll need to message your hosts on WhatsApp with your booking reference. Your visit is confirmed after host approval.</p></section>${S.kind !== "event" ? `<div class="reviewpanel"><details><summary>Have an invitation code?</summary><label class="field">Invitation code<input id="promo-code" maxlength="32" value="${esc(S.promo)}"></label><button class="secondary" data-act="applypromo">Apply code</button></details></div>` : ""}${S.kind==="stay"?`<section class="reviewpanel"><h3>Use your Aroha credits</h3><p>${S.account.loyalty?.creditsAvailable||0} credits available · 1 credit = ₹1. Credits are held temporarily when you send. Your hosts check the balance before applying them at approval.</p><label class="field">Credits to use<input id="redeem-credits" type="number" min="0" step="1" max="${S.account.loyalty?.creditsAvailable||0}" value="${S.redeemCredits}" ${S.submissionUnknown?"disabled":""}></label><button class="secondary" data-act="applycredits" ${S.submissionUnknown?"disabled":""}>Update credits & price</button></section>`:""}${S.error ? `<p class="form-error" role="alert">${esc(S.error)}</p>` : ""}</div>${sidebar(true)}</div></section>`;
   }
   function bookingWhatsAppAction(reference, followUp = false) {
     const message = "Hi Aroha Retreat, I submitted a booking request. My booking reference is " + reference + ".";
@@ -285,7 +309,7 @@ export async function startConcierge({
     return `<a class="primary booking-whatsapp-action" href="${esc(href)}" target="_blank" rel="noopener noreferrer"${followUp ? ' id="booking-whatsapp-open"' : ""}>Open WhatsApp</a>`;
   }
   function whatsappFollowUp() {
-    return `<section class="confirmation reveal" aria-labelledby="booking-whatsapp-title">
+    return `<section class="confirmation" aria-labelledby="booking-whatsapp-title">
       <span class="pill">Request received</span>
       <h1 id="booking-whatsapp-title">Message your hosts on WhatsApp</h1>
       <p>This is a required follow-up. Open WhatsApp and tap <strong>Send</strong> to share your booking reference.</p>
@@ -318,7 +342,7 @@ export async function startConcierge({
         ${r.status === "pending_approval" ? bookingWhatsAppAction(r.reference) : `<a href="${whatsappUrl(retreatContact.phone)}" target="_blank" rel="noopener noreferrer">WhatsApp ${displayPhone(retreatContact.phone)}</a>`}
         <a href="mailto:${retreatContact.email}">${retreatContact.email}</a>
       </div></section>`;
-    return `<section class="confirmation reveal"><div class="emblem">${cancelled ? "×" : r.status === "pending_approval" ? "✓" : "⌂"}</div><span class="eyebrow">${esc(r.reference)} · ${esc(statusLabel(r.status))}</span><h1>${cancelled ? "Your plans, updated." : r.status === "pending_approval" ? "Your hosts take it from here." : "Your time at Aroha."}</h1><p>${r.status === "pending_approval" ? (r.kind === "event" && !r.pricingVersion ? "Your legacy enquiry is with your hosts. A host quote needs your acceptance before approval." : "Your request stays open for a host decision. Your hosts check current availability before confirming.") : esc(statusLabel(r.status))}</p><div class="reviewpanel" style="margin-top:25px"><h3>${esc(productLabel(r.kind))}</h3><p>${visitDateLabel(r,dateLabel)} · ${r.adults ?? r.guests} adults · ${r.children ?? 0} under 10s</p><p>${esc(r.unitNames?.join(" · ") || "")}</p><div class="billrow"><span>Visit total</span><span>${cash(r.total)}</span></div>${r.note ? '<p style="margin-top:15px">' + esc(r.note) + "</p>" : ""}${holdInfo ? '<p style="margin-top:15px">' + holdInfo + "</p>" : ""}</div>${r.kind === "event" && r.status === "pending_approval" && r.total !== null && !r.quoteAccepted ? `<div class="reviewpanel"><h3>Your host’s offer.</h3><p>${cash(r.total)} for the exclusive date range. Review the host’s arrangements before accepting. Approval still checks exclusivity.</p><div class="inline-actions">${primary("Accept host offer", "acceptoffer")}</div></div>` : ""}${r.changeRequest ? `<div class="reviewpanel"><h3>Date change awaiting host review.</h3><p>${visitDateLabel({...r.changeRequest,kind:r.kind},dateLabel)} · ${cash(r.changeRequest.total)}</p><p>Your original booking remains valid until the host approves.</p></div>` : ""}${hostContact}<div class="inline-actions">${["pending_approval", "confirmed"].includes(r.status) ? '<button class="secondary" data-act="changedates">Request date change</button><button class="textbutton" data-act="editnote">Edit private note</button><button class="textbutton" data-act="cancel">Cancel booking</button>' : ""}<button class="secondary" data-act="communications">Email updates & invoice</button><button class="textbutton" data-act="visits">All visits</button></div><small>Self-service cancellation ${cutoff(r.cancelHours ?? S.account.settings.cancelHours)}; contact your host for later cancellations. No online payment is collected.</small></section>`;
+    return `<section class="confirmation"><div class="emblem">${cancelled ? "×" : r.status === "pending_approval" ? "✓" : "⌂"}</div><span class="eyebrow">${esc(r.reference)} · ${esc(statusLabel(r.status))}</span><h1>${cancelled ? "Your plans, updated." : r.status === "pending_approval" ? "Your hosts take it from here." : "Your time at Aroha."}</h1><p>${r.status === "pending_approval" ? (r.kind === "event" && !r.pricingVersion ? "Your legacy enquiry is with your hosts. A host quote needs your acceptance before approval." : "Your request stays open for a host decision. Your hosts check current availability before confirming.") : esc(statusLabel(r.status))}</p><div class="reviewpanel" style="margin-top:25px"><h3>${esc(productLabel(r.kind))}</h3><p>${visitDateLabel(r,dateLabel)} · ${r.adults ?? r.guests} adults · ${r.children ?? 0} under 10s</p><p>${esc(r.unitNames?.join(" · ") || "")}</p><div class="billrow"><span>Visit total</span><span>${cash(r.total)}</span></div>${r.note ? '<p style="margin-top:15px">' + esc(r.note) + "</p>" : ""}${holdInfo ? '<p style="margin-top:15px">' + holdInfo + "</p>" : ""}</div>${r.kind === "event" && r.status === "pending_approval" && r.total !== null && !r.quoteAccepted ? `<div class="reviewpanel"><h3>Your host’s offer.</h3><p>${cash(r.total)} for the exclusive date range. Review the host’s arrangements before accepting. Approval still checks exclusivity.</p><div class="inline-actions">${primary("Accept host offer", "acceptoffer")}</div></div>` : ""}${r.changeRequest ? `<div class="reviewpanel"><h3>Date change awaiting host review.</h3><p>${visitDateLabel({...r.changeRequest,kind:r.kind},dateLabel)} · ${cash(r.changeRequest.total)}</p><p>Your original booking remains valid until the host approves.</p></div>` : ""}${hostContact}<div class="inline-actions">${["pending_approval", "confirmed"].includes(r.status) ? '<button class="secondary" data-act="changedates">Request date change</button><button class="textbutton" data-act="editnote">Edit private note</button><button class="textbutton" data-act="cancel">Cancel booking</button>' : ""}<button class="secondary" data-act="communications">Email updates & invoice</button><button class="textbutton" data-act="visits">All visits</button></div><small>Self-service cancellation ${cutoff(r.cancelHours ?? S.account.settings.cancelHours)}; contact your host for later cancellations. No online payment is collected.</small></section>`;
   }
   function visits() {
     const a = S.account;
@@ -332,9 +356,9 @@ export async function startConcierge({
           ? ["completed", "no_show"].includes(b.status)
           : ["cancelled", "declined", "expired"].includes(b.status),
     );
-    return `<section class="wrap reveal"><span class="eyebrow">YOUR AROHA VISITS</span><h1 style="font-size:42px;margin-top:12px">Something to look forward to.</h1><p class="lead">${esc(t?.name || "Visitor")} · ${t?.stays || 0} completed stays.${t?.nextAt ? " " + Math.max(0, t.nextAt - t.stays) + " more stays to your next tier." : ""}${t?.discount ? " " + t.discount + "% overnight benefit." : ""}</p><div class="inline-actions">${primary("Plan another visit", "find")}${["upcoming", "past", "cancelled"].map((f) => `<button class="secondary" data-filter="${f}" aria-pressed="${S.filter === f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join("")}</div>${rows.length ? rows.map((b) => `<article class="reviewpanel visit-item"><span class="pill">${esc(statusLabel(b.status))}</span><h3>${esc(productLabel(b.kind))}</h3><p>${visitDateLabel(b,dateLabel)} · ${b.adults ?? b.guests} adults · ${b.children ?? 0} under 10s</p><p>${esc(b.reference)} · ${cash(b.total)}</p><div class="inline-actions"><button class="textbutton" data-booking="${esc(b.id)}">View booking ↗</button></div></article>`).join("") : '<div class="empty"><h2>No visits in this category yet.</h2><p>New requests and confirmed visits will appear here.</p></div>'}${a.nextCursor ? '<button class="secondary" data-act="morevisits">Load more history</button>' : ""}</section>`;
+    return `<section class="wrap"><span class="eyebrow">YOUR AROHA VISITS</span><h1 style="font-size:42px;margin-top:12px">Something to look forward to.</h1><p class="lead">${esc(t?.name || "Visitor")} · ${t?.stays || 0} completed stays.${t?.nextAt ? " " + Math.max(0, t.nextAt - t.stays) + " more stays to your next tier." : ""}${t?.discount ? " " + t.discount + "% overnight benefit." : ""}</p><div class="inline-actions">${primary("Plan another visit", "find")}${["upcoming", "past", "cancelled"].map((f) => `<button class="secondary" data-filter="${f}" aria-pressed="${S.filter === f}">${f[0].toUpperCase() + f.slice(1)}</button>`).join("")}</div>${rows.length ? rows.map((b) => `<article class="reviewpanel visit-item"><span class="pill">${esc(statusLabel(b.status))}</span><h3>${esc(productLabel(b.kind))}</h3><p>${visitDateLabel(b,dateLabel)} · ${b.adults ?? b.guests} adults · ${b.children ?? 0} under 10s</p><p>${esc(b.reference)} · ${cash(b.total)}</p><div class="inline-actions"><button class="textbutton" data-booking="${esc(b.id)}">View booking ↗</button></div></article>`).join("") : '<div class="empty"><h2>No visits in this category yet.</h2><p>New requests and confirmed visits will appear here.</p></div>'}${a.nextCursor ? '<button class="secondary" data-act="morevisits">Load more history</button>' : ""}</section>`;
   }
-  function credits(){return `<section class="wrap"><span class="eyebrow">YOUR AROHA CREDITS</span><h1>A little more to return to.</h1><div data-credit-wallet role="region" aria-label="Your loyalty balance">Loading your credits…</div></section>`;}
+  function credits(){return `<section class="wrap"><span class="eyebrow">YOUR AROHA CREDITS</span><h1>A little more to return to.</h1><div data-credit-wallet role="region" aria-label="Your loyalty balance">${bookingLoading("Loading your credits…")}</div></section>`;}
   const profileTabs = (selected) => `<nav class="profile-sections" aria-label="Guest profile sections">
     <button type="button" data-act="profile" ${selected === "profile" ? 'aria-current="page"' : ""}>Profile</button>
     <button type="button" data-act="invoices" ${selected === "invoices" ? 'aria-current="page"' : ""}>Invoices &amp; receipts</button>
@@ -353,9 +377,25 @@ export async function startConcierge({
         "</div>"
       : "";
     if (S.view === "review") syncContact();
-    $("#main").innerHTML = (
+    const main = $("#main");
+    main.innerHTML = (
       { find, options, review, whatsappFollowUp, confirmation, visits, profile, credits, invoices }[S.view] || find
     )();
+    const screen = S.view === "options" && S.busy ? "checking-availability" : S.view;
+    if (screen !== renderedScreen) {
+      main.firstElementChild?.classList.add("booking-enter");
+      renderedScreen = screen;
+    }
+    const current = {
+      find: "home", options: "home", review: "home",
+      visits: "visits", confirmation: "visits", whatsappFollowUp: "visits",
+      profile: "profile", invoices: "profile", credits: "credits",
+    }[S.view];
+    for (const id of ["home", "visits", "credits", "profile"]) {
+      const link = $("#" + id);
+      if (id === current) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
     let visible =
       ["options", "review"].includes(S.view) && S.data?.available && !S.busy;
     $("#mobile-action").className = visible ? "active" : "";
@@ -419,9 +459,10 @@ export async function startConcierge({
   async function quoted(kind, units = []) {
     return api("quote", { ...(await payload(kind, units)), promo: S.promo,redeemCredits:["individual","private"].includes(kind)?S.redeemCredits:0 });
   }
-  async function refresh() {
+  async function refresh(navigation) {
     const previous = S.account?.actor?.id;
     const account = await api("state");
+    if (navigation !== undefined && navigation !== navigationVersion) return;
     if (account.environment !== expectedEnvironment) throw { code: "WRONG_ENVIRONMENT" };
     if (previous && previous !== account.actor?.id) {
       clearPrivate();
@@ -437,6 +478,8 @@ export async function startConcierge({
   }
   function clearPrivate() {
     identityGeneration++;
+    navigationVersion++;
+    setNavigationProgress(null);
     requestVersion++;
     if ($("#sheet").open) $("#sheet").close();
     $("#sheet-content").replaceChildren();
@@ -483,6 +526,8 @@ export async function startConcierge({
   async function signIn(continueBooking = false) {
     if (S.authBusy) return false;
     S.authBusy = true;
+    authProgress = "Opening Google sign-in…";
+    updateActivity();
     if (continueBooking) {
       S.error = "";
       render();
@@ -490,6 +535,8 @@ export async function startConcierge({
     try {
       const session = await api("session", {}, undefined, { continueBooking });
       if (session?.redirecting) return false;
+      authProgress = "Checking your account…";
+      updateActivity();
       await refresh();
       render();
       return Boolean(S.account?.actor);
@@ -502,6 +549,8 @@ export async function startConcierge({
       return false;
     } finally {
       S.authBusy = false;
+      authProgress = "";
+      updateActivity();
       if (continueBooking && !S.account?.actor) render();
     }
   }
@@ -523,6 +572,8 @@ export async function startConcierge({
     if (!alreadySignedIn && !(await signIn(pendingHomepageStay))) return;
     consumeHomepageStay();
     const version = ++requestVersion;
+    navigationVersion++;
+    setNavigationProgress(null);
     S.busy = true;
     S.error = "";
     S.submitKey = null;
@@ -601,7 +652,8 @@ export async function startConcierge({
         data.available ? "succeeded" : "failed",
         apiKind(),
       );
-      view("options");
+      if (navigationProgress) render();
+      else view("options");
     } catch (e) {
       if (version !== requestVersion) return;
       S.busy = false;
@@ -741,13 +793,14 @@ export async function startConcierge({
       return;
     }
     if (e.target.closest("#home")) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       syncContact();
       view("find");
       return;
     }
     let b = e.target.closest("button");
-    if (!b || mutationBusy) return;
+    if (!b || b.disabled || mutationBusy) return;
     syncContact();
     if (b.classList.contains("close")) return $("#sheet").close();
     if (b.dataset.booking) {
@@ -965,9 +1018,9 @@ export async function startConcierge({
       await submit();
     }
     if (a === "visits") {
-      await loadVisits();
+      await loadAccountView("visits");
     }
-    if(a==='credits'){if(!S.account.actor&&!(await signIn()))return;if($("#sheet").open)$("#sheet").close();await refresh();view('credits');}
+    if (a === "credits") await loadAccountView("credits");
     if (a === "profile") {
       if (!S.account.actor && !(await signIn())) return;
       if ($("#sheet").open) $("#sheet").close();
@@ -999,7 +1052,7 @@ export async function startConcierge({
     }
     if (a === "confirmation") view("confirmation");
     if (a === "morevisits") {
-      await loadVisits(true);
+      await loadAccountView("visits", true);
     }
     if (a === "cancel") {
       modal(
@@ -1143,7 +1196,7 @@ export async function startConcierge({
     messages[e?.code] ||
     "The booking service could not complete this action. Your choices are kept. Please try again.";
   function updateAccount() {
-    $("#account").disabled = !S.account;
+    for (const button of $$(".header nav button")) button.disabled = !S.account;
     const a = S.account?.actor;
     $("#account").innerHTML = a
       ? 'Account<span class="account-name"> · ' +
@@ -1161,10 +1214,13 @@ export async function startConcierge({
       : "/assets/brand/logo-forest.svg";
   }
   let mutationBusy = false;
-  async function guarded(fn) {
+  async function guarded(fn, label = "Working on your request…") {
     if (mutationBusy) return;
     mutationBusy = true;
-    $("#app").setAttribute("aria-busy", "true");
+    actionProgress = label;
+    navigationVersion++;
+    setNavigationProgress(null);
+    $("#main").setAttribute("aria-busy", "true");
     try {
       await fn();
     } catch (e) {
@@ -1183,7 +1239,9 @@ export async function startConcierge({
       );
     } finally {
       mutationBusy = false;
-      $("#app").removeAttribute("aria-busy");
+      actionProgress = "";
+      updateActivity();
+      $("#main").removeAttribute("aria-busy");
     }
   }
   async function submit() {
@@ -1205,6 +1263,10 @@ export async function startConcierge({
     if (!offer()) return;
     await guarded(async () => {
       S.submitting = true;
+      for (const button of $$('[data-act="submit"],[data-act="resolve"]')) {
+        button.textContent = "Sending request…";
+        button.setAttribute("aria-busy", "true");
+      }
       try {
         if (!S.requestBody) {
           if ($("#save-profile")?.checked) {
@@ -1270,7 +1332,7 @@ export async function startConcierge({
       } finally {
         S.submitting = false;
       }
-    });
+    }, "Sending your booking request…");
   }
   async function saveProfile() {
     const f = $("#profile-form");
@@ -1291,29 +1353,41 @@ export async function startConcierge({
       toast("Your profile is saved.");
     });
   }
-  async function loadVisits(more = false) {
-    if (!S.account.actor && !(await signIn())) return;
-    await guarded(async () => {
+  async function loadAccountView(destination, more = false) {
+    if (S.authBusy || $("#" + destination).hasAttribute("data-pending")) return;
+    const version = ++navigationVersion;
+    $("#toast").classList.remove("show");
+    setNavigationProgress(destination);
+    try {
+      if (!S.account.actor && !(await signIn())) return;
+      if (version !== navigationVersion) return;
       if (more && S.account.nextCursor) {
         const next = await api("state", undefined, undefined, {
           cursor: S.account.nextCursor,
         });
+        if (version !== navigationVersion) return;
         S.account.bookings = [
           ...new Map(
             [...S.account.bookings, ...next.bookings].map((b) => [b.id, b]),
           ).values(),
         ];
         S.account.nextCursor = next.nextCursor;
-      } else await refresh();
-      view("visits");
-    });
+      } else await refresh(version);
+      if (version !== navigationVersion) return;
+      if (destination === "credits" && $("#sheet").open) $("#sheet").close();
+      view(destination);
+    } catch (e) {
+      if (version === navigationVersion) toast(message(e));
+    } finally {
+      if (version === navigationVersion) setNavigationProgress(null);
+    }
   }
   async function openBooking(id) {
     await guarded(async () => {
       S.record = await api("reservation-detail", { id });
       if ($("#sheet").open) $("#sheet").close();
       view("confirmation");
-    });
+    }, "Opening your booking…");
   }
   async function manage(action) {
     await guarded(async () => {
@@ -1452,14 +1526,24 @@ export async function startConcierge({
         ? "profile"
         : "find";
   }
+  updateAtmosphere();
+  await refresh();
+  S.view = initialView();
+  render();
   const stopTheme = watchAtmosphere(updateAtmosphere);
+  const keyboardMotion = new AbortController();
+  const setKeyboard = (e) => app.toggleAttribute("data-booking-keyboard", e.type === "keydown");
+  for (const type of ["keydown", "pointerdown"])
+    document.addEventListener(type, setKeyboard, { signal: keyboardMotion.signal });
   window.addEventListener("hashchange", () => {
     syncContact();
     const v = initialView();
-    if (v === "visits") void loadVisits();
+    if (v === "visits") void loadAccountView("visits");
     else view(v);
   });
   window.addEventListener("pagehide", () => {
+    navigationVersion++;
+    setNavigationProgress(null);
     requestVersion++;
     clearTimeout(window.toastTimer);
     for (const url of objectUrls) URL.revokeObjectURL(url);
@@ -1476,10 +1560,6 @@ export async function startConcierge({
   document.addEventListener("input", (e) => {
     if (["name", "phone"].includes(e.target.id)) S.contactDirty = true;
   });
-  updateAtmosphere();
-  await refresh();
-  S.view = initialView();
-  render();
   journeyStep(S.view === "find" ? "plan" : S.view, "viewed", apiKind());
   if (pendingHomepageStay && S.account.actor && S.view === "find") void search();
   return {
@@ -1500,6 +1580,8 @@ export async function startConcierge({
     },
     destroy() {
       stopTheme();
+      keyboardMotion.abort();
+      navigationVersion++;
       requestVersion++;
       clearTimeout(window.toastTimer);
     },

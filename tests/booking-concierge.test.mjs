@@ -95,6 +95,7 @@ async function mount({
   quoteStale = false,
   settings = {},
   deferDetail = false,
+  deferCreate = false,
   failCalendar = false,
   deferCalendar = false,
   environment = "pre-prod",
@@ -109,7 +110,7 @@ async function mount({
       email: "guest@example.test",
       version: 0,
     },
-    detailRelease, calendarRelease,
+    detailRelease, calendarRelease, createRelease,
     createCalls = [];
   const dom = new JSDOM('<div id="app" data-dt-mask></div>', {
       url: "https://aroha-retreat-preprod.web.app/book/" + (homepageStay
@@ -185,6 +186,7 @@ async function mount({
     if (op === "create") {
       createCalls.push({ body: structuredClone(body), key });
       creates++;
+      if (deferCreate) await new Promise((resolve) => createRelease = resolve);
       if (quoteStale) throw { code: "QUOTE_EXPIRED" };
       if (failCreate && creates === 1) {
         firstBody = structuredClone(body);
@@ -213,13 +215,12 @@ async function mount({
   };
   const wait = async (
     predicate = () =>
-      !d.querySelector("#app[aria-busy]") && !d.querySelector(".loading"),
+      !d.querySelector("#main[aria-busy], #booking-activity[data-active], .loading"),
   ) => {
     for (let i = 0; i < 100; i++) {
       if (
         predicate() &&
-        !d.querySelector("#app[aria-busy]") &&
-        !d.querySelector(".loading")
+        !d.querySelector("#main[aria-busy], #booking-activity[data-active], .loading")
       )
         return;
       await new Promise((r) => setTimeout(r, 3));
@@ -268,6 +269,7 @@ async function mount({
     releaseCalendar:()=>calendarRelease?.(),
     setSigned: (v) => (signed = v),
     releaseDetail: () => detailRelease?.(),
+    releaseCreate: () => createRelease?.(),
     holdNextState: () => { holdState = true; },
     statePending: () => typeof stateRelease === "function",
     releaseState: () => stateRelease?.(),
@@ -312,7 +314,7 @@ test("signed-in couple submits one request, opens WhatsApp and returns to bookin
     ui.click('[data-act="submit"]');
     await ui.wait(
       () =>
-        ui.s.bookings.length === 1 && !ui.d.querySelector("#app[aria-busy]"),
+        ui.s.bookings.length === 1 && !ui.d.querySelector("#main[aria-busy]"),
     );
     assert.equal(ui.s.bookings[0].status, "pending_approval");
     assert.equal(ui.s.bookings[0].contact.phone, "+12025550123");
@@ -649,4 +651,60 @@ test("signed-in guests reach booking options directly from the homepage draft", 
     assert.equal(ui.operations.includes("session"), false);
     assert.ok(ui.availabilityInputs.every((record) => record.arrival === from && record.adults === 2));
   } finally { ui.close(); }
+});
+
+test("an account route shows progress and cannot replace a newer destination", async () => {
+  const ui = await mount();
+  const current = () => ui.d.querySelector('.header [aria-current="page"]')?.id;
+  const progress = () => ui.d.querySelector("#booking-activity-status").textContent;
+  try {
+    ui.holdNextState();
+    ui.click("#visits");
+    ui.click("#visits");
+    assert.equal(progress(), "Loading your visits…");
+    assert.equal(current(), "home");
+    assert.match(ui.d.querySelector("#main h1").textContent, /Make time/);
+    assert.equal(ui.operations.filter((op) => op === "state").length, 2);
+    assert(ui.statePending());
+    ui.click("#profile");
+    assert.equal(current(), "profile");
+    assert.equal(progress(), "");
+    ui.releaseState();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.equal(current(), "profile");
+    assert.equal(ui.d.activeElement.id, "main");
+
+    ui.click("#visits");
+    await ui.wait(() => current() === "visits");
+    assert(ui.d.querySelector("#main .booking-enter"));
+    ui.click('[data-filter="past"]');
+    assert.equal(current(), "visits");
+    assert.equal(ui.d.querySelector("#main .booking-enter"), null);
+  } finally {
+    ui.releaseState();
+    ui.close();
+  }
+});
+
+test("sending a request acknowledges the wait and suppresses duplicate activation", async () => {
+  const ui = await mount({ deferCreate: true });
+  try {
+    await ui.dates();
+    ui.click('[data-act="review"]');
+    ui.terms();
+    ui.click('[data-act="submit"]');
+    ui.click('[data-act="submit"]');
+    assert.equal(ui.d.querySelector('[data-act="submit"]').textContent, "Sending request…");
+    assert.equal(ui.d.querySelector("#main").getAttribute("aria-busy"), "true");
+    assert.equal(ui.d.querySelector("#booking-activity-status").textContent, "Sending your booking request…");
+    assert.equal(ui.createCalls.length, 1);
+    ui.releaseCreate();
+    await ui.wait(() => Boolean(ui.d.querySelector("#booking-whatsapp-open")));
+    assert.equal(ui.d.querySelector("#main").hasAttribute("aria-busy"), false);
+    assert.equal(ui.d.querySelector("#booking-activity-status").textContent, "");
+    assert.equal(ui.s.bookings.length, 1);
+  } finally {
+    ui.releaseCreate();
+    ui.close();
+  }
 });
