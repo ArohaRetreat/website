@@ -2,7 +2,7 @@ import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
 import { mountGuestIdentity } from "./guest-identity.mjs";
 import {mountStayPanel} from './stay-panel.mjs';
 export const escape = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const e=escape, money=v=>v==null?'Quote needed':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0}).format(v/100);
+const e=escape, money=(v,maximumFractionDigits=0)=>v==null?'Quote needed':new Intl.NumberFormat('en-IN',{style:'currency',currency:'INR',maximumFractionDigits}).format(v/100);
 const kinds={individual:'Individual stay',private:'Private room',day:'Day visit',event:'Exclusive retreat'};
 const statuses={pending_approval:'Needs review',confirmed:'Confirmed',checked_in:'Checked in',completed:'Completed',cancelled:'Cancelled',declined:'Declined',expired:'Expired',no_show:'No show'};
 const attention={new:'New request',change:'Date change',offer:'Offer requested'};
@@ -13,12 +13,12 @@ const activityLabels = {
 };
 const activityDate = new Intl.DateTimeFormat("en-IN", { day:"numeric", month:"short", year:"numeric", timeZone:"Asia/Kolkata" });
 const activityTime = new Intl.DateTimeFormat("en-IN", { hour:"numeric", minute:"2-digit", timeZone:"Asia/Kolkata" });
-const checkoutOpensAt = booking => booking.kind && Number.isFinite(booking.endsAt)
+const scheduledCheckout = booking => booking.kind && Number.isFinite(booking.endsAt)
   ? booking.endsAt
   : Date.parse(booking.departure + "T00:00:00+05:30");
 const checkoutSchedule = at => Number.isFinite(at)
   ? `Scheduled checkout is on ${activityDate.format(at)} at ${activityTime.format(at)} IST.`
-  : "Review the scheduled checkout time before confirming.";
+  : "Checkout records the actual departure time.";
 function bookingTimeline(history) {
   const entries = Array.isArray(history)
     ? history.filter((event) => event?.status && Number.isFinite(event.at)).reverse().sort((a,b) => b.at - a.at)
@@ -105,7 +105,7 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
   </div>`;
 }
 const memories=new Map();
-export async function mountFrontDesk(target, { tab, call, identity, openBooking, initialView }) {
+export async function mountFrontDesk(target, { tab, call, identity, openBooking, initialView, manager = false }) {
   const key=identity+':'+tab;
   const s=memories.get(key)||{view:tab==='overview'?'review':tab==='today'?'arrivals':'all',filter:{},cursor:undefined,stack:[],page:null}; memories.set(key,s);
   if (initialView && initialView !== s.view) {
@@ -118,7 +118,7 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
   let generation=0,busy=false;
   const alive=()=>target.isConnected;
   const notify=(text,pending=false)=>{if(alive())studioStatus(target.querySelector('[data-desk-status]'),text,pending);};
-  const labels={review:'Review requests',arrivals:'Check-ins today',in_house:'In house',departures:'Check-outs',all:'All bookings',expired:'Expired requests'};
+  const labels={review:'Review requests',arrivals:'Check-ins today',in_house:'In house',departures:'Check-outs today',all:'All bookings',expired:'Expired requests'};
   const clearPage=()=>{s.cursor=undefined;s.stack=[];};
   const draw=()=>{
     if(!alive())return;
@@ -128,6 +128,8 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
       ? "Review open requests, date changes and exclusive retreat offers."
       : expired
         ? "These requests were archived under the previous expiry policy."
+        : s.view === "departures" ? "For an early or overdue departure, open In house."
+        : s.view === "in_house" && manager ? "Check out any guest who has left, including early and overdue departures."
         : "Open a guest’s booking to continue their visit.";
     const emptyTitle = reviewing ? "No requests awaiting review." : expired ? "No expired requests match." : "No bookings in this view.";
     const emptyDescription = reviewing ? "Find archived records in Expired requests." : "Try another view or adjust your filters.";
@@ -138,7 +140,7 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
       ${[["new","New requests"],["change","Date changes"],["offer","Offers"]].map(([value,label])=>`<button type="button" data-request-filter="${value}" aria-pressed="${reviewing && f.attention === value}">${label}</button>`).join("")}
       <button type="button" data-host-tab="offers">Promotions</button>
     </div>` : "";
-    target.innerHTML=`${viewTabs}${requestTabs}<section class="list-surface"><div class="list-top"><div><h2>${labels[s.view]}</h2><p>${description}</p></div><button class="ghost" data-refresh>Refresh</button></div><div class="toolbar"><button class="filter-trigger ${f.kind?'filtered':''}" data-filter="kind">Visit type ${f.kind?'· '+kinds[f.kind]:''}⌄</button><button class="filter-trigger ${f.arrivalFrom||f.arrivalThrough?'filtered':''}" data-filter="date">Arrival date ⌄</button>${s.view==='review'?`<button class="filter-trigger ${f.attention?'filtered':''}" data-filter="attention">Request type ⌄</button>`:s.view==='all'?`<button class="filter-trigger ${f.status?'filtered':''}" data-filter="status">Status ⌄</button>`:''}<span class="sort-trigger">${s.view==='review'?'Hold deadline':'Arrival date'} ↑</span></div><div class="chip-line">${Object.entries(f).map(([k,v])=>`<button class="filter-chip" data-remove="${e(k)}">${e(kinds[v]||statuses[v]||attention[v]||(k==='reference'?'Reference: ':k==='arrivalFrom'?'From: ':'Through: ')+v)} ×</button>`).join('')}${Object.keys(f).length?'<button class="clear-filters" data-clear>Clear all</button>':''}</div><p role="status" data-desk-status>${s.page?'':'Loading bookings…'}</p><div data-desk-results ${busy?'aria-busy="true"':''}>${rows.length?`<table class="booking-table"><thead><tr>${['Guest','Visit','Dates',s.view==='review'?'To review':'Status','Total','Action'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(b=>`<tr><td><div class="guest-cell"><span class="avatar" aria-hidden="true">${e(b.guestName.slice(0,1))}</span><div><button class="name-button" data-desk-open="${e(b.id)}">${e(b.guestName)}</button><small>${e(b.reference)}</small></div></div></td><td><span class="cell-main">${kinds[b.kind]}</span><span class="cell-sub">${b.adults} adult(s)${b.childrenCount?' · '+b.childrenCount+' under 10':''}</span></td><td><span class="cell-main">${format(b.arrival)}</span><span class="cell-sub">${b.kind==='day'?'Day visit':'Through '+format(b.kind==='event'?new Date(Date.parse(b.departure+'T00:00:00Z')-86400000).toISOString().slice(0,10):b.departure)}</span></td><td><span class="badge ${b.attention==='change'?'purple':b.status==='confirmed'?'green':''}">${e(attention[b.attention]||statuses[b.status])}</span></td><td class="money">${money(b.totalPaise)}</td><td><button class="row-action" data-desk-open="${e(b.id)}">${s.view==='review'?'Review':s.view==='arrivals'?'Check in':'Open'} →</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty-state"><h3>${s.page?emptyTitle:'Loading your workspace…'}</h3><p>${s.page?emptyDescription:''}</p></div>`}</div><div class="table-footer"><span>Page ${s.stack.length+1}${s.page?' · '+rows.length+' bookings':''}</span><div class="pagination"><button data-previous ${!s.stack.length||busy?'disabled':''}>← Previous</button><button data-next ${!s.page?.nextCursor||busy?'disabled':''}>Next →</button></div></div></section>`;
+    target.innerHTML=`${viewTabs}${requestTabs}<section class="list-surface"><div class="list-top"><div><h2>${labels[s.view]}</h2><p>${description}</p></div><button class="ghost" data-refresh>Refresh</button></div><div class="toolbar"><button class="filter-trigger ${f.kind?'filtered':''}" data-filter="kind">Visit type ${f.kind?'· '+kinds[f.kind]:''}⌄</button><button class="filter-trigger ${f.arrivalFrom||f.arrivalThrough?'filtered':''}" data-filter="date">Arrival date ⌄</button>${s.view==='review'?`<button class="filter-trigger ${f.attention?'filtered':''}" data-filter="attention">Request type ⌄</button>`:s.view==='all'?`<button class="filter-trigger ${f.status?'filtered':''}" data-filter="status">Status ⌄</button>`:''}<span class="sort-trigger">${s.view==='review'?'Hold deadline':'Arrival date'} ↑</span></div><div class="chip-line">${Object.entries(f).map(([k,v])=>`<button class="filter-chip" data-remove="${e(k)}">${e(kinds[v]||statuses[v]||attention[v]||(k==='reference'?'Reference: ':k==='arrivalFrom'?'From: ':'Through: ')+v)} ×</button>`).join('')}${Object.keys(f).length?'<button class="clear-filters" data-clear>Clear all</button>':''}</div><p role="status" data-desk-status>${s.page?'':'Loading bookings…'}</p><div data-desk-results ${busy?'aria-busy="true"':''}>${rows.length?`<table class="booking-table"><thead><tr>${['Guest','Visit','Dates',s.view==='review'?'To review':'Status','Total','Action'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(b=>`<tr><td><div class="guest-cell"><span class="avatar" aria-hidden="true">${e(b.guestName.slice(0,1))}</span><div><button class="name-button" data-desk-open="${e(b.id)}">${e(b.guestName)}</button><small>${e(b.reference)}</small></div></div></td><td><span class="cell-main">${kinds[b.kind]}</span><span class="cell-sub">${b.adults} adult(s)${b.childrenCount?' · '+b.childrenCount+' under 10':''}</span></td><td><span class="cell-main">${format(b.arrival)}</span><span class="cell-sub">${b.kind==='day'?'Day visit':'Through '+format(b.kind==='event'?new Date(Date.parse(b.departure+'T00:00:00Z')-86400000).toISOString().slice(0,10):b.departure)}</span></td><td><span class="badge ${b.attention==='change'?'purple':b.status==='confirmed'?'green':''}">${e(attention[b.attention]||statuses[b.status])}</span></td><td class="money">${money(b.totalPaise)}</td><td><button class="row-action" data-desk-open="${e(b.id)}" ${manager && b.status === "checked_in" ? "data-desk-checkout" : ""}>${manager && b.status === "checked_in" ? "Check out" : s.view==='review'?'Review':s.view==='arrivals'?'Check in':'Open'} →</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty-state"><h3>${s.page?emptyTitle:'Loading your workspace…'}</h3><p>${s.page?emptyDescription:''}</p></div>`}</div><div class="table-footer"><span>Page ${s.stack.length+1}${s.page?' · '+rows.length+' bookings':''}</span><div class="pagination"><button data-previous ${!s.stack.length||busy?'disabled':''}>← Previous</button><button data-next ${!s.page?.nextCursor||busy?'disabled':''}>Next →</button></div></div></section>`;
     target.querySelectorAll('[data-desk-view]').forEach(b=>b.onclick=()=>{s.view=b.dataset.deskView;s.filter={};clearPage();s.page=null;void load();});
     target.querySelectorAll("[data-request-filter]").forEach((control) => {
       control.onclick = () => {
@@ -159,7 +161,7 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
     target.querySelector('[data-refresh]').onclick=()=>void load();
     target.querySelector('[data-next]').onclick=()=>{s.stack.push(s.cursor);s.cursor=s.page.nextCursor;void load(true);};
     target.querySelector('[data-previous]').onclick=()=>{s.cursor=s.stack.pop();void load(true);};
-    target.querySelectorAll('[data-desk-open]').forEach(b=>b.onclick=()=>void openBooking(b.dataset.deskOpen,b,s.view==='departures'?'payments':'overview',()=>load()));
+    target.querySelectorAll('[data-desk-open]').forEach(b=>b.onclick=()=>void openBooking(b.dataset.deskOpen,b,b.hasAttribute("data-desk-checkout") ? "checkout" : "overview",()=>load()));
   };
   async function load(paging=false){
     const g=++generation;busy=true;draw();notify('Loading bookings…',true);
@@ -201,15 +203,19 @@ export async function openStudioBooking({
   initialSection = "overview", onChanged = () => {}, composeEmail,
 }) {
     const d=document.createElement('dialog');d.className='booking-panel';d.setAttribute('data-dt-mask','');d.setAttribute('aria-label','Booking details');d.innerHTML='<div class="dialog-head"><h2>Opening booking…</h2><button data-close aria-label="Close booking details">×</button></div><p role="status" data-studio-progress>Loading booking details…</p>';document.body.append(d);openStudioDialog(d);
-    let b,section=initialSection,pending,working=false,uncertain=false,checkoutTimer;
-    let checkoutTimingRejected = false;
-    const needsEarlyCheckout = () => checkoutTimingRejected || Date.now() < checkoutOpensAt(b);
-    const close=()=>{if(!working&&!uncertain)d.close();};
-    d.addEventListener('cancel',ev=>{if(working||uncertain)ev.preventDefault();});
-    d.addEventListener('close',()=>{clearTimeout(checkoutTimer);d.remove();if(trigger?.isConnected)trigger.focus();},{once:true});d.querySelector('[data-close]').onclick=close;
+    let b, section = initialSection === "checkout" ? "overview" : initialSection;
+    let pending, working = false, uncertain = false;
+    const unresolvedCheckout = () => uncertain && pending?.input.action === "complete";
+    const canClose = () => !working && (!uncertain || unresolvedCheckout());
+    const close = () => { if (canClose()) d.close(); };
+    d.addEventListener("cancel", ev => { if (!canClose()) ev.preventDefault(); });
+    d.addEventListener("close", () => {
+      d.remove();
+      if (trigger?.isConnected) trigger.focus();
+    }, { once: true });
+    d.querySelector("[data-close]").onclick = close;
     async function fetchBooking(){const name=b?.guestName;b=await api('reservation-detail',{id});if(!b.guestName&&name)b.guestName=name;}
     function render(){
-      clearTimeout(checkoutTimer);
       if(!d.isConnected)return;
       const review=b.status==='pending_approval',change=b.status==='confirmed'&&b.changeRequest;
       const now = Date.now();
@@ -217,32 +223,18 @@ export async function openStudioBooking({
       const today = new Date(now + 19_800_000).toISOString().slice(0, 10);
       const requestWindowPassed = review && (b.arrival < today || (b.kind && Number.isFinite(b.endsAt) && b.endsAt <= now));
       const prepareOffer = review && b.kind === "event" && !b.pricingVersion && !b.quoteAccepted && !requestWindowPassed;
-      const checkoutTime = checkoutOpensAt(b);
-      const earlyCheckout = b.status === "checked_in" && needsEarlyCheckout();
-      const hint = uncertain ? "The response is uncertain. Resolve this same action before continuing."
+      const hint = unresolvedCheckout() ? "The response was interrupted. Retry this same checkout, or close and reopen the booking to check its status."
+        : uncertain ? "The response is uncertain. Resolve this same action before continuing."
         : requestWindowPassed ? "The visit window has passed. Decline the request to update the guest."
         : review && !prepareOffer && b.expiresAt <= now ? "The temporary hold has ended. Approval checks current availability."
-        : manager && earlyCheckout ? checkoutSchedule(checkoutTime)
+        : manager && b.status === "checked_in" ? checkoutSchedule(scheduledCheckout(b))
         : b.status === "confirmed" && !checkinOpen ? "Check-in opens " + new Date(starts).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}) + " IST."
         : "Booking changes and email delivery are tracked separately.";
-      d.innerHTML=`<div class="dialog-head booking-heading"><div class="booking-heading-copy"><div class="eyebrow">${review||change?'Review request':'Booking details'}</div><h2>${e(b.contact?.name||b.guestName||'Guest')}</h2><div class="dialog-reference">${e(b.reference)} <span class="badge">${e(statuses[b.status])}</span>${b.guestNumber ? `<span class="identity-number">Guest #${Number(b.guestNumber)}</span>` : ""}</div></div><button class="icon-button ghost" data-close aria-label="Close booking details" ${working||uncertain?'disabled':''}>×</button></div><div class="panel-tabs" role="group" aria-label="Booking sections">${['overview',...(manager&&guestIdentityEnabled?['identity']:[]),'payments','messages','activity'].map(x=>`<button data-section="${x}" aria-pressed="${section===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><div class="panel-body" data-body></div><footer class="panel-footer"><p role="status" data-action-status></p><div class="action-row">${manager?(uncertain?'<button class="primary" data-retry>Retry same action</button>':change?'<button class="danger" data-action="decline_change">Keep original dates</button><button class="primary" data-action="approve_change">Approve new dates</button>':review?`<button class="danger" data-action="decline">Decline</button>${requestWindowPassed||prepareOffer?'':'<button class="primary" data-action="approve">Accept request</button>'}`:b.status==='confirmed'?`<button class="primary" data-action="checkin" ${checkinOpen?'':'disabled'}>Check in guest</button>`:b.status==='checked_in'?`<button class="primary" data-action="complete">${earlyCheckout ? 'Review early checkout' : 'Review checkout'}</button>`:''):''}<button class="${prepareOffer?'primary':'ghost'}" data-legacy ${uncertain||working?'disabled':''}>${prepareOffer?'Prepare offer':'More booking options'}</button></div><small data-action-hint aria-live="polite">${e(hint)}</small></footer>`;
+      d.innerHTML=`<div class="dialog-head booking-heading"><div class="booking-heading-copy"><div class="eyebrow">${review||change?'Review request':'Booking details'}</div><h2>${e(b.contact?.name||b.guestName||'Guest')}</h2><div class="dialog-reference">${e(b.reference)} <span class="badge">${e(statuses[b.status])}</span>${b.guestNumber ? `<span class="identity-number">Guest #${Number(b.guestNumber)}</span>` : ""}</div></div><button class="icon-button ghost" data-close aria-label="Close booking details" ${canClose()?'':'disabled'}>×</button></div><div class="panel-tabs" role="group" aria-label="Booking sections">${['overview',...(manager&&guestIdentityEnabled?['identity']:[]),'payments','messages','activity'].map(x=>`<button data-section="${x}" aria-pressed="${section===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><div class="panel-body" data-body></div><footer class="panel-footer"><div role="status" data-action-status></div><div class="action-row">${manager?(uncertain?`<button class="primary" data-retry>${unresolvedCheckout() ? "Retry same checkout" : "Retry same action"}</button>`:change?'<button class="danger" data-action="decline_change">Keep original dates</button><button class="primary" data-action="approve_change">Approve new dates</button>':review?`<button class="danger" data-action="decline">Decline</button>${requestWindowPassed||prepareOffer?'':'<button class="primary" data-action="approve">Accept request</button>'}`:b.status==='confirmed'?`<button class="primary" data-action="checkin" ${checkinOpen?'':'disabled'}>Check in guest</button>`:b.status==='checked_in'?`<button class="primary" data-action="complete">Check out guest</button>`:''):''}<button class="${prepareOffer?'primary':'ghost'}" data-legacy ${uncertain||working?'disabled':''}>${prepareOffer?'Prepare offer':'More booking options'}</button></div><small data-action-hint aria-live="polite">${e(hint)}</small></footer>`;
       d.querySelector('[data-close]').onclick=close;
       d.querySelectorAll('[data-section]').forEach(x=>{x.disabled=working||uncertain;x.onclick=()=>{section=x.dataset.section;render();d.querySelector('[aria-pressed=true][data-section]')?.focus();};});
       d.querySelector('[data-legacy]').onclick=()=>{d.close();void openLegacy(id);};
       d.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>confirmAction(x.dataset.action));d.querySelector('[data-retry]')?.addEventListener('click',()=>void submit());
-      const checkoutButton = d.querySelector('[data-action="complete"]');
-      if (checkoutButton && earlyCheckout && !checkoutTimingRejected) {
-        const updateCheckoutLabel = () => {
-          const remaining = checkoutTime - Date.now();
-          if (remaining > 0) {
-            checkoutTimer = setTimeout(updateCheckoutLabel, Math.min(remaining, 2_147_483_647));
-            return;
-          }
-          checkoutButton.textContent = "Review checkout";
-          d.querySelector("[data-action-hint]").textContent = "Checkout is now available.";
-        };
-        updateCheckoutLabel();
-      }
       const body=d.querySelector('[data-body]');
       if(section==='overview')body.innerHTML=`${change?`<div class="review-warning"><strong>Requested date change</strong><p>Original: ${format(b.arrival)} → ${format(b.departure)} · ${money(b.total)}</p><p>Requested: ${format(b.changeRequest.arrival)} → ${format(b.changeRequest.departure)} · ${money(b.changeRequest.total)}</p></div>`:''}<div class="section-label">Their visit</div>${visitDates(b)}<dl class="booking-facts"><div><dt>Visit</dt><dd>${kinds[b.kind]||'Private room'}</dd></div><div><dt>Guests</dt><dd>${b.adults??b.guests} ${(b.adults??b.guests)===1?"adult":"adults"} · ${b.children||0} under 10</dd></div><div class="accommodation-fact"><dt>Accommodation</dt><dd>${e((b.unitNames||[]).join(', ')||'Host allocation')}</dd></div></dl>${b.note?`<section class="panel-section"><h3>Guest request</h3><div class="note-card">${e(b.note)}</div></section>`:''}<section class="panel-section"><h3>Booking total</h3><div class="price-line total"><span>Total</span><span>${money(b.total)}</span></div>${review?`<p>Respond by ${new Date(b.expiresAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST.</p>`:''}</section>`;
       if (section === "identity" && guestIdentityEnabled && manager) {
@@ -257,34 +249,66 @@ export async function openStudioBooking({
         body.querySelector('[data-compose-booking]')?.addEventListener('click', () => { d.close(); composeEmail(b.owner, b.id); });}).catch(()=>{if(body.isConnected)body.textContent='Email updates could not load. Reopen Messages to retry.';});}
     }
     function confirmAction(action){
-      const status=d.querySelector('[data-action-status]');
-      const earlyCheckout = action === "complete" && needsEarlyCheckout();
-      if(action==='complete'&&section!=='payments'){section='payments';render();d.querySelector('[data-action-status]').textContent='Review recorded payments and balance before confirming checkout.';return;}
-      if(action==='approve'){pending={input:{id,action,expectedVersion:b.version},key:crypto.randomUUID()};void submit();return;}
-      clearTimeout(checkoutTimer);
-      d.querySelector('.action-row').hidden=true;
-      const checkoutCopy = earlyCheckout
-        ? ["Check out this guest early?", "Confirm the guest is leaving now. The checkout statement uses the booking total and recorded payments.", "Confirm early checkout"]
-        : ["Check out this guest?", "Checkout records eligible night credits and a checkout statement.", "Confirm checkout"];
+      const status = d.querySelector("[data-action-status]");
+      const checkout = action === "complete";
+      if (action === "approve") {
+        pending = { input: { id, action, expectedVersion: b.version }, key: crypto.randomUUID() };
+        void submit();
+        return;
+      }
+      d.querySelector(".action-row").hidden = true;
       const update = "The guest will receive the corresponding booking update.";
       const [title, description, label] = {
         decline: ["Decline this request?", update, "Confirm decline"],
         approve_change: ["Approve the requested dates?", update, "Confirm new dates"],
         decline_change: ["Keep the original dates?", update, "Confirm original dates"],
         checkin: ["Has the guest arrived?", "Verify their identity and actual arrival. This does not record a payment.", "Confirm check-in"],
-        complete: checkoutCopy,
+        complete: ["Check out this guest now?", "Confirm the guest has left. Checkout records the actual departure, even before the scheduled time. Any outstanding balance remains due.", "Confirm checkout"],
       }[action];
-      status.innerHTML=`<strong>${title}</strong><p>${description}</p><button class="ghost" data-keep>Keep reviewing</button><button class="${action === "decline" ? "danger" : "primary"}" data-confirm>${label}</button>`;
-      d.querySelector('[data-confirm]').onclick=()=> {
-        const input = { id, action, expectedVersion: b.version, ...(earlyCheckout ? { earlyCheckout: true } : {}) };
+      status.innerHTML = `<strong>${title}</strong><p>${description}</p>
+        ${checkout ? '<p data-checkout-balance>Loading recorded balance…</p>' : ""}
+        <div class="confirmation-actions"><button class="ghost" data-keep>Keep reviewing</button><button class="${action === "decline" ? "danger" : "primary"}" data-confirm>${label}</button></div>`;
+      status.querySelector("[data-keep]").onclick = () => {
+        render();
+        if (checkout) d.querySelector('[data-action="complete"]')?.focus();
+      };
+      if (checkout) {
+        status.querySelector("[data-keep]").focus();
+        const balance = status.querySelector("[data-checkout-balance]");
+        if (b.total == null) balance.textContent = "This booking has no agreed total yet.";
+        else void call("getFinancialSummary", { id }).then(summary => {
+          if (balance.isConnected && !working)
+            balance.textContent = `Recorded payments ${money(summary.paidPaise, 2)} · Balance due ${money(summary.balanceDuePaise, 2)}`;
+        }).catch(() => {
+          if (balance.isConnected && !working)
+            balance.textContent = "Balance preview unavailable. You can still confirm checkout.";
+        });
+      }
+      status.querySelector("[data-confirm]").onclick = () => {
+        const input = { id, action, expectedVersion: b.version, ...(checkout ? { earlyCheckout: true } : {}) };
         pending = { input, key: crypto.randomUUID() };
         void submit();
       };
-      d.querySelector('[data-keep]').onclick=render;
     }
     async function submit(){
-      working=true;d.querySelectorAll('button').forEach(x=>x.disabled=true);studioStatus(d.querySelector('[data-action-status]'),'Saving booking…',true);
-      try{await api('booking-action',pending.input,pending.key);await fetchBooking();pending=null;uncertain=false;working=false;render();void onChanged();d.querySelector('[data-action-status]').textContent='Booking updated. Check Messages for delivery status.';}
+      if (working || !pending) return;
+      const checkout = pending.input.action === "complete";
+      working = true;
+      d.querySelectorAll("button").forEach(button => button.disabled = true);
+      studioStatus(d.querySelector("[data-action-status]"), checkout ? "Checking out guest…" : "Saving booking…", true);
+      try {
+        const updated = await api("booking-action", pending.input, pending.key);
+        if (checkout && updated?.status === "completed" && updated.id === id) b = { ...b, ...updated };
+        else await fetchBooking();
+        pending = null;
+        uncertain = false;
+        working = false;
+        render();
+        d.querySelector("[data-action-status]").textContent = checkout
+          ? "Guest checked out. Payments and documents are available in Payments."
+          : "Booking updated. Check Messages for delivery status.";
+        void Promise.resolve().then(onChanged).catch(() => {});
+      }
       catch (err) {
         working = false;
         if ([401,403].includes(err.status) || err.code === "SESSION_CHANGED") {
@@ -298,26 +322,35 @@ export async function openStudioBooking({
           "AVAILABILITY_CHANGED", "STAY_NOT_STARTED_OR_FINISHED", "QUOTE_NOT_ACCEPTED",
         ].includes(err.code);
         if (definitive) {
-          const checkoutTimingConflict = pending?.input.action === "complete" && err.code === "STAY_NOT_STARTED_OR_FINISHED";
-          checkoutTimingRejected ||= checkoutTimingConflict;
           pending = null;
           uncertain = false;
           try { await fetchBooking(); } catch {}
           render();
-          d.querySelector("[data-action-status]").textContent = checkoutTimingConflict
-            ? checkoutSchedule(checkoutOpensAt(b))
-            : ({
+          const checkoutMessage = checkout && (b.status === "completed" ? "This guest is already checked out." : ({
+            FINANCIAL_RECONCILIATION_REQUIRED: "The payment records need review before checkout can be saved. Open Payments or contact the retreat owner.",
+            RECONCILIATION_REQUIRED: "This booking needs reconciliation before checkout can be saved. Contact the retreat owner.",
+          })[err.code]);
+          d.querySelector("[data-action-status]").textContent = checkoutMessage || ({
+
+              VERSION_CONFLICT: "The booking changed. Review its latest details before trying again.",
               VISIT_WINDOW_PASSED: "The visit window has passed. You can decline the request.",
               AVAILABILITY_CHANGED: "Availability changed after the request. Review available dates or rooms before making a decision.",
               INSUFFICIENT_LOYALTY_CREDITS: "The original credits are no longer available. Contact the guest before arranging a new request.",
               PROMO_NOT_VALID: "The quoted promotion is no longer available. Contact the guest before arranging a new request.",
               PROMO_EXHAUSTED: "The promotion has reached its redemption limit. Contact the guest before arranging a new request.",
-            }[err.code] || "This action could not complete. Review the latest booking, dates and availability before trying again.");
+            })[err.code] || "This action could not complete. Review the latest booking, dates and availability before trying again.";
         } else {
           uncertain = true;
           render();
         }
       }
     }
-    try{await fetchBooking();if(d.isConnected)render();}catch{if(d.isConnected)studioStatus(d.querySelector('[role=status]'),'Booking could not load. Close and reopen to retry.');}
+    try {
+      await fetchBooking();
+      if (!d.isConnected) return;
+      render();
+      if (initialSection === "checkout" && manager && b.status === "checked_in") confirmAction("complete");
+    } catch {
+      if (d.isConnected) studioStatus(d.querySelector("[role=status]"), "Booking could not load. Close and reopen to retry.");
+    }
   }

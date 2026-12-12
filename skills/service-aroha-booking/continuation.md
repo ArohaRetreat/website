@@ -1,3 +1,7 @@
+## Host checkout confirmation · issue #221
+
+Website 0.34.13 offers direct checkout from the checked-in row or booking details, including legacy options. A single confirmation records actual departure through the existing checkout action. The confirmation can show an outstanding balance, and a successful action is displayed from the mutation response. This is a Hosting release.
+
 ## Full-range promo discounts · issue #215
 
 The shared promotion cap is 100% for creation and updates. New fully discounted promo bookings keep the published subtotal and discount and use a versioned complimentary invoice with zero due. Release the API and mail workers before website 0.34.10.
