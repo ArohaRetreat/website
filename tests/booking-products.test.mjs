@@ -315,3 +315,16 @@ test("event offers respect the bounded site-block configuration", () => {
     (e) => e.code === "BLOCK_LIMIT",
   );
 });
+
+test("percentage promotions support full discounts and cap the total at zero", () => {
+  const state = initialState();
+  const promo = { code: "FULLVISIT", kind: "percent", value: 100, maxUses: 2,
+    from: "2026-11-01", until: "2026-11-30" };
+  assert.throws(() => mutate(state, host, "promo", { ...promo, value: 101 }, now), { code: "INVALID_NUMBER" });
+  const full = mutate(state, host, "promo", promo, now);
+  assert.equal(full.value, 100);
+  const quote = mutate(state, guest, "quote", input("day", 2, [], { promo: full.code }), now);
+  assert.ok(quote.subtotal > 0);
+  assert.equal(quote.discount, quote.subtotal);
+  assert.equal(quote.total, 0);
+});

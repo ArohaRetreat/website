@@ -6,7 +6,7 @@ const W=595.276,H=841.89,G='#163e2d',INK='#233e2d',M='#67705e',GOLD='#d8b45e',PA
 const money=n=>'INR '+(n/100).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
 const date=n=>new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Kolkata'}).format(new Date(n));
 const time=n=>new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hourCycle:'h23',timeZone:'Asia/Kolkata'}).format(new Date(n))+' IST';
-export async function renderApprovedInvoicePdf(invoice){
+export async function renderApprovedInvoicePdf(invoice,{complimentary=false}={}){
  return new Promise((resolve,reject)=>{
   const doc=new PDFDocument({size:'A4',margin:0,bufferPages:true,info:{Title:'Invoice '+invoice.number,Author:invoice.issuer.name,CreationDate:new Date(invoice.createdAt),ModDate:new Date(invoice.createdAt)}}),chunks=[];
   doc.on('data',b=>chunks.push(b));doc.on('error',reject);doc.on('end',()=>resolve(Buffer.concat(chunks)));
@@ -36,7 +36,7 @@ export async function renderApprovedInvoicePdf(invoice){
    caps(355,256,'THE VISIT');text(355,276,({event:'Exclusive retreat',private:'Private family stay',individual:'Individual stay',day:'Day visit'})[invoice.kind]||'Your visit at Aroha',12,'SourceBold',INK,{width:196});
    text(355,299,invoice.visitSummary||'Arrangements with your hosts',9,'Source',M,{width:196,height:28});
    const start=invoice.startsAt||Date.parse(invoice.arrival+'T11:00:00+05:30'),end=invoice.endsAt||Date.parse(invoice.departure+'T11:00:00+05:30');
-   const instructions=invoice.test?'Test invoice only. No payment is requested.':invoice.issuer.paymentInstructions;
+   const instructions=invoice.test?'Test invoice only. No payment is requested.':complimentary?'No payment is due for this visit.':invoice.issuer.paymentInstructions;
    doc.font('Source').fontSize(8);const nh=doc.heightOfString(instructions,{width:507,lineGap:2});
    const shortInstructions=nh<=14;
    box(44,dateTop,507,68,'#faf6ec');box(44,dateTop,3,68,GOLD);
@@ -45,10 +45,15 @@ export async function renderApprovedInvoicePdf(invoice){
    caps(44,dateTop+93,'YOUR ARRANGEMENTS');right(551,dateTop+93,'AMOUNT · INR',8,'SourceBold',M);line(dateTop+112);
    let y=dateTop+127;
    for(const item of invoice.lineItems){const label=String(item.label),f=font(label,'SourceBold');doc.font(f).fontSize(12);const height=Math.max(45,doc.heightOfString(label,{width:335,lineGap:3})+22);y=ensure(y,height);text(44,y,label,12,'SourceBold',INK,{width:335,height:height-8,lineGap:3});right(551,y+2,money(item.amount).replace(/^INR /,''),16,'Lora',INK,{width:160});line(y+height);y+=height+17;}
-   y=ensure(y,118);
+   y=ensure(y,complimentary?143:118);
+   if(complimentary){
+    text(44,y,'Complimentary promotion',10,'Source',M);
+    right(551,y,'−'+money(invoice.discount),11);
+    y+=25;
+   }
    text(44,y,'Invoice total',11,'SourceBold');right(551,y,money(invoice.total),13,'SourceBold');y+=25;
    text(44,y,'Payment recorded at issue',10,'Source',M);right(551,y,money(invoice.amountPaid||0),11);y+=30;
-   box(44,y,507,56,G,4);caps(61,y+15,'BALANCE DUE · '+(invoice.balanceDue===0?'PAID':'UNPAID'),'#d2dfc3',8);right(534,y+10,money(invoice.balanceDue),25,'Lora','#fff8e8');y+=63;
+   box(44,y,507,56,G,4);caps(61,y+15,'BALANCE DUE · '+(complimentary?'NO PAYMENT DUE':invoice.balanceDue===0?'PAID':'UNPAID'),'#d2dfc3',8);right(534,y+10,money(invoice.balanceDue),25,'Lora','#fff8e8');y+=63;
    text(45,y,'An invoice records charges. It is not proof of payment.',8,'Source',M,{height:18});y+=14;
    if(!shortInstructions){y=ensure(y,nh+10);text(44,y,instructions,8,'Source',M,{height:nh+8});y+=nh+16;}
    const address=invoice.issuer.address+(invoice.issuer.registrationNumber?' · Establishment registration: '+invoice.issuer.registrationNumber:'');

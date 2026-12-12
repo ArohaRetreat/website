@@ -95,7 +95,9 @@ test("nightly credit UI requires its deployed policy and unknown future versions
 
 test("Website 0.34 requires the account directory API and the current production website can roll back",async()=>{
  const pkg=JSON.parse(await readFile(new URL('../package.json',import.meta.url),'utf8'));
- assert.equal(compatibleBookingApi(pkg.version,'0.19.0'),true);
+ assert.equal(compatibleBookingApi('0.34.9','0.19.3'),true);
+ assert.equal(compatibleBookingApi('0.34.10','0.19.5'),false);
+ assert.equal(compatibleBookingApi(pkg.version,'0.19.6'),true);
  assert.equal(compatibleBookingApi(pkg.version,'0.18.1'),false);
  assert.equal(compatibleBookingApi('0.33.1','0.19.0'),true);
  assert.equal(compatibleBookingApi('0.33.2','0.19.0'),true);

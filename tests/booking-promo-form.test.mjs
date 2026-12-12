@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { initialState, mutate } from "../functions/booking/domain.mjs";
+import { maxPromoPercent } from "../functions/booking/promotion-limits.mjs";
 
 const source = (await readFile(new URL("../website/booking.mjs", import.meta.url), "utf8"))
   .replace(/^import .*?;\n/gm, "");
@@ -30,7 +31,7 @@ test("the Host Studio promo form accepts the API's percentage and fixed-amount l
     return mutate(state, actor, operation, input);
   };
   const bindings = `
-    const bookingApi = window.testApi, auth = {currentUser:{uid:"host"}};
+    const bookingApi = window.testApi, auth = {currentUser:{uid:"host"}}, maxPromoPercent = ${maxPromoPercent};
     const installMaterialControls = () => {}, applyStudioAppearance = () => {}, journeyStep = () => {};
     const studioInitials = () => "", hostTabAllowed = () => true, mountStudioDashboard = () => {};
     const hostShell = ({content}) => '<button data-host-tab="offers">Promotions</button><main id="main">'+content+'</main>';
@@ -49,14 +50,14 @@ test("the Host Studio promo form accepts the API's percentage and fixed-amount l
     document.getElementById("new-promo").click();
     let form = document.getElementById("promo-form");
     let discount = form.elements.value;
-    assert.match(form.querySelector("#promo-value-limit").textContent, /50%/);
-    discount.value = "51";
+    assert.match(form.querySelector("#promo-value-limit").textContent, /100%/);
+    discount.value = "101";
     assert.equal(discount.validity.rangeOverflow, true);
     await submitAndWait(form);
     assert.equal(writes.length, 0);
-    discount.value = "50";
+    discount.value = "100";
     await submitAndWait(form);
-    assert.equal(state.promos[0].value, 50);
+    assert.equal(state.promos[0].value, 100);
     assert.equal(state.promos[0].kind, "percent");
 
     document.getElementById("new-promo").click();

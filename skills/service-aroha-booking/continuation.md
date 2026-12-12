@@ -1,3 +1,7 @@
+## Full-range promo discounts · issue #215
+
+The shared promotion cap is 100% for creation and updates. New fully discounted promo bookings keep the published subtotal and discount and use a versioned complimentary invoice with zero due. Release the API and mail workers before website 0.34.10.
+
 ## Invitation code validation · issue #212
 
 Host Studio applies the booking API's existing limit for each discount type before submitting a promo. Percentage offers accept 1–50%. Fixed discounts accept whole rupees through ₹1,00,000 and are sent as paise.

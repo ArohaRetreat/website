@@ -41,11 +41,14 @@ export function invoiceSnapshot(
     lines.reduce((n, l) => n + l.amount, 0) !== booking.subtotal
   )
     throw Error("INVOICE_PRICE_REQUIRED");
+  const complimentary = booking.total === 0 && Boolean(booking.promo) && !booking.loyaltyCredits;
   const v = {
     schemaVersion: 1,
-    documentTemplateVersion: booking.loyaltyCredits
-      ? "pdf-v4-loyalty"
-      : "pdf-v4",
+    documentTemplateVersion: complimentary
+      ? "pdf-v4-complimentary"
+      : booking.loyaltyCredits
+        ? "pdf-v4-loyalty"
+        : "pdf-v4",
     ...(booking.loyaltyCredits
       ? {
           documentKind: "loyalty_invoice",
@@ -81,7 +84,7 @@ export function invoiceSnapshot(
     amountPaid: 0,
     balanceDue: booking.total,
     status:
-      booking.loyaltyCredits && booking.total === 0 ? "settled" : "unpaid",
+      booking.total === 0 && (complimentary || booking.loyaltyCredits) ? "settled" : "unpaid",
   };
   return { ...v, snapshotHash: hash(JSON.stringify(v)) };
 }
