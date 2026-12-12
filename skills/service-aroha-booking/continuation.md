@@ -1,3 +1,7 @@
+## Invitation code validation · issue #212
+
+Host Studio applies the booking API's existing limit for each discount type before submitting a promo. Percentage offers accept 1–50%. Fixed discounts accept whole rupees through ₹1,00,000 and are sent as paise.
+
 ## One-booking acceptance · issue #101
 
 Pre-production website 0.34.8 offers a one-booking run in the [booking acceptance lab](../../docs/preprod-booking-e2e-v1.md). It checks a labelled day visit, approval, delivery status, private PDF access and cleanup through existing authenticated APIs. Inbox appearance and real-device checks are recorded separately.
