@@ -691,7 +691,7 @@ function hostContent() {
     }</div></section>`;
   return "";
 }
-function mountStudioWorkspace() {
+function studioBookingContext() {
   const identity = state.actor.id;
   const guard = async (fn) => {
     if (auth.currentUser?.uid !== identity) throw { code: "SESSION_CHANGED", status: 403 };
@@ -701,21 +701,25 @@ function mountStudioWorkspace() {
   };
   const call = (operation, input, key) => guard(() => bookingApi("platform", { operation, input }, key));
   const deskApi = (operation, input, key) => guard(() => bookingApi(operation, input, key, { admin: true, start: calendarStart }));
-  const manager = managesBookings();
+  return { identity, manager: managesBookings(), call, deskApi };
+}
+async function openLegacyBooking(id, deskApi) {
+  try {
+    const booking = await deskApi("reservation-detail", { id });
+    state.bookings = state.bookings.filter((row) => row.id !== id);
+    state.bookings.push(booking);
+    detail(id);
+  } catch {
+    toast("This booking could not open. Check your access and try again.", true);
+  }
+}
+function mountStudioWorkspace() {
+  const { identity, manager, call, deskApi } = studioBookingContext();
   const query = (selector) => app.querySelector(selector);
-  const openLegacy = async (id) => {
-    try {
-      const booking = await deskApi("reservation-detail", {id});
-      state.bookings = state.bookings.filter((row) => row.id !== id);
-      state.bookings.push(booking);
-      detail(id);
-    } catch {
-      toast("This booking could not open. Check your access and try again.",true);
-    }
-  };
   const composeEmail = (customerId, bookingId) => switchHostTab("mail",{customerId,bookingId});
   const openBooking = (id, trigger = document.activeElement, initialSection, onChanged) => openStudioBooking({
-    id, trigger, api:deskApi, call, manager, openLegacy, initialSection,
+    id, trigger, api:deskApi, call, manager,
+    openLegacy: (bookingId) => openLegacyBooking(bookingId, deskApi), initialSection,
     guestIdentityEnabled:studioIdentityEnabled(), composeEmail,
     onChanged:onChanged || (() => {
       if (hostTab === "dashboard") {
@@ -742,7 +746,7 @@ function mountStudioWorkspace() {
   const operations = query("[data-host-operations]");
   if (operations) void mountHostOperations(operations,{ tab:hostTab, call, manager, openBooking });
   const desk = query("[data-frontdesk]");
-  if (desk) void mountFrontDesk(desk,{ tab:hostTab, call, identity, openBooking, initialView:hostOptions.initialView });
+  if (desk) void mountFrontDesk(desk,{ tab:hostTab, call, identity, manager, openBooking, initialView:hostOptions.initialView });
   const dashboard = query("[data-studio-dashboard]");
   if (dashboard) void mountStudioDashboard(dashboard,{call,manager,openBooking});
   const appearance = query("[data-studio-appearance]");
@@ -980,7 +984,7 @@ function detail(id) {
   const isHost = state.actor?.role === "host",
     owner = state.users?.find((u) => u.id === b.owner);
   open(
-    `<p class="eyebrow">${esc(b.reference)} ${isHost && owner ? "· " + esc(owner.name.split(" ·")[0]) : ""}</p><h2>${isHost ? (b.status === "pending_approval" ? "Review booking request" : "Booking details") : "Your little corner of Aroha."}</h2>${isHost ? `<p class="host-guest-name">${esc(b.guestName || owner?.name?.split(" ·")[0] || "Guest")}</p>` : ""}${badge(b.status)}<div class="detail-dates"><strong>${visitDateLabel(b,d=>format(d,{day:"numeric",month:"long",year:"numeric"}))}</strong><p>${esc(b.kind ? kindLabel(b.kind) : b.unitNames.join(" + "))} · ${b.adults ?? b.guests} adult(s) · ${b.children ?? 0} under 10(s)</p></div><dl class="detail-price"><div><dt>Visit subtotal</dt><dd>${money(b.subtotal)}</dd></div><div><dt>Offer</dt><dd>−${money(b.discount)}</dd></div><div class="total"><dt>Visit total</dt><dd>${money(b.total)}</dd></div></dl>${b.note ? `<div class="private-note"><p class="eyebrow">PRIVATE GUEST REQUEST</p><p>${esc(b.note)}</p></div>` : ""}${b.status === "pending_approval" ? `<div class="approval-note"><strong>${isHost ? "Your decision is needed" : "Awaiting your host’s approval"}</strong><p>${b.kind === "event" && !b.pricingVersion ? "The hosts can prepare an offer while the request remains open." : b.expiresAt > Date.now() ? "Temporary hold until " + new Date(b.expiresAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST." : "The temporary hold has ended. The request remains open and approval checks current availability."}</p></div>` : ""}${isHost ? '<details class="booking-history"><summary>Booking history</summary>' : ""}<div class="status-history">${b.history.map((h) => `<div><span></span><p><strong>${esc(pretty(h.status))}</strong><small>${new Date(h.at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}</small></p></div>`).join("")}</div>${isHost ? "</details>" : ""}<div class="detail-actions">${isHost && b.status === "pending_approval" ? `<button class="button" data-action="approve" data-id="${b.id}" ${b.kind === "event" && !b.pricingVersion && !b.quoteAccepted ? "disabled" : ""}>Accept booking & email guest</button><button class="outline-button" data-action="decline" data-id="${b.id}">Decline request</button>` : ""}${isHost && b.status === "confirmed" ? `<button class="button" data-action="checkin" data-id="${b.id}">Check in</button><button class="text-button" data-action="no_show" data-id="${b.id}">Mark no-show</button>` : ""}${isHost && b.status === "checked_in" ? `<button class="button" data-action="complete" data-id="${b.id}">Check out</button>` : ""}${["pending_approval", "confirmed"].includes(b.status) && !(isHost && b.status === "pending_approval") ? `<button class="text-button danger" data-cancel="${b.id}">Cancel ${b.status === "pending_approval" ? "request" : "booking"}</button>` : ""}</div><p class="form-note">${emailEnabled() ? "Booking emails are enabled; check Email updates for delivery status." : "Email notifications are not enabled."} No online payment collected. Confirmed-stay cancellation cutoff: ${b.cancelHours ?? state.settings.cancelHours} hours before arrival. For later cancellation, contact the host.</p>`,
+    `<p class="eyebrow">${esc(b.reference)} ${isHost && owner ? "· " + esc(owner.name.split(" ·")[0]) : ""}</p><h2>${isHost ? (b.status === "pending_approval" ? "Review booking request" : "Booking details") : "Your little corner of Aroha."}</h2>${isHost ? `<p class="host-guest-name">${esc(b.guestName || owner?.name?.split(" ·")[0] || "Guest")}</p>` : ""}${badge(b.status)}<div class="detail-dates"><strong>${visitDateLabel(b,d=>format(d,{day:"numeric",month:"long",year:"numeric"}))}</strong><p>${esc(b.kind ? kindLabel(b.kind) : b.unitNames.join(" + "))} · ${b.adults ?? b.guests} adult(s) · ${b.children ?? 0} under 10(s)</p></div><dl class="detail-price"><div><dt>Visit subtotal</dt><dd>${money(b.subtotal)}</dd></div><div><dt>Offer</dt><dd>−${money(b.discount)}</dd></div><div class="total"><dt>Visit total</dt><dd>${money(b.total)}</dd></div></dl>${b.note ? `<div class="private-note"><p class="eyebrow">PRIVATE GUEST REQUEST</p><p>${esc(b.note)}</p></div>` : ""}${b.status === "pending_approval" ? `<div class="approval-note"><strong>${isHost ? "Your decision is needed" : "Awaiting your host’s approval"}</strong><p>${b.kind === "event" && !b.pricingVersion ? "The hosts can prepare an offer while the request remains open." : b.expiresAt > Date.now() ? "Temporary hold until " + new Date(b.expiresAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST." : "The temporary hold has ended. The request remains open and approval checks current availability."}</p></div>` : ""}${isHost ? '<details class="booking-history"><summary>Booking history</summary>' : ""}<div class="status-history">${b.history.map((h) => `<div><span></span><p><strong>${esc(pretty(h.status))}</strong><small>${new Date(h.at).toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short" })}</small></p></div>`).join("")}</div>${isHost ? "</details>" : ""}<div class="detail-actions">${isHost && b.status === "pending_approval" ? `<button class="button" data-action="approve" data-id="${b.id}" ${b.kind === "event" && !b.pricingVersion && !b.quoteAccepted ? "disabled" : ""}>Accept booking & email guest</button><button class="outline-button" data-action="decline" data-id="${b.id}">Decline request</button>` : ""}${isHost && b.status === "confirmed" ? `<button class="button" data-action="checkin" data-id="${b.id}">Check in</button><button class="text-button" data-action="no_show" data-id="${b.id}">Mark no-show</button>` : ""}${isHost && managesBookings() && b.status === "checked_in" ? `<button class="button" data-action="complete" data-id="${b.id}">Check out guest</button>` : ""}${["pending_approval", "confirmed"].includes(b.status) && !(isHost && b.status === "pending_approval") ? `<button class="text-button danger" data-cancel="${b.id}">Cancel ${b.status === "pending_approval" ? "request" : "booking"}</button>` : ""}</div><p class="form-note">${emailEnabled() ? "Booking emails are enabled; check Email updates for delivery status." : "Email notifications are not enabled."} No online payment collected. Confirmed-stay cancellation cutoff: ${b.cancelHours ?? state.settings.cancelHours} hours before arrival. For later cancellation, contact the host.</p>`,
   );
   const content=document.createElement('div');content.className='booking-detail-content';
   const header=document.createElement('header');header.className='booking-detail-header';
@@ -994,7 +998,7 @@ function detail(id) {
   dialog.append(header,content);
   if(isHost){
     const starts=b.startsAt||Date.parse(b.arrival+'T00:00:00+05:30'),ends=b.endsAt||Date.parse(b.departure+'T00:00:00+05:30');
-    for(const [action,at,caption] of [['checkin',starts,'Check-in'],['complete',ends,'Checkout'],['no_show',ends,'No-show reporting']]){
+    for(const [action,at,caption] of [['checkin',starts,'Check-in'],['no_show',ends,'No-show reporting']]){
       const button=dialog.querySelector(`[data-action="${action}"]`);
       if(button&&Date.now()<at){button.disabled=true;button.title=caption+' opens '+new Date(at).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})+' IST';}
     }
@@ -1022,6 +1026,18 @@ function bindDialog() {
     let decisionRequest,decisionKey;
     button.onclick=()=>{
       const action=button.dataset.action;
+      if (action === "complete") {
+        const { manager, call, deskApi } = studioBookingContext();
+        if (!manager) return;
+        const id = button.dataset.id, trigger = lastFocus;
+        dialog.close();
+        void openStudioBooking({
+          id, trigger, api: deskApi, call, manager, initialSection: "checkout",
+          openLegacy: () => openLegacyBooking(id, deskApi),
+          onChanged: async () => { await refresh(); render(); },
+        });
+        return;
+      }
       if(action==='decline'&&!button.dataset.reviewed){
         button.dataset.reviewed='1';
         const note=document.createElement('div');note.className='decline-review';note.setAttribute('role','status');
@@ -1032,7 +1048,7 @@ function bindDialog() {
       }
       run(async()=>{
         const booking=state.bookings.find(x=>x.id===button.dataset.id);
-        const prompts={no_show:'Mark this guest as a no-show? No stay credits will be earned.',checkin:'Confirm the guest has arrived and check them in?',complete:'Check out this guest? Eligible night credits and the checkout statement will be recorded.'};
+        const prompts={no_show:'Mark this guest as a no-show? No stay credits will be earned.',checkin:'Confirm the guest has arrived and check them in?'};
         if(prompts[action]&&!await confirmMaterial(prompts[action]))return;
         decisionRequest ??= {id:booking.id,action,expectedVersion:booking.version};
         decisionKey ??= crypto.randomUUID();

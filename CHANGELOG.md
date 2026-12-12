@@ -1,3 +1,7 @@
+## Website 0.34.13 — easier guest checkout
+
+- Check out a guest from In house or their booking with one confirmation, including early and overdue departures. Review the balance when available and record payments separately.
+
 ## Website 0.34.12 — compact booking navigation
 
 - Keep all booking navigation buttons visible on narrow screens while the portal opens.
