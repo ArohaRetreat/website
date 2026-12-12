@@ -1,3 +1,7 @@
+## Host checkout confirmation · issue #221
+
+Website 0.34.13 offers direct checkout from the checked-in row or booking details, including legacy options. A single confirmation records actual departure through the existing checkout action. The confirmation can show an outstanding balance, and a successful action is displayed from the mutation response. This is a Hosting release.
+
 ## Guest booking navigation and loading · issue #218
 
 Website 0.34.11 adds a shared startup shell, active navigation, screen transitions and progress feedback to the guest portal. Reduced motion and keyboard navigation keep screen changes immediate. Account reads retain the current screen until the destination is ready and discard responses superseded by a newer destination. Website 0.34.12 lets the header wrap at narrow widths, including during font loading. This is a Hosting release.

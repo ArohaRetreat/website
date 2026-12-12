@@ -22,6 +22,14 @@ Booking policies configures product rates, adult limits and IST arrival/departur
 
 Exclusive event enquiries initially do not reserve inventory. Send a host price offer, optionally holding exclusive availability up to24 hours. Guests must accept the current offer before host approval, which rechecks conflicts. Replacing an offer resets acceptance. Event date changes require a fresh enquiry and offer. Day visits/events never earn overnight loyalty credits. Email, external calendar sync and online payments remain disabled. The [booking rules](booking-products-contract.md) describe pricing and capacity in detail.
 
+## Check out a guest
+
+Open **Today on the Farm → In house** and choose **Check out** for the guest. **Check-outs today** shows today’s scheduled departures. Use **In house** for early or overdue departures. You can also choose **Check out guest** from any checked-in booking’s details.
+
+Confirm when the guest has actually left. Checkout records the actual departure and can leave an outstanding balance. The confirmation shows recorded payments when available. Use **Payments** whenever you need to review or record a verified payment.
+
+If the response is interrupted, choose **Retry same checkout** or reopen the booking to check its status. The server applies the existing room turnover, eligible loyalty credits and checkout statement rules.
+
 ## Profiles, access and event ranges (0.19.0)
 
 People & access independently assigns Website access and Bookings: No access, View bookings or Manage bookings. Website role continues to govern editing/publishing. Booking viewers cannot change inventory or reservations, including through direct API calls. Owner identities remain protected. Revocations apply on the next protected request. If concurrent staff changes conflict, refresh before saving again.

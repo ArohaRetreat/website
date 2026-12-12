@@ -6,14 +6,14 @@ import {deskFields} from '../functions/booking/desk.mjs';
 const feedback = (await readFile(new URL('../website/studio-feedback.mjs',import.meta.url),'utf8')).replaceAll('export ', '');
 const code=feedback+'\nconst mountStayPanel=async()=>{};const mountGuestIdentity=async()=>{};\n'+(await readFile(new URL('../website/frontdesk.mjs',import.meta.url),'utf8')).replace(/^import .*;$/gm,'').replaceAll('export ','')+'\nwindow.desk={hostShell,mountFrontDesk,openStudioBooking};';
 const pause=()=>new Promise(r=>setTimeout(r,0));
-async function mount({manager=true,failAction=false,failRefresh=false,rejectAction,waitForAction,tab='overview'}={}){
+async function mount({manager=true,failAction=false,failRefresh=false,rejectAction,waitForAction,financialSummary=async()=>({paidPaise:35025,balanceDuePaise:664975}),tab='overview'}={}){
  const dom=new JSDOM('<div id="app"></div>',{url:'https://example.test',runScripts:'outside-only'}),w=dom.window;w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};w.HTMLDialogElement.prototype.close=function(){this.open=false;this.dispatchEvent(new w.Event('close'));};w.eval(code);
  const now = Date.now();
  const b={id:'synthetic',reference:'AR-TEST',guestName:'Synthetic guest',kind:'individual',status:'pending_approval',version:1,arrival:new Date(now+19_800_000).toISOString().slice(0,10),departure:new Date(now+19_800_000+86_400_000).toISOString().slice(0,10),startsAt:now-1000,endsAt:now+3_600_000,adults:1,children:0,history:[],unitNames:[],total:700000,expiresAt:Date.now()+3600000};const calls=[],actions=[];
  w.document.querySelector('#app').innerHTML=w.desk.hostShell({tab,manager,content:''});
- const call=async(op,input)=>{calls.push({op,input});return{items:[{...b,...deskFields(b),attention:deskFields(b).deskAttention,totalPaise:b.total,childrenCount:0}],asOf:Date.now(),nextCursor:input.cursor?null:'12345678-1234-1234-1234-123456789012'};};
+ const call=async(op,input)=>{calls.push({op,input});if(op==="getFinancialSummary")return financialSummary();return{items:[{...b,...deskFields(b),attention:deskFields(b).deskAttention,totalPaise:b.total,childrenCount:0}],asOf:Date.now(),nextCursor:input.cursor?null:'12345678-1234-1234-1234-123456789012'};};
  let detailReads=0;const api=async(op,input,key)=>{if(op==='reservation-detail'){detailReads++;if(failRefresh&&detailReads===2)throw Error('read response lost');return structuredClone(b);}if(op==='booking-action'){actions.push({input,key});if(waitForAction)await waitForAction;if(failAction&&actions.length===1)throw Error('network');if(rejectAction&&actions.length===1)throw rejectAction;b.status=({approve:'confirmed',checkin:'checked_in',complete:'completed'})[input.action]||'declined';b.version++;return b;}if(op==='communications')return{notifications:[]};throw Error(op);};
- await w.desk.mountFrontDesk(w.document.querySelector('[data-frontdesk]'),{tab,call,identity:'staff',openBooking:(id,trigger,initialSection,onChanged)=>w.desk.openStudioBooking({id,trigger,manager,call,api,openLegacy:()=>{},initialSection,onChanged})});
+ await w.desk.mountFrontDesk(w.document.querySelector('[data-frontdesk]'),{tab,call,manager,identity:'staff',openBooking:(id,trigger,initialSection,onChanged)=>w.desk.openStudioBooking({id,trigger,manager,call,api,openLegacy:()=>{},initialSection,onChanged})});
  return{w,d:w.document,b,calls,actions,close:()=>dom.window.close()};
 }
 test('desk projection separates review work from booking status without identity duplication',()=>{assert.equal(deskFields({status:'confirmed',changeRequest:{}}).deskAttention,'change');assert.equal(deskFields({status:'cancelled',changeRequest:{}}).deskAttention,'none');assert.equal(deskFields({status:'pending_approval',kind:'event'}).deskAttention,'offer');assert.equal(deskFields({status:'pending_approval',kind:'event',pricingVersion:1}).deskAttention,'new');assert.deepEqual(Object.keys(deskFields({})).sort(),['deskAttention','deskDeadline','deskKind']);});
@@ -87,87 +87,103 @@ test("booking activity shows recorded events newest first", async () => {
   }
 });
 
-test("checkout switches from early to scheduled in the open drawer at the cutoff", async () => {
-  const m = await mount({ tab: "today" });
-  try {
-    const opens = Date.parse("2026-11-10T11:00:00+05:30");
-    let now = opens - 60_000;
-    let wake;
-    m.w.Date.now = () => now;
-    m.w.setTimeout = callback => { wake = callback; return 1; };
-    Object.assign(m.b, { status: "checked_in", version: 5, departure: "2026-11-10", endsAt: opens });
-    m.d.querySelector("[data-desk-open]").click();
-    await pause();
-    const button = () => m.d.querySelector('[data-action="complete"]');
-    assert.equal(button().textContent, "Review early checkout");
-    assert.match(m.d.querySelector("[data-action-hint]").textContent, /Scheduled checkout is on 10 Nov 2026 at 11:00 am IST/i);
+for (const [timing, offset] of [["early", -60_000], ["scheduled", 0], ["overdue", 86_400_000]]) {
+  test(`a checked-in guest can be checked out ${timing} with one confirmation`, async () => {
+    const m = await mount({ tab: "today", failRefresh: true });
+    try {
+      const scheduled = Date.parse("2026-11-10T11:00:00+05:30");
+      m.w.Date.now = () => scheduled + offset;
+      Object.assign(m.b, { status: "checked_in", version: 5, departure: "2026-11-10", endsAt: scheduled });
+      m.d.querySelector('[data-desk-view="in_house"]').click();
+      await pause();
+      const row = m.d.querySelector("[data-desk-checkout]");
+      assert.match(row.textContent, /Check out/);
+      row.click();
+      await pause();
+      assert.equal(m.d.querySelector('[data-section="overview"]').getAttribute("aria-pressed"), "true");
+      assert.match(m.d.querySelector("[data-action-hint]").textContent, /10 Nov 2026 at 11:00 am IST/i);
+      assert.match(m.d.querySelector("[data-checkout-balance]").textContent, /350\.25.*6,649\.75/);
+      const confirm = m.d.querySelector("[data-confirm]");
+      assert.equal(confirm.textContent, "Confirm checkout");
+      assert.equal(m.actions.length, 0);
+      confirm.click();
+      await pause();
+      assert.deepEqual(JSON.parse(JSON.stringify(m.actions.map(call => call.input))), [
+        { id: "synthetic", action: "complete", expectedVersion: 5, earlyCheckout: true },
+      ]);
+      assert.equal(m.b.status, "completed");
+      assert.match(m.d.querySelector("[data-action-status]").textContent, /^Guest checked out/);
+      assert.equal(m.d.querySelector("[data-retry]"), null);
+    } finally {
+      m.close();
+    }
+  });
+}
 
-    now = opens;
-    wake();
-    assert.equal(button().textContent, "Review checkout");
-    button().click();
-    assert.equal(m.d.querySelector('[data-section="payments"]').getAttribute("aria-pressed"), "true");
-    button().click();
-    m.d.querySelector("[data-confirm]").click();
-    await pause();
-    assert.deepEqual(JSON.parse(JSON.stringify(m.actions.map(call => call.input))), [
-      { id: "synthetic", action: "complete", expectedVersion: 5 },
-    ]);
-    assert.equal(m.b.status, "completed");
-    assert.equal(button(), null);
-  } finally {
-    m.close();
-  }
-});
-
-test("a server timing conflict keeps the booking checked in and offers early checkout", async () => {
+test("a balance preview failure leaves checkout available and an interrupted request keeps its key", async () => {
+  const balance = Promise.withResolvers();
   const m = await mount({
-    tab: "today",
-    rejectAction: { code: "STAY_NOT_STARTED_OR_FINISHED", status: 409 },
+    tab: "today", failAction: true, financialSummary: () => balance.promise,
   });
   try {
-    const opens = Date.parse("2026-11-10T11:00:00+05:30");
-    m.w.Date.now = () => opens;
-    Object.assign(m.b, { status: "checked_in", departure: "2026-11-10", endsAt: opens });
+    m.b.status = "checked_in";
     m.d.querySelector("[data-desk-open]").click();
     await pause();
-    m.d.querySelector('[data-section="payments"]').click();
     m.d.querySelector('[data-action="complete"]').click();
-    m.d.querySelector("[data-confirm]").click();
+    const confirm = m.d.querySelector("[data-confirm]");
+    assert.equal(confirm.disabled, false);
+    assert.match(m.d.querySelector("[data-checkout-balance]").textContent, /Loading/);
+    balance.reject(Error("payment preview unavailable"));
     await pause();
-    assert.equal(m.b.status, "checked_in");
-    assert.match(m.d.querySelector("[data-action-status]").textContent, /Scheduled checkout is on 10 Nov 2026 at 11:00 am IST/i);
-    assert.equal(m.d.querySelector('[data-action="complete"]').textContent, "Review early checkout");
-    assert.equal(m.d.querySelector("[data-retry]"), null);
-  } finally {
-    m.close();
-  }
-});
-
-test("early checkout requires payment review and confirmation and retains its retry key", async () => {
-  const m = await mount({ tab: "today", failAction: true });
-  try {
-    const opens = Date.parse("2026-11-10T11:00:00+05:30");
-    m.w.Date.now = () => opens - 60_000;
-    Object.assign(m.b, { status: "checked_in", version: 5, departure: "2026-11-10", endsAt: opens });
-    m.d.querySelector("[data-desk-open]").click();
+    assert.match(m.d.querySelector("[data-checkout-balance]").textContent, /unavailable/);
+    confirm.click();
     await pause();
-    const button = () => m.d.querySelector('[data-action="complete"]');
-    button().click();
-    assert.equal(m.d.querySelector('[data-section="payments"]').getAttribute("aria-pressed"), "true");
-    button().click();
-    assert.equal(m.d.querySelector("[data-confirm]").textContent, "Confirm early checkout");
-    assert.equal(m.actions.length, 0);
-
-    m.d.querySelector("[data-confirm]").click();
-    await pause();
+    assert.equal(m.d.querySelector("[data-close]").disabled, false);
+    assert.equal(m.d.querySelector("[data-retry]").textContent, "Retry same checkout");
     m.d.querySelector("[data-retry]").click();
     await pause();
     assert.deepEqual(m.actions[0], m.actions[1]);
-    assert.deepEqual(JSON.parse(JSON.stringify(m.actions[0].input)), {
-      id: "synthetic", action: "complete", expectedVersion: 5, earlyCheckout: true,
-    });
     assert.equal(m.b.status, "completed");
+  } finally {
+    balance.resolve({});
+    m.close();
+  }
+});
+
+test("a checkout version conflict refreshes the booking and asks for a new confirmation", async () => {
+  const m = await mount({ tab: "today", rejectAction: { status: 409, code: "VERSION_CONFLICT" } });
+  try {
+    m.b.status = "checked_in";
+    m.d.querySelector("[data-desk-open]").click();
+    await pause();
+    m.d.querySelector('[data-action="complete"]').click();
+    m.b.version++;
+    m.d.querySelector("[data-confirm]").click();
+    await pause();
+    assert.equal(m.b.status, "checked_in");
+    assert.match(m.d.querySelector("[data-action-status]").textContent, /booking changed/);
+    assert.equal(m.d.querySelector("[data-retry]"), null);
+    m.d.querySelector('[data-action="complete"]').click();
+    m.d.querySelector("[data-confirm]").click();
+    await pause();
+    assert.equal(m.actions[1].input.expectedVersion, 2);
+    assert.notEqual(m.actions[0].key, m.actions[1].key);
+    assert.equal(m.b.status, "completed");
+  } finally {
+    m.close();
+  }
+});
+
+test("the checkout queue leaves view-only staff with read access", async () => {
+  const m = await mount({ manager: false, tab: "today" });
+  try {
+    m.b.status = "checked_in";
+    m.d.querySelector('[data-desk-view="departures"]').click();
+    await pause();
+    assert.equal(m.d.querySelector("[data-desk-checkout]"), null);
+    m.d.querySelector("[data-desk-open]").click();
+    await pause();
+    assert.equal(m.d.querySelector('[data-action="complete"]'), null);
   } finally {
     m.close();
   }
