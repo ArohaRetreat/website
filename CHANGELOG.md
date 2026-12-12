@@ -1,3 +1,7 @@
+## Website 0.34.13 — easier guest checkout
+
+- Check out a guest from In house or their booking with one confirmation, including early and overdue departures. Review the balance when available and record payments separately.
+
 ## Website 0.34.10 / API 0.19.6 — full-range promo discounts
 
 - Allow percentage promos from 1% to 100% in Host Studio and the booking API. New fully discounted promo bookings receive an invoice that shows no payment is due.
