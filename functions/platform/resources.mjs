@@ -3,6 +3,7 @@ import { col, bounded, fail, version, page, queryPage } from "./core.mjs";
 import { loadConfig } from "../booking/store.mjs";
 import { mutate, occupies, todayIST } from "../booking/domain.mjs";
 import { contactDetails } from "../booking/contact.mjs";
+import { maxPromoPercent } from "../booking/promotion-limits.mjs";
 const changeId = (b) =>
   b.changeRequest?.id || "legacy-change-" + b.changeRequest?.requestedAt;
 const noteView = (n) => ({
@@ -227,7 +228,7 @@ export async function resourcesHandler({ tx, db, ctx, input, booking }) {
       };
       if (next.maxUses < used) fail("PROMOTION_REDEMPTIONS_EXIST", 409);
       if (next.from > next.until) fail("INVALID_PROMO_DATES");
-      if (next.kind === "percent" && next.value > 50)
+      if (next.kind === "percent" && next.value > maxPromoPercent)
         fail("INVALID_PROMO_VALUE");
       Object.assign(p, next);
     } else p.active = false;

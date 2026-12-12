@@ -1,3 +1,7 @@
+## Complimentary promo invoices · issue #215
+
+New zero-total promo bookings without redeemed credits use pdf-v4-complimentary. It records the full discount and zero paid/zero due. Earlier invoice snapshots and template versions retain their existing rendering. Deploy both mail workers and the API before Hosting.
+
 ## Guest booking contact links · issue #195
 
 New guest acknowledgements and confirmations use `email-v6-contact`. Contact details are captured in the job snapshot for retry stability. The new renderer retains staff-created booking notes and confirmation attachments. See the [email template delivery guide](../../docs/approved-email-templates-v1.md#contact-details-on-new-guest-notifications) for rollout order.

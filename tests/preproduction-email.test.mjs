@@ -729,3 +729,20 @@ test('new status notices embed Hrudhi and preserve the historical v4 retry rende
  const decline=emailTemplate({...job,channel:'guest_declined'});assert.doesNotMatch(decline.html,/aroha-hrudhi-cancelled/);
  const defaults=mailSettings({...process.env,MAIL_REPLY_TO:'',MAIL_RECIPIENT_MODE:'test-inbox'});assert.equal(defaults.replyTo,'retreataroha@gmail.com');assert.equal(defaults.testRecipient,'owner@example.test');
 });
+
+test("a fully discounted promo has a complimentary invoice and records no payment", async () => {
+  const complimentary = invoiceSnapshot(
+    { ...booking, promo: "FULLVISIT", discount: booking.subtotal, total: 0 },
+    profile,
+    1,
+    mailSettings(),
+  );
+  assert.equal(complimentary.documentTemplateVersion, "pdf-v4-complimentary");
+  assert.equal(complimentary.status, "settled");
+  assert.equal(complimentary.discount, complimentary.subtotal);
+  assert.equal(complimentary.amountPaid, 0);
+  assert.equal(complimentary.balanceDue, 0);
+  const { invoicePdf } = await import("../functions/email/documents.mjs");
+  const { buffer } = await invoicePdf(complimentary);
+  assert.equal(buffer.subarray(0, 5).toString(), "%PDF-");
+});
