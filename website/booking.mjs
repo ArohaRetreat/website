@@ -699,7 +699,7 @@ function studioBookingContext() {
     return result;
   };
   const call = (operation, input, key) => guard(() => bookingApi("platform", { operation, input }, key));
-  const deskApi = (operation, input, key) => guard(() => bookingApi(operation, input, key, { admin: true, start: calendarStart }));
+  const deskApi = (operation, input, key) => guard(() => bookingApi(operation, input, key, { admin: true, start: calendarStart, workspace: operation === "state" }));
   return { identity, manager: managesBookings(), call, deskApi };
 }
 async function openLegacyBooking(id, deskApi) {
@@ -1025,13 +1025,13 @@ function bindDialog() {
     let decisionRequest,decisionKey;
     button.onclick=()=>{
       const action=button.dataset.action;
-      if (action === "complete") {
+      if (action === "complete" || (action === "checkin" && hostRoute())) {
         const { manager, call, deskApi } = studioBookingContext();
         if (!manager) return;
         const id = button.dataset.id, trigger = lastFocus;
         dialog.close();
         void openStudioBooking({
-          id, trigger, api: deskApi, call, manager, initialSection: "checkout",
+          id, trigger, api: deskApi, call, manager, initialSection: action === "complete" ? "checkout" : "checkin",
           openLegacy: () => openLegacyBooking(id, deskApi),
           onChanged: async () => { await refresh(); render(); },
         });

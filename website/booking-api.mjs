@@ -172,6 +172,7 @@ async function request(
     const e = Error(result.error?.code || "REQUEST_FAILED");
     e.code = result.error?.code;
     e.status = response.status;
+    e.requestId = response.headers.get("X-Request-Id");
     throw e;
   }
   if (operation === "state" && result.activeBookings)

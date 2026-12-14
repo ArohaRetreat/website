@@ -1,3 +1,8 @@
+## Website 0.34.14 — shared-room check-in
+
+- Review the assigned rooms directly from a blocked check-in. After preparing the room, mark it ready and check in each shared guest on their own booking.
+- Show the reason and next step when a booking action fails. An interrupted check-in can be retried as the same action.
+
 ## Website 0.34.13 — easier guest checkout
 
 - Check out a guest from In house or their booking with one confirmation, including early and overdue departures. Review the balance when available and record payments separately.
