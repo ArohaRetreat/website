@@ -22,6 +22,12 @@ Booking policies configures product rates, adult limits and IST arrival/departur
 
 Exclusive event enquiries initially do not reserve inventory. Send a host price offer, optionally holding exclusive availability up to24 hours. Guests must accept the current offer before host approval, which rechecks conflicts. Replacing an offer resets acceptance. Event date changes require a fresh enquiry and offer. Day visits/events never earn overnight loyalty credits. Email, external calendar sync and online payments remain disabled. The [booking rules](booking-products-contract.md) describe pricing and capacity in detail.
 
+## Check in a guest
+
+Open **Today on the Farm → Check-ins today**, choose **Check in** on the guest’s booking, and confirm once they have arrived. Separate shared bookings can check in individually in the same room within its sleeping-place limit.
+
+If check-in reports that an assigned room needs cleaning, choose **Review assigned rooms**. Prepare the assigned guest’s space and mark its room ready there. Then confirm check-in separately. If the response is interrupted, choose **Retry same check-in** or reopen the booking to check its current status. Share the displayed reference with the retreat owner if an error persists.
+
 ## Check out a guest
 
 Open **Today on the Farm → In house** and choose **Check out** for the guest. **Check-outs today** shows today’s scheduled departures. Use **In house** for early or overdue departures. You can also choose **Check out guest** from any checked-in booking’s details.

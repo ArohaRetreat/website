@@ -1106,3 +1106,46 @@ test("module access, private profiles, contact snapshots, multi-day events and b
   assert.equal(delivered.delivered, 1);
   assert.equal((await legacy.get()).data().delivery, "not_configured");
 });
+
+test("hosts can check in two separate shared reservations after confirming room readiness", async () => {
+  const host = await google("owner@example.test");
+  const guests = await Promise.all([google("shared-arrival-a@example.test"), google("shared-arrival-b@example.test")]);
+  for (const guest of guests) assert.equal((await call(guest, "state")).httpStatus, 200);
+  const { units } = await call(host, "state", undefined, { admin: true });
+  const room = units.find(unit => unit.active && unit.capacity >= 2);
+  assert.ok(room);
+  const arrival = new Date(Date.now() + 19_800_000).toISOString().slice(0, 10);
+  const departure = new Date(Date.parse(arrival) + 86_400_000).toISOString().slice(0, 10);
+  const refs = guests.map(() => db.collection("aroha_bookings").doc(randomUUID()));
+  try {
+    for (const [index, ref] of refs.entries()) {
+      await ref.set({
+        id: ref.id, reference: "AR-SHARED-ARRIVAL-" + index, owner: guests[index].localId,
+        kind: "individual", status: "confirmed", version: 1, arrival, departure,
+        startsAt: Date.now() - 1_000, endsAt: Date.now() + 3_600_000,
+        adults: 1, guests: 1, children: 0, units: [room.id], unitNames: [room.name],
+        allocations: [{ unitId: room.id, adults: 1, children: 0, private: false }],
+        total: 350000, history: [],
+      });
+    }
+    const updateRoom = (user, ready, expectedVersion) =>
+      call(user, "readiness", { id: room.id, expectedVersion, ready }, { admin: true });
+    const checkin = (ref, key) => call(host, "booking-action",
+      { id: ref.id, expectedVersion: 1, action: "checkin" }, { admin: true, key });
+    assert.equal((await updateRoom(guests[0], false, room.version)).httpStatus, 403);
+    const notReady = await updateRoom(host, false, room.version);
+    assert.equal(notReady.httpStatus, 200);
+    const blocked = await checkin(refs[0]);
+    assert.equal(blocked.httpStatus, 409);
+    assert.equal(blocked.error.code, "ROOM_TURNOVER_REQUIRED");
+    assert.match(blocked.error.requestId, /^[0-9a-f-]{36}$/i);
+    assert.equal((await updateRoom(host, true, room.version)).error.code, "VERSION_CONFLICT");
+    assert.equal((await updateRoom(host, true, notReady.version)).httpStatus, 200);
+    const keys = refs.map(() => randomUUID());
+    const results = await Promise.all(refs.map((ref, index) => checkin(ref, keys[index])));
+    assert.deepEqual(results.map(result => [result.httpStatus, result.status]), [[200, "checked_in"], [200, "checked_in"]]);
+    assert.equal((await checkin(refs[1], keys[1])).version, results[1].version);
+  } finally {
+    await Promise.all(refs.map(ref => ref.delete()));
+  }
+});

@@ -19,6 +19,24 @@ const scheduledCheckout = booking => booking.kind && Number.isFinite(booking.end
 const checkoutSchedule = at => Number.isFinite(at)
   ? `Scheduled checkout is on ${activityDate.format(at)} at ${activityTime.format(at)} IST.`
   : "Checkout records the actual departure time.";
+const accessChanged = error => [401, 403].includes(error.status) || error.code === "SESSION_CHANGED";
+const referenceHint = error => typeof error.requestId === "string" && /^[a-f0-9-]{36}$/i.test(error.requestId)
+  ? ` Reference: ${error.requestId}.`
+  : "";
+const bookingActionErrors = {
+  ROOM_TURNOVER_REQUIRED: "An assigned room still needs cleaning. Review its readiness before checking in.",
+  VERSION_CONFLICT: "The booking changed in another session. Review its updated details and try again.",
+  INVALID_TRANSITION: "The booking’s current status no longer allows this action. Review the updated status.",
+  VISIT_WINDOW_PASSED: "The visit window has passed. You can decline the request.",
+  AVAILABILITY_CHANGED: "The dates or room are no longer available. Review the room assignment and dates.",
+  ROOM_UNAVAILABLE: "The assigned room is unavailable. Review the room assignment before trying again.",
+  CAPACITY_EXCEEDED: "There is no space for this party in the current allocation. Review the room assignment or dates.",
+  RECONCILIATION_REQUIRED: "Existing reservations need review before this action can be saved. Contact the retreat owner.",
+  QUOTE_NOT_ACCEPTED: "The guest needs to accept the current quote before you approve the booking.",
+  INSUFFICIENT_LOYALTY_CREDITS: "The original credits are no longer available. Contact the guest before arranging a new request.",
+  PROMO_NOT_VALID: "The quoted promotion is no longer available. Contact the guest before arranging a new request.",
+  PROMO_EXHAUSTED: "The promotion has reached its redemption limit. Contact the guest before arranging a new request.",
+};
 function bookingTimeline(history) {
   const entries = Array.isArray(history)
     ? history.filter((event) => event?.status && Number.isFinite(event.at)).reverse().sort((a,b) => b.at - a.at)
@@ -179,9 +197,14 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
         s.cursor = s.lastCursor;
         s.stack = [...(s.lastStack || [])];
       }
-      if ([401,403].includes(err.status) || err.code === "SESSION_CHANGED") s.page = null;
+      const denied = accessChanged(err);
+      if (denied) s.page = null;
       draw();
-      notify(staleCursor ? "This page expired. Refresh to start again." : "Bookings could not load. Your last results remain shown. Check your access and refresh.");
+      const message = denied ? "Booking access changed. Sign in again or ask the retreat owner to check your access."
+        : staleCursor ? "This page expired. Refresh to start again."
+        : s.page ? "Could not refresh bookings. The previous results are shown. Try Refresh again."
+        : "Could not load bookings. Try Refresh again.";
+      notify(message + referenceHint(err));
     }
   }
   function filterDialog(type,trigger){
@@ -203,10 +226,11 @@ export async function openStudioBooking({
   initialSection = "overview", onChanged = () => {}, composeEmail,
 }) {
     const d=document.createElement('dialog');d.className='booking-panel';d.setAttribute('data-dt-mask','');d.setAttribute('aria-label','Booking details');d.innerHTML='<div class="dialog-head"><h2>Opening booking…</h2><button data-close aria-label="Close booking details">×</button></div><p role="status" data-studio-progress>Loading booking details…</p>';document.body.append(d);openStudioDialog(d);
-    let b, section = initialSection === "checkout" ? "overview" : initialSection;
+    let b, section = ["checkin", "checkout"].includes(initialSection) ? "overview" : initialSection;
     let pending, working = false, uncertain = false;
     const unresolvedCheckout = () => uncertain && pending?.input.action === "complete";
-    const canClose = () => !working && (!uncertain || unresolvedCheckout());
+    const unresolvedCheckin = () => uncertain && pending?.input.action === "checkin";
+    const canClose = () => !working && (!uncertain || unresolvedCheckout() || unresolvedCheckin());
     const close = () => { if (canClose()) d.close(); };
     d.addEventListener("cancel", ev => { if (!canClose()) ev.preventDefault(); });
     d.addEventListener("close", () => {
@@ -224,13 +248,14 @@ export async function openStudioBooking({
       const requestWindowPassed = review && (b.arrival < today || (b.kind && Number.isFinite(b.endsAt) && b.endsAt <= now));
       const prepareOffer = review && b.kind === "event" && !b.pricingVersion && !b.quoteAccepted && !requestWindowPassed;
       const hint = unresolvedCheckout() ? "The response was interrupted. Retry this same checkout, or close and reopen the booking to check its status."
+        : unresolvedCheckin() ? "The response was interrupted. Retry this same check-in or reopen the booking to check the guest’s status."
         : uncertain ? "The response is uncertain. Resolve this same action before continuing."
         : requestWindowPassed ? "The visit window has passed. Decline the request to update the guest."
         : review && !prepareOffer && b.expiresAt <= now ? "The temporary hold has ended. Approval checks current availability."
         : manager && b.status === "checked_in" ? checkoutSchedule(scheduledCheckout(b))
         : b.status === "confirmed" && !checkinOpen ? "Check-in opens " + new Date(starts).toLocaleString("en-IN",{timeZone:"Asia/Kolkata"}) + " IST."
         : "Booking changes and email delivery are tracked separately.";
-      d.innerHTML=`<div class="dialog-head booking-heading"><div class="booking-heading-copy"><div class="eyebrow">${review||change?'Review request':'Booking details'}</div><h2>${e(b.contact?.name||b.guestName||'Guest')}</h2><div class="dialog-reference">${e(b.reference)} <span class="badge">${e(statuses[b.status])}</span>${b.guestNumber ? `<span class="identity-number">Guest #${Number(b.guestNumber)}</span>` : ""}</div></div><button class="icon-button ghost" data-close aria-label="Close booking details" ${canClose()?'':'disabled'}>×</button></div><div class="panel-tabs" role="group" aria-label="Booking sections">${['overview',...(manager&&guestIdentityEnabled?['identity']:[]),'payments','messages','activity'].map(x=>`<button data-section="${x}" aria-pressed="${section===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><div class="panel-body" data-body></div><footer class="panel-footer"><div role="status" data-action-status></div><div class="action-row">${manager?(uncertain?`<button class="primary" data-retry>${unresolvedCheckout() ? "Retry same checkout" : "Retry same action"}</button>`:change?'<button class="danger" data-action="decline_change">Keep original dates</button><button class="primary" data-action="approve_change">Approve new dates</button>':review?`<button class="danger" data-action="decline">Decline</button>${requestWindowPassed||prepareOffer?'':'<button class="primary" data-action="approve">Accept request</button>'}`:b.status==='confirmed'?`<button class="primary" data-action="checkin" ${checkinOpen?'':'disabled'}>Check in guest</button>`:b.status==='checked_in'?`<button class="primary" data-action="complete">Check out guest</button>`:''):''}<button class="${prepareOffer?'primary':'ghost'}" data-legacy ${uncertain||working?'disabled':''}>${prepareOffer?'Prepare offer':'More booking options'}</button></div><small data-action-hint aria-live="polite">${e(hint)}</small></footer>`;
+      d.innerHTML=`<div class="dialog-head booking-heading"><div class="booking-heading-copy"><div class="eyebrow">${review||change?'Review request':'Booking details'}</div><h2>${e(b.contact?.name||b.guestName||'Guest')}</h2><div class="dialog-reference">${e(b.reference)} <span class="badge">${e(statuses[b.status])}</span>${b.guestNumber ? `<span class="identity-number">Guest #${Number(b.guestNumber)}</span>` : ""}</div></div><button class="icon-button ghost" data-close aria-label="Close booking details" ${canClose()?'':'disabled'}>×</button></div><div class="panel-tabs" role="group" aria-label="Booking sections">${['overview',...(manager&&guestIdentityEnabled?['identity']:[]),'payments','messages','activity'].map(x=>`<button data-section="${x}" aria-pressed="${section===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><div class="panel-body" data-body></div><footer class="panel-footer"><div role="status" data-action-status></div><div class="action-row">${manager?(uncertain?`<button class="primary" data-retry>${unresolvedCheckout() ? "Retry same checkout" : unresolvedCheckin() ? "Retry same check-in" : "Retry same action"}</button>`:change?'<button class="danger" data-action="decline_change">Keep original dates</button><button class="primary" data-action="approve_change">Approve new dates</button>':review?`<button class="danger" data-action="decline">Decline</button>${requestWindowPassed||prepareOffer?'':'<button class="primary" data-action="approve">Accept request</button>'}`:b.status==='confirmed'?`<button class="primary" data-action="checkin" ${checkinOpen?'':'disabled'}>Check in guest</button>`:b.status==='checked_in'?`<button class="primary" data-action="complete">Check out guest</button>`:''):''}<button class="${prepareOffer?'primary':'ghost'}" data-legacy ${uncertain||working?'disabled':''}>${prepareOffer?'Prepare offer':'More booking options'}</button></div><small data-action-hint aria-live="polite">${e(hint)}</small></footer>`;
       d.querySelector('[data-close]').onclick=close;
       d.querySelectorAll('[data-section]').forEach(x=>{x.disabled=working||uncertain;x.onclick=()=>{section=x.dataset.section;render();d.querySelector('[aria-pressed=true][data-section]')?.focus();};});
       d.querySelector('[data-legacy]').onclick=()=>{d.close();void openLegacy(id);};
@@ -248,7 +273,89 @@ export async function openStudioBooking({
         body.innerHTML = '<h3>Email updates</h3>' + (rows || '<p>No email updates yet.</p>') + (manager && composeEmail && b.owner ? '<button type="button" class="outline-button" data-compose-booking>Compose email</button>' : '');
         body.querySelector('[data-compose-booking]')?.addEventListener('click', () => { d.close(); composeEmail(b.owner, b.id); });}).catch(()=>{if(body.isConnected)body.textContent='Email updates could not load. Reopen Messages to retry.';});}
     }
+    function denyBookingAccess() {
+      pending = null;
+      working = false;
+      uncertain = false;
+      d.innerHTML = '<div class="dialog-head"><h2>Booking access changed</h2><button data-denied-close>Close</button></div><p>Sign in again or ask the retreat owner to check your booking access.</p>';
+      d.querySelector("[data-denied-close]").onclick = close;
+    }
+    function offerReadiness(message) {
+      const status = d.querySelector("[data-action-status]");
+      studioStatus(status, message);
+      if (!manager || b.status !== "confirmed" || !b.units?.length) return;
+      const review = document.createElement("button");
+      review.type = "button";
+      review.className = "outline-button";
+      review.textContent = "Review assigned rooms";
+      review.onclick = () => void reviewReadiness(status);
+      status.append(review);
+    }
+    async function reviewReadiness(status) {
+      studioStatus(status, "Checking the assigned rooms…", true);
+      let rooms;
+      try {
+        const current = await api("state");
+        rooms = current.units.filter(room => b.units.includes(room.id));
+      } catch (error) {
+        if (!status.isConnected) return;
+        if (accessChanged(error)) return denyBookingAccess();
+        offerReadiness("Room readiness could not load. Review the assigned rooms again." + referenceHint(error));
+        return;
+      }
+      if (!status.isConnected) return;
+      if (rooms.length !== b.units.length || rooms.some(room => !room.active)) {
+        studioStatus(status, "An assigned room is missing or closed. Review the allocation in More booking options.");
+        return;
+      }
+      const unready = rooms.filter(room => room.ready === false);
+      if (!unready.length) {
+        studioStatus(status, "The assigned rooms are ready. Try check-in again.");
+        return;
+      }
+      studioStatus(status, "After cleaning and preparing the space for this guest, mark the assigned room ready. Then confirm check-in.");
+      for (const room of unready) {
+        const button = document.createElement("button"), result = document.createElement("small");
+        button.type = "button";
+        button.className = "outline-button";
+        button.textContent = `Mark ${room.name} ready`;
+        result.setAttribute("role", "status");
+        const key = crypto.randomUUID();
+        button.onclick = async () => {
+          if (working) return;
+          working = true;
+          const enabled = [...d.querySelectorAll("button:not(:disabled)")];
+          enabled.forEach(control => control.disabled = true);
+          studioStatus(result, "Saving room readiness…", true);
+          try {
+            await api("readiness", { id: room.id, expectedVersion: room.version, ready: true }, key);
+            button.remove();
+            result.toggleAttribute("data-studio-progress", false);
+            result.textContent = `${room.name} is ready.`;
+            if (!status.querySelector("button")) {
+              studioStatus(status, "The assigned rooms are ready. Confirm check-in when the guest has arrived.");
+            }
+          } catch (error) {
+            if (accessChanged(error)) return denyBookingAccess();
+            if (["VERSION_CONFLICT", "NOT_FOUND"].includes(error.code)) {
+              offerReadiness("Room readiness changed. Review the current assignment before trying again.");
+              return;
+            }
+            const message = error.status >= 400 && error.status < 500
+              ? "Room readiness could not be saved. Review the assigned rooms and your access."
+              : "The response was interrupted. Retry the same readiness update.";
+            studioStatus(result, message + referenceHint(error));
+          } finally {
+            working = false;
+            enabled.forEach(control => { if (control.isConnected) control.disabled = false; });
+            if (!status.querySelector("button")) d.querySelector('[data-action="checkin"]')?.focus();
+          }
+        };
+        status.append(button, result);
+      }
+    }
     function confirmAction(action){
+      if (working) return;
       const status = d.querySelector("[data-action-status]");
       const checkout = action === "complete";
       if (action === "approve") {
@@ -293,12 +400,14 @@ export async function openStudioBooking({
     async function submit(){
       if (working || !pending) return;
       const checkout = pending.input.action === "complete";
+      const checkin = pending.input.action === "checkin";
       working = true;
       d.querySelectorAll("button").forEach(button => button.disabled = true);
-      studioStatus(d.querySelector("[data-action-status]"), checkout ? "Checking out guest…" : "Saving booking…", true);
+      studioStatus(d.querySelector("[data-action-status]"), checkout ? "Checking out guest…" : checkin ? "Checking in guest…" : "Saving booking…", true);
       try {
         const updated = await api("booking-action", pending.input, pending.key);
-        if (checkout && updated?.status === "completed" && updated.id === id) b = { ...b, ...updated };
+        const attendanceStatus = checkout ? "completed" : checkin ? "checked_in" : null;
+        if (attendanceStatus && updated?.status === attendanceStatus && updated.id === id) b = { ...b, ...updated };
         else await fetchBooking();
         pending = null;
         uncertain = false;
@@ -306,39 +415,43 @@ export async function openStudioBooking({
         render();
         d.querySelector("[data-action-status]").textContent = checkout
           ? "Guest checked out. Payments and documents are available in Payments."
+          : checkin ? "Guest checked in. Check Messages for delivery status."
           : "Booking updated. Check Messages for delivery status.";
         void Promise.resolve().then(onChanged).catch(() => {});
       }
       catch (err) {
         working = false;
-        if ([401,403].includes(err.status) || err.code === "SESSION_CHANGED") {
-          d.innerHTML = '<div class="dialog-head"><h2>Booking access changed</h2><button data-denied-close>Close</button></div><p>You no longer have access to these details. Sign in again or contact the retreat owner.</p>';
-          uncertain = false;
-          d.querySelector("[data-denied-close]").onclick = close;
-          return;
-        }
+        if (accessChanged(err)) return denyBookingAccess();
         const definitive = err.status >= 400 && err.status < 500 || [
           "VERSION_CONFLICT", "INVALID_TRANSITION", "CAPACITY_EXCEEDED", "ROOM_UNAVAILABLE",
-          "AVAILABILITY_CHANGED", "STAY_NOT_STARTED_OR_FINISHED", "QUOTE_NOT_ACCEPTED",
+          "AVAILABILITY_CHANGED", "STAY_NOT_STARTED_OR_FINISHED", "QUOTE_NOT_ACCEPTED", "ROOM_TURNOVER_REQUIRED",
         ].includes(err.code);
         if (definitive) {
           pending = null;
           uncertain = false;
-          try { await fetchBooking(); } catch {}
+          try { await fetchBooking(); } catch (refreshError) {
+            if (accessChanged(refreshError)) return denyBookingAccess();
+          }
           render();
+          if (checkin && b.status === "checked_in") {
+            studioStatus(d.querySelector("[data-action-status]"), "This guest is already checked in.");
+            return;
+          }
+          if (checkin && err.code === "ROOM_TURNOVER_REQUIRED") {
+            offerReadiness(bookingActionErrors.ROOM_TURNOVER_REQUIRED);
+            return;
+          }
           const checkoutMessage = checkout && (b.status === "completed" ? "This guest is already checked out." : ({
             FINANCIAL_RECONCILIATION_REQUIRED: "The payment records need review before checkout can be saved. Open Payments or contact the retreat owner.",
             RECONCILIATION_REQUIRED: "This booking needs reconciliation before checkout can be saved. Contact the retreat owner.",
           })[err.code]);
-          d.querySelector("[data-action-status]").textContent = checkoutMessage || ({
-
-              VERSION_CONFLICT: "The booking changed. Review its latest details before trying again.",
-              VISIT_WINDOW_PASSED: "The visit window has passed. You can decline the request.",
-              AVAILABILITY_CHANGED: "Availability changed after the request. Review available dates or rooms before making a decision.",
-              INSUFFICIENT_LOYALTY_CREDITS: "The original credits are no longer available. Contact the guest before arranging a new request.",
-              PROMO_NOT_VALID: "The quoted promotion is no longer available. Contact the guest before arranging a new request.",
-              PROMO_EXHAUSTED: "The promotion has reached its redemption limit. Contact the guest before arranging a new request.",
-            })[err.code] || "This action could not complete. Review the latest booking, dates and availability before trying again.";
+          const startMessage = checkin && err.code === "STAY_NOT_STARTED_OR_FINISHED"
+            && Number.isFinite(b.startsAt) && `Check-in opens on ${activityDate.format(b.startsAt)} at ${activityTime.format(b.startsAt)} IST.`;
+          const message = checkoutMessage || startMessage || (Object.hasOwn(bookingActionErrors, err.code) && bookingActionErrors[err.code])
+            || (err.status === 429 ? "Too many requests. Wait a moment before trying again."
+              : checkin ? "Check-in was rejected. Reopen the booking to review its status. If it still fails, contact the retreat owner."
+              : "The booking change was rejected. Reopen the booking to review its status. If it still fails, contact the retreat owner.");
+          studioStatus(d.querySelector("[data-action-status]"), message + referenceHint(err));
         } else {
           uncertain = true;
           render();
@@ -350,7 +463,14 @@ export async function openStudioBooking({
       if (!d.isConnected) return;
       render();
       if (initialSection === "checkout" && manager && b.status === "checked_in") confirmAction("complete");
-    } catch {
-      if (d.isConnected) studioStatus(d.querySelector("[role=status]"), "Booking could not load. Close and reopen to retry.");
+      if (initialSection === "checkin" && manager && b.status === "confirmed"
+          && d.querySelector('[data-action="checkin"]:not(:disabled)')) confirmAction("checkin");
+    } catch (error) {
+      if (!d.isConnected) return;
+      if (accessChanged(error)) return denyBookingAccess();
+      const message = error.status === 404
+        ? "This booking is unavailable. Close these details and refresh the booking list."
+        : "Booking details could not load. Close and reopen the booking to retry.";
+      studioStatus(d.querySelector("[role=status]"), message + referenceHint(error));
     }
   }
