@@ -1,3 +1,7 @@
+## Shared-room check-in recovery · issue #224
+
+Website 0.34.14 names the turnover block and lets booking managers review assigned rooms and confirm readiness in the check-in panel. The API still enforces room readiness, shared sleeping-place capacity, access, and versions. A confirmed check-in uses the mutation response, and an interrupted request keeps its idempotency key. This Hosting change uses one existing workspace-only read when a host opens room review and the existing readiness write for each room they explicitly confirm. No polling or data migration is required.
+
 ## Host checkout confirmation · issue #221
 
 Website 0.34.13 offers direct checkout from the checked-in row or booking details, including legacy options. A single confirmation records actual departure through the existing checkout action. The confirmation can show an outstanding balance, and a successful action is displayed from the mutation response. This is a Hosting release.

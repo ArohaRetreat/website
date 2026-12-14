@@ -230,6 +230,27 @@ test("turnover readiness is a separate host check-in control and shared assignme
   action(s, b, "complete", host, {}, b.endsAt);
   assert.equal(u.ready, false);
 });
+test("separately booked guests can check in to the same shared room after readiness is confirmed", () => {
+  const s = initialState();
+  const first = reserve(s, "individual", 1);
+  const second = reserve(s, "individual", 1, [], {}, { id: "other", role: "guest" });
+  assert.deepEqual(first.units, second.units);
+  action(s, first, "approve");
+  action(s, second, "approve");
+  const room = s.units.find(unit => unit.id === first.units[0]);
+  action(s, first, "checkin", host, {}, first.startsAt);
+  const readiness = ready => mutate(s, host, "readiness", { id: room.id, expectedVersion: room.version, ready }, second.startsAt);
+  readiness(false);
+  assert.throws(
+    () => action(s, second, "checkin", host, {}, second.startsAt),
+    error => error.code === "ROOM_TURNOVER_REQUIRED",
+  );
+  assert.equal(second.status, "confirmed");
+  readiness(true);
+  action(s, second, "checkin", host, {}, second.startsAt);
+  assert.deepEqual([first.status, second.status], ["checked_in", "checked_in"]);
+  assert.deepEqual([first.allocations[0].adults, second.allocations[0].adults], [1, 1]);
+});
 test("strict contract rejects forged allocation/prices and validates child age and new host actions", () => {
   const good = input("private", 2, [4]);
   validateBookingOperation("quote", good);
