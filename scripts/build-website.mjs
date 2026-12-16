@@ -25,6 +25,7 @@ await verifyNaturaAssets(root);
 await verifyBundledFilms(new URL("website/assets/retreat/", root));
 const application = JSON.parse(await readFile(new URL("package.json", root)));
 await rm(dist, { recursive: true, force: true });
+await cp(new URL("website/legal/", root), dist, { recursive: true });
 await mkdir(assets, { recursive: true });
 await mkdir(new URL("admin/", dist), { recursive: true });
 const content = validateContent(
