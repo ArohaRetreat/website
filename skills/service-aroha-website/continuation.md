@@ -224,3 +224,7 @@ Current enhancement: website 0.14.0, issues 30/31. Guest Google sign-in and sepa
 ## Website0.21.1 production concierge and branch delivery — issue72
 
 Owner explicitly authorises production promotion of the approved preprod concierge. Both guest builds select booking-concierge; Studio unchanged. Compatible API0.7 upgrade preserves owner and mail=false, exporting only existing API/event worker via scripts/prepare-production-api.mjs. No new production email workers or billing activation. Read docs/environment-delivery.md; source contract is not deployment proof. main/preprod are now permanent protected environment branches, direct cross-branch PRs denied; use independent reviewed promotion PRs. Branch workflows publish Hosting only with matching runtime gate, exact-source verification and short-lived branch/environment/workflow-bound Google identity. Preserve CMS/Natura/media/reservations. Evidence: local/release-evidence/aroha-concierge-production.
+
+## Android support pages, issue 227
+
+The website build copies website/legal into the Hosting root. Verify /privacy.html, /delete-account.html and /legal.css on both sites. These public pages require no authentication, do not collect form submissions and use the retreat support inbox.
