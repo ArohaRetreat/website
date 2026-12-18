@@ -1,3 +1,7 @@
+## Homepage booking tariffs — 0.34.16
+
+Day Visit and Farm Stay cards link to the booking portal for current pricing under the [booking products contract](../../docs/booking-products-contract.md). Exact outdated tariff text in the old CMS seed is replaced in the homepage renderer. Custom published copy, group enquiries and the booking rate settings remain under their existing owners. No new homepage API reads are introduced.
+
 ## Homepage booking request FAQ — 0.34.15
 
 The public booking FAQ follows the [request and hold policy](../../docs/booking-products-contract.md#pending-request-and-hold-policy). The homepage renderer corrects only the exact legacy seed inside stored publications. Host-written answers and the stored CMS data remain intact. Verify first paint and hydrated content with the served revision.

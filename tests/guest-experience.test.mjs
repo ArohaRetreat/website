@@ -57,6 +57,24 @@ test("homepage FAQs explain pending requests and preserve host-edited answers", 
   booking.answer = "Ask the farm team about your request.";
   assert.ok(renderSite(published).includes(booking.answer));
 });
+test("bookable homepage packages link to current prices and replace only the old tariff notes", () => {
+  const published = structuredClone(content);
+  const day = published.packages.find((item) => item.id === "day");
+  day.price = 1500;
+  day.note = "Children 5–10: ₹500. Below 5: free when sharing with parents. Group of 10: ₹12,000; each additional guest ₹1,500. No overnight room.";
+  const originalNote = day.note;
+  published.visit.priceNote = "Starting tariffs. Confirm current prices, inclusions and cottage availability with the hosts. Group visits and special requests are welcome.";
+  const html = renderSite(published);
+  assert.match(html, /href="\/book\/" aria-label="Check dates and prices for Day Visit"/u);
+  assert.match(html, /href="\/book\/" aria-label="Check dates and prices for Farm Stay"/u);
+  assert.match(html, /data-enquire="day"/u);
+  assert.match(html, /data-coming-soon="wellness"/u);
+  assert.match(html, /Check current Day Visit and Farm Stay prices in the booking portal/u);
+  assert.doesNotMatch(html, /Children 5–10: ₹500|<strong>₹1,500<\/strong>/u);
+  assert.equal(day.note, originalNote);
+  day.note = "Ask the hosts about a private lunch for your party.";
+  assert.ok(renderSite(published).includes(day.note));
+});
 test("location is a verified Google embed loaded only on request and arbitrary frame hosts are rejected", () => {
   const html = renderLocationMap(content, { esc });
   assert.match(html, /data-map-src="https:\/\/www.google.com\/maps\/embed/);
