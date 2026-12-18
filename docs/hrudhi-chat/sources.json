@@ -1,0 +1,13 @@
+{
+  "sources": {
+    "packages": { "path": "/#packages", "owner": "Website CMS", "selector": "content.packages", "label": "Ways to visit" },
+    "cottages": { "path": "/#cottages", "owner": "Website CMS", "selector": "content.cottages", "label": "Cottages" },
+    "activities": { "path": "/#experiences", "owner": "Website CMS", "selector": "content.experiences", "label": "Farm experiences" },
+    "contact": { "path": "/#visit", "owner": "Website CMS", "selector": "content.visit", "label": "Contact the hosts" },
+    "pool": { "path": "/map/#pool", "owner": "Website CMS", "selector": "map.places[pool]", "label": "Pool on the Living Map" },
+    "arrival": { "path": "/map/#arrival", "owner": "Website CMS", "selector": "map.places[arrival]", "label": "Arrival on the Living Map" },
+    "library": { "path": "/map/#library", "owner": "Website CMS", "selector": "map.places[library]", "label": "Library on the Living Map" },
+    "book": { "path": "/book/", "owner": "Booking API", "selector": null, "label": "Check dates and prices" },
+    "account": { "path": "/book/", "owner": "Guest identity", "selector": null, "label": "Open Your visits" }
+  }
+}

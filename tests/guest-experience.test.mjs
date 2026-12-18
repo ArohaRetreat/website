@@ -42,6 +42,21 @@ test("package status is backwards compatible, validates state, and prevents a co
   assert.equal((html.match(/class="package-coming-soon"/g) || []).length, 1);
   assert.ok(html.includes('data-coming-soon="wellness"'));
 });
+test("homepage FAQs explain pending requests and preserve host-edited answers", () => {
+  const published = structuredClone(content);
+  const booking = published.faqs.find((entry) => entry.question === "Is this an instant booking?");
+  const seedAnswer = booking.answer;
+  const oldAnswer = "No. Send an enquiry and the hosts will personally confirm the details and availability. There is no online payment or room hold.";
+  booking.answer = oldAnswer;
+  const html = renderSite(published);
+  assert.match(seedAnswer, /held temporarily/);
+  assert.match(seedAnswer, /hosts make a decision or you withdraw it/);
+  assert.ok(html.includes(seedAnswer));
+  assert.ok(!html.includes(oldAnswer));
+  assert.equal(booking.answer, oldAnswer);
+  booking.answer = "Ask the farm team about your request.";
+  assert.ok(renderSite(published).includes(booking.answer));
+});
 test("location is a verified Google embed loaded only on request and arbitrary frame hosts are rejected", () => {
   const html = renderLocationMap(content, { esc });
   assert.match(html, /data-map-src="https:\/\/www.google.com\/maps\/embed/);

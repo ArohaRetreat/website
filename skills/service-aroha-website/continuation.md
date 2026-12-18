@@ -1,3 +1,7 @@
+## Homepage booking request FAQ — 0.34.15
+
+The public booking FAQ follows the [request and hold policy](../../docs/booking-products-contract.md#pending-request-and-hold-policy). The homepage renderer corrects only the exact legacy seed inside stored publications. Host-written answers and the stored CMS data remain intact. Verify first paint and hydrated content with the served revision.
+
 ## Firebase Web SDK promotion · issue #190
 
 Website 0.34.7 uses Firebase Web 13.4.0 with the lockfile verified in pre-prod via PR #191. Confirm the live Hosting revision and check booking and Studio Google sign-in startup after publication.

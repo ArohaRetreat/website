@@ -1,3 +1,7 @@
+## Guest booking portal navigation · issue #218
+
+Website 0.34.15 promotes the guest navigation, loading feedback and compact header verified in pre-production. Account reads retain the visible view during loading and discard superseded results. Screen changes respect reduced motion and keyboard navigation. This release updates Hosting.
+
 ## Shared-room check-in recovery · issue #224
 
 Website 0.34.14 names the turnover block and lets booking managers review assigned rooms and confirm readiness in the check-in panel. The API still enforces room readiness, shared sleeping-place capacity, access, and versions. A confirmed check-in uses the mutation response, and an interrupted request keeps its idempotency key. This Hosting change uses one existing workspace-only read when a host opens room review and the existing readiness write for each room they explicitly confirm. No polling or data migration is required.
