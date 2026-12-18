@@ -1,0 +1,93 @@
+@font-face {
+  font-family: "Google Sans";
+  src: url("../../website/assets/fonts/GoogleSans-Latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../../vendor/natura/fonts/SourceSans3/SourceSans3-Variable.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  font-family: "Source Sans 3", system-ui, sans-serif;
+  --forest: #163e2d;
+  --ivory: #faf7ef;
+  --leaf: #60833d;
+  --bronze: #86613b;
+  --soft: #e5ead9;
+  --line: #b3bca9;
+  background: var(--ivory);
+  color: var(--forest);
+}
+* { box-sizing: border-box; }
+body { max-width: 76rem; margin: auto; padding: clamp(1rem, 4vw, 3rem); }
+button, input, select { font: inherit; }
+button, select, input, nav a, .primary-link { min-height: 44px; }
+button, .primary-link {
+  border: 1px solid transparent;
+  border-radius: 24px;
+  background: var(--forest);
+  color: white;
+  padding: 0.55rem 1rem;
+  cursor: pointer;
+  font-weight: 650;
+}
+button:disabled { cursor: wait; opacity: .65; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--bronze); outline-offset: 3px; }
+header, nav { display: flex; align-items: center; gap: .5rem 1rem; flex-wrap: wrap; }
+header { justify-content: space-between; border-bottom: 1px solid var(--line); padding-bottom: .75rem; }
+.brand { font-weight: 700; text-decoration: none; }
+nav a, .primary-link { display: inline-flex; align-items: center; }
+nav a { text-decoration-thickness: 1px; text-underline-offset: 4px; }
+nav a[aria-current] { font-weight: 700; }
+main { display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); align-items: center; gap: clamp(1rem, 5vw, 5rem); min-height: min(68vh, 40rem); }
+h1, h2 { font-family: "Google Sans", system-ui, sans-serif; margin: 0; }
+h1 { font-size: clamp(2.2rem, 5vw, 4.7rem); line-height: 1.04; letter-spacing: -.04em; }
+.tag { color: var(--bronze); font-weight: 650; }
+.intro-text { max-width: 32ch; font-size: 1.1rem; }
+main img { display: block; max-width: 100%; height: auto; justify-self: end; }
+.primary-link { text-decoration: none; }
+aside { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+select, input { border: 1px solid var(--line); border-radius: .75rem; background: white; color: var(--forest); padding: .5rem .75rem; }
+dialog {
+  width: min(31rem, calc(100% - 2rem));
+  height: min(38rem, calc(100dvh - 2rem));
+  max-height: none;
+  inset: auto clamp(1rem, 4vw, 3rem) 1rem auto;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  background: var(--ivory);
+  color: var(--forest);
+  box-shadow: 0 12px 30px #163e2d33;
+}
+dialog[open] { display: grid; grid-template-rows: auto minmax(0,1fr) auto; animation: enter 160ms ease-out; }
+dialog::backdrop { background: #182c2270; }
+@keyframes enter { from { opacity: 0; transform: translateY(.5rem); } }
+.dialog-header, form { padding: .85rem 1rem; background: var(--soft); }
+.dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.dialog-header p { margin: .25rem 0 0; }
+[data-close] { min-width: 44px; padding: 0; background: transparent; color: inherit; }
+.messages { overflow: auto; overscroll-behavior: contain; padding: .5rem 1rem; }
+.suggestions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.suggestions button { background: transparent; border-color: var(--leaf); color: var(--forest); }
+.reply, .user-message { max-width: 88%; border-radius: 1rem; background: var(--soft); padding: .65rem .8rem; margin: .65rem 0; overflow-wrap: anywhere; }
+.user-message { margin-left: auto; background: var(--forest); color: white; }
+.reply p { margin: 0; }
+.reply a { display: inline-flex; align-items: center; min-height: 44px; margin-right: .75rem; vertical-align: middle; }
+[data-status]:empty { margin: 0; }
+form label { display: block; margin-bottom: .3rem; }
+.compose { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .5rem; }
+@media (max-width: 40rem) {
+  header nav { order: 1; width: 100%; }
+  main { grid-template-columns: 1fr; gap: 0; padding: 1.5rem 0; }
+  main img { max-height: 32vh; justify-self: center; }
+  dialog { width: 100%; max-width: none; height: min(42rem, 100dvh); inset: auto 0 0; border-radius: 1.5rem 1.5rem 0 0; }
+  form { padding-bottom: max(.85rem, env(safe-area-inset-bottom)); }
+}
+@media (prefers-reduced-motion: reduce) { dialog[open] { animation: none; } }

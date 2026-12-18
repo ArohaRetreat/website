@@ -1,0 +1,328 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Aroha public guide draft",
+    "version": "1.0.0",
+    "description": "English public guide review. A turn never returns booking records or executes a booking action."
+  },
+  "paths": {
+    "/api/v1/guide/turn": {
+      "post": {
+        "operationId": "createPublicGuideTurn",
+        "summary": "Get one English answer or a guided handoff",
+        "description": "Anonymous, same-origin. JSON body maximum 2048 bytes. Server renders only approved source and destination IDs. Provider failure and global budget exhaustion use a 200 fallback payload. Responses use Cache-Control: no-store.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnRequest"
+              },
+              "example": {
+                "entry": "home",
+                "message": "Can I come for the day?"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Answer, recovery or next step",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnResponse"
+                },
+                "examples": {
+                  "dayVisit": {
+                    "value": {
+                      "kind": "answer",
+                      "answer": "Day Visit includes lunch, high tea and farm experiences.",
+                      "sourceIds": [
+                        "packages"
+                      ],
+                      "destinationIds": [
+                        "packages",
+                        "book"
+                      ],
+                      "sourceRevision": "43",
+                      "topic": "packages",
+                      "requestId": "guide_TestRequest"
+                    }
+                  },
+                  "privateBooking": {
+                    "value": {
+                      "kind": "handoff",
+                      "answer": "Sign in and open Your visits.",
+                      "sourceIds": [],
+                      "destinationIds": [
+                        "account"
+                      ],
+                      "requestId": "guide_TestRequest"
+                    }
+                  },
+                  "providerUnavailable": {
+                    "value": {
+                      "kind": "fallback",
+                      "answer": "Chat is temporarily unavailable. Browse ways to visit or contact the hosts.",
+                      "sourceIds": [],
+                      "destinationIds": [
+                        "packages",
+                        "contact"
+                      ],
+                      "requestId": "guide_TestRequest"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid body, unknown field, or blank message",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Origin denied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "JSON body too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported content type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Client rate limit reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Guide handler unavailable before it can return a normal fallback",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "SourceId": {
+        "type": "string",
+        "enum": [
+          "packages",
+          "cottages",
+          "activities",
+          "contact",
+          "pool",
+          "arrival",
+          "library",
+          "book",
+          "account"
+        ]
+      },
+      "TopicId": {
+        "type": "string",
+        "enum": [
+          "packages",
+          "cottages",
+          "activities",
+          "contact",
+          "pool",
+          "arrival",
+          "library"
+        ]
+      },
+      "RequestId": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 64,
+        "pattern": "^[A-Za-z0-9_-]+$"
+      },
+      "TurnRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "message",
+          "entry"
+        ],
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          },
+          "entry": {
+            "type": "string",
+            "enum": [
+              "home",
+              "map",
+              "public-page"
+            ]
+          },
+          "priorTopic": {
+            "$ref": "#/components/schemas/TopicId"
+          }
+        }
+      },
+      "TurnResponse": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "answer",
+          "sourceIds",
+          "destinationIds",
+          "requestId"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "answer",
+              "handoff",
+              "clarify",
+              "unsupported_language",
+              "fallback"
+            ]
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 800
+          },
+          "sourceIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "packages",
+                "cottages",
+                "activities",
+                "contact",
+                "pool",
+                "arrival",
+                "library"
+              ]
+            },
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "destinationIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SourceId"
+            },
+            "minItems": 1,
+            "maxItems": 3,
+            "uniqueItems": true
+          },
+          "sourceRevision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "topic": {
+            "$ref": "#/components/schemas/TopicId"
+          },
+          "requestId": {
+            "$ref": "#/components/schemas/RequestId"
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "sourceIds": {
+                  "minItems": 1
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "sourceRevision"
+              ]
+            }
+          }
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "enum": [
+                  "INVALID_GUIDE_TURN",
+                  "ORIGIN_DENIED",
+                  "BODY_TOO_LARGE",
+                  "UNSUPPORTED_MEDIA_TYPE",
+                  "RATE_LIMITED",
+                  "GUIDE_UNAVAILABLE"
+                ]
+              },
+              "requestId": {
+                "$ref": "#/components/schemas/RequestId"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
