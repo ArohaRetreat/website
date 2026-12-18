@@ -23,6 +23,10 @@ Individual accommodation is excluded for children. Couples can compare full priv
 
 Existing API validation/error codes, idempotency, private cursors/pagination, data/index/TTL and capacity/audit contracts stay unchanged. No REST/MCP policy fork or new public unauthenticated capacity endpoint. Host management permissions are not broadened. Authentication changes clear private UI immediately and suppress stale in-flight private responses. Client-side state is not saved to localStorage; existing Auth remains session-scoped.
 
+## Navigation and loading
+
+The guest portal highlights the selected section. Pointer navigation uses a short transition on screen changes, and keyboard navigation and reduced motion keep those changes immediate. Startup and availability checks have visible loading states. Visits and credits keep the current screen available until the requested view is ready, and a response that arrives after a guest chooses another destination is discarded. Sending a booking request shows progress until the service responds.
+
 ## Required WhatsApp follow-up
 
 The review page tells guests they need to message their hosts on WhatsApp after submitting. A saved request shows the booking reference and an **Open WhatsApp** button. The button opens a message containing the reference. The guest taps **Send** in WhatsApp. Selecting the link reveals **View booking request** in the portal.

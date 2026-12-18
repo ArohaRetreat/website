@@ -2,6 +2,7 @@ import { assertRetreatInventory, assertShellBudget, readMediaManifest, rewriteSt
 import {environmentProfile} from "../functions/environment-profile.mjs";
 const deploymentEnvironment=environmentProfile(process.env.AROHA_ENVIRONMENT||"production");
 const remoteMedia = process.env.AROHA_EMULATORS !== "1";
+import { bookingPortalShell } from "../website/booking-portal-shell.mjs";
 import { welcomeMarkup, natureContent } from "../website/nature-render.mjs";
 import { tourContent } from "../website/field-render.mjs";
 import { build } from "esbuild";
@@ -215,6 +216,7 @@ await copyFile(new URL('website/stay-panel.css',root),new URL('stay-panel.css',a
  await copyFile(new URL('website/booking-concierge.css',root),new URL('booking-concierge.css',assets));
  const path=new URL('book/index.html',dist);let html=await readFile(path,'utf8');
  html=html.replace('/assets/booking.css','/assets/booking-concierge.css').replace('/assets/booking.js','/assets/booking-concierge.js').replace('<div id="toast" role="status" aria-live="polite"></div><dialog id="detail" data-dt-mask></dialog>','').replace('<div class="review-banner">Host-approved reservations · Published visit rates · Published exclusive day rate · No online payment</div>','');
+ html=html.replace('<main class="loading">Opening a little space for you…</main>', () => bookingPortalShell);
  await writeFile(path,html);
 }
 

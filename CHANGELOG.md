@@ -1,3 +1,8 @@
+## Website 0.34.15 — booking portal navigation
+
+- Highlight the active section, add short screen transitions, and show progress while checking availability, opening account sections, and sending requests.
+- Keep all booking navigation controls available on narrow screens.
+
 ## Website 0.34.14 — shared-room check-in
 
 - Review the assigned rooms directly from a blocked check-in. After preparing the room, mark it ready and check in each shared guest on their own booking.
