@@ -1,7 +1,8 @@
-## Website 0.34.15 — booking portal navigation
+## Website 0.34.15 — booking portal navigation and request clarity
 
 - Highlight the active section, add short screen transitions, and show progress while checking availability, opening account sections, and sending requests.
 - Keep all booking navigation controls available on narrow screens.
+- Explain temporary room holds and host approval in the homepage booking FAQ.
 
 ## Website 0.34.14 — shared-room check-in
 

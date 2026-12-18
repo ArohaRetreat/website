@@ -35,7 +35,18 @@ function section(c,s) {
  }[s.id]?.()||"";
  return `<section id="${s.id}" class="section section-${s.id}">${heading(s)}${body}</section>`;
 }
-export function renderSite(c) { return renderFieldSite(c,{esc,lines,picture,money}); }
+const oldBookingFaq = "No. Send an enquiry and the hosts will personally confirm the details and availability. There is no online payment or room hold.";
+const currentBookingFaq = "The hosts confirm your booking after checking availability. Rooms may be held temporarily while they review a request. Your request stays open until the hosts make a decision or you withdraw it.";
+
+export function renderSite(c) {
+  // Published snapshots can still contain the exact original seed. Keep custom CMS wording.
+  const faqs = c.faqs.map((faq) =>
+    faq.question === "Is this an instant booking?" && faq.answer === oldBookingFaq
+      ? { ...faq, answer: currentBookingFaq }
+      : faq,
+  );
+  return renderFieldSite({ ...c, faqs }, { esc, lines, picture, money });
+}
 export function renderLegacySite(c) {
  const hasJourney=c.sections.some(s=>s.id==="journey"&&s.visible);
  const foreground=c.hero.foregroundImage===undefined?artPath("palm-foreground"):c.hero.foregroundImage;
