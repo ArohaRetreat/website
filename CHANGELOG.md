@@ -1,3 +1,7 @@
+## Website 0.34.16 — current booking prices
+
+- Link Day Visit and Farm Stay cards to current prices in the booking portal. Keep host enquiries for group arrangements.
+
 ## Website 0.34.15 — booking request clarity
 
 - Explain temporary room holds and host approval in the homepage booking FAQ.

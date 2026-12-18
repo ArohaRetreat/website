@@ -38,6 +38,33 @@ export function tourContent(c) {
     : defaultTour;
 }
 const arrow = '<span aria-hidden="true">↗</span>';
+const priorTariffNote = "Starting tariffs. Confirm current prices, inclusions and cottage availability with the hosts. Group visits and special requests are welcome.";
+const tariffNote = "Check current Day Visit and Farm Stay prices in the booking portal. Ask the hosts about group visits and special arrangements.";
+const packageTariffNotes = new Map([
+  ["day", ["Children 5–10: ₹500. Below 5: free when sharing with parents. Group of 10: ₹12,000; each additional guest ₹1,500. No overnight room.", "Enter your dates and your group’s ages in the booking portal for current Day Visit prices. Ask the hosts about group arrangements."]],
+  ["stay", ["Mountain visit optional at extra cost. Children 5–10: ₹1,500 per night. Below 5: free when sharing with parents. Group of 10: ₹30,000 for 1 night / 2 days; each additional guest ₹2,500.", "Enter your dates and group size in the booking portal to compare rooms and prices. Ask the hosts about group arrangements or a mountain visit."]],
+]);
+
+function renderPackage(item, index, { esc, money, arrow }) {
+  const comingSoon = packageAvailability(item) === "coming-soon";
+  const bookingNotes = comingSoon ? undefined : packageTariffNotes.get(item.id);
+  const note = bookingNotes && item.note === bookingNotes[0] ? bookingNotes[1] : item.note;
+  const price = bookingNotes
+    ? `<a class="field-text-link" href="/book/" aria-label="Check dates and prices for ${esc(item.name)}">Check dates and prices ${arrow}</a>`
+    : `<div class="field-price"><strong>${money(item.price)}</strong><span>${esc(item.unit)}<br>starting from</span></div>`;
+  const enquiry = comingSoon
+    ? `<button class="button" data-coming-soon="${esc(item.id)}">Ask about this retreat ${arrow}</button>`
+    : `<button class="button" data-enquire="${esc(item.id)}">Enquire about this visit ${arrow}</button>`;
+  return `<article>
+    <p class="eyebrow">0${index + 1} / ${esc(item.subtitle)}</p>
+    <div class="package-title"><h3>${esc(item.name)}</h3>${comingSoon ? '<span class="package-coming-soon">Coming soon</span>' : ""}</div>
+    <p>${esc(item.description)}</p>${price}
+    <ul>${item.inclusions.map((inclusion) => `<li>${esc(inclusion)}</li>`).join("")}</ul>
+    <details><summary>Children &amp; group visits <span aria-hidden="true">+</span></summary><p>${esc(note)}</p></details>
+    ${enquiry}
+  </article>`;
+}
+
 export function renderFieldSite(c, { esc, lines, picture, money }) {
   const tour = tourContent(c),
     hero = c.hero,
@@ -67,7 +94,10 @@ export function renderFieldSite(c, { esc, lines, picture, money }) {
     experiences: () =>
       `<section class="field-section field-experiences" id="experiences">${title("experiences")}<div class="field-experience-layout"><div class="field-experience-photo">${picture("/assets/retreat/DSC_3823.webp", "Oxen and a bullock cart at Aroha")}<span>${esc(c.brand.tagline)}</span></div><div class="field-experience-list">${c.experiences.map((x, i) => `<details ${i === 0 ? "open" : ""} name="field-experiences"><summary><span class="field-number">0${i + 1}</span><h3>${esc(x.name)}</h3><span aria-hidden="true">+</span></summary><p>${esc(x.description)}</p></details>`).join("")}</div></div></section>`,
     packages: () =>
-      `<section class="field-section field-packages" id="packages">${botanicalDivider("water")}${title("packages")}<div class="field-package-grid">${c.packages.map((p, i) => `<article><p class="eyebrow">0${i + 1} / ${esc(p.subtitle)}</p><div class="package-title"><h3>${esc(p.name)}</h3>${packageAvailability(p) === "coming-soon" ? '<span class="package-coming-soon">Coming soon</span>' : ""}</div><p>${esc(p.description)}</p><div class="field-price"><strong>${money(p.price)}</strong><span>${esc(p.unit)}<br>starting from</span></div><ul>${p.inclusions.map((s) => `<li>${esc(s)}</li>`).join("")}</ul><details><summary>Children & group visits <span aria-hidden="true">+</span></summary><p>${esc(p.note)}</p></details>${packageAvailability(p) === "coming-soon" ? `<button class="button" data-coming-soon="${esc(p.id)}">Ask about this retreat ${arrow}</button>` : `<button class="button" data-enquire="${esc(p.id)}">Enquire about this visit ${arrow}</button>`}</article>`).join("")}</div><p class="field-price-note">${esc(c.visit.priceNote)}</p></section>`,
+      `<section class="field-section field-packages" id="packages">${botanicalDivider("water")}${title("packages")}
+        <div class="field-package-grid">${c.packages.map((item, index) => renderPackage(item, index, { esc, money, arrow })).join("")}</div>
+        <p class="field-price-note">${esc(c.visit.priceNote === priorTariffNote ? tariffNote : c.visit.priceNote)}</p>
+      </section>`,
     gallery: () =>
       `<section class="field-section field-journal" id="gallery">${title("gallery")}${renderAlbum(tour, { esc, picture })}</section>`,
     visit: () =>
