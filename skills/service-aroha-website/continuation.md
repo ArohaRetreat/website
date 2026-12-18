@@ -1,3 +1,7 @@
+## Homepage booking request FAQ — 0.34.15
+
+The public booking FAQ follows the [request and hold policy](../../docs/booking-products-contract.md#pending-request-and-hold-policy). The homepage renderer corrects only the exact legacy seed inside stored publications. Host-written answers and the stored CMS data remain intact. Verify first paint and hydrated content with the served revision.
+
 ## Homepage booking calendar · issue #203
 
 Website 0.34.6 leaves out-of-month cells blank in the homepage stay picker. The shared range picker still aligns weekdays, supports month navigation and carries cross-month stays into the booking portal. This is a Hosting release.

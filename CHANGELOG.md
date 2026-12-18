@@ -1,3 +1,7 @@
+## Website 0.34.15 — booking request clarity
+
+- Explain temporary room holds and host approval in the homepage booking FAQ.
+
 ## Website 0.34.14 — shared-room check-in
 
 - Review the assigned rooms directly from a blocked check-in. After preparing the room, mark it ready and check in each shared guest on their own booking.
