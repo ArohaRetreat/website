@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <title>Hrudhi AI interaction preview · Aroha Retreat</title>
+  <link rel="stylesheet" href="./preview.css">
+  <script type="module" src="./preview.mjs"></script>
+</head>
+<body>
+  <header>
+    <a href="https://aroha-retreat-preprod.web.app/" class="brand">Aroha Retreat</a>
+    <nav aria-label="Preview pages">
+      <a href="#home" aria-current="page">Home</a>
+      <a href="#map">Living Map</a>
+    </nav>
+    <button type="button" data-open>Chat with Hrudhi</button>
+  </header>
+  <main>
+    <div class="intro">
+      <p class="tag">Interaction preview</p>
+      <h1>Plan a visit to Aroha</h1>
+      <p class="intro-text">Ask about stays, day visits, places on the farm or how to reach the hosts.</p>
+      <a class="primary-link" href="https://aroha-retreat-preprod.web.app/book/">Check dates and prices</a>
+    </div>
+    <img src="../../website/assets/retreat/hrudhi-guide-v1.webp" alt="" width="480" height="480">
+  </main>
+  <aside aria-label="Preview settings">
+    <label for="scenario">Response scenario</label>
+    <select id="scenario">
+      <option value="ready">Available</option>
+      <option value="slow">Slow response</option>
+      <option value="unavailable">Unavailable</option>
+    </select>
+  </aside>
+  <dialog aria-labelledby="chat-title">
+    <div class="dialog-header">
+      <div><h2 id="chat-title" tabindex="-1">Chat with Hrudhi</h2><p>Ask about Aroha Retreat in English.</p></div>
+      <button type="button" data-close aria-label="Close chat">✕</button>
+    </div>
+    <div class="messages">
+      <p class="reply">Hello, I’m Hrudhi. What would you like to know about your visit?</p>
+      <div class="suggestions" aria-label="Suggested questions"></div>
+      <div class="transcript" role="log" aria-label="Conversation" aria-live="polite"></div>
+      <p data-status role="status"></p>
+    </div>
+    <form>
+      <label for="question">Your question</label>
+      <div class="compose"><input id="question" name="question" maxlength="500" required autocomplete="off"><button type="submit">Send</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
