@@ -1,8 +1,10 @@
-## Website 0.35.0 — public discovery and Day Visit
+## Website 0.35.0 — Day Visit and public discovery
 
-- Add a Day Visit guide with current booking links, the standard meal inclusions, and directions from the homepage and Living Map menu.
-- Update homepage and Living Map search and social previews. Add lodging structured data to the homepage.
-- Show an Aroha recovery page for missing public addresses while retaining HTTP 404.
+- Add a Day Visit guide with vegetarian breakfast and lunch, current booking prices, a WhatsApp enquiry link, and directions to Hrudhi Farms.
+- Link the homepage and Living Map menu to the guide. Send guests to the booking portal for current Day Visit and Farm Stay prices, including the pricing link update first verified in 0.34.16.
+- Update homepage and Living Map search and social previews. Add lodging structured data to the homepage and include the guide in the production sitemap.
+- Give visitors a branded recovery page with links to the homepage, Living Map, and booking portal when a public address returns HTTP 404.
+- Update the product handbook and Host Studio guide with Day Visit planning and where hosts manage prices.
 
 ## Website 0.34.16 — current booking prices
 
