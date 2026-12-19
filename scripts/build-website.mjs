@@ -13,6 +13,7 @@ import { verifyNaturaAssets } from "./natura-assets.mjs";
 import { fileURLToPath } from "node:url";
 import { mkdir, cp, readFile, writeFile, copyFile, rm } from "node:fs/promises";
 import { renderSite, esc } from "../website/render.mjs";
+import { livingMapSeo, lodgingMarkup, publicPageHead, renderDayVisitPage, renderNotFoundPage } from "../website/public-site-pages.mjs";
 import {
   validateContent,
   validateTour,
@@ -91,6 +92,7 @@ for (const file of [
   "arrival.css",
   "collections.css",
   "map.css",
+  "visit-pages.css",
   "footer.css",
   "navigation.css",
   "page-transitions.css",
@@ -180,9 +182,12 @@ const transitionBoot = await build({
 const transitionHead = `<link rel="stylesheet" href="/assets/page-transitions.css"><script>${transitionBoot.outputFiles[0].text}</script>`;
 await writeFile(
   new URL("index.html", dist),
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#163e2d"><meta name="description" content="${esc(content.seo.description)}"><link rel="canonical" href="${PUBLIC_ORIGIN}/"><meta property="og:url" content="${PUBLIC_ORIGIN}/"><meta property="og:title" content="${esc(content.seo.title)}"><meta property="og:description" content="${esc(content.seo.description)}"><meta property="og:image" content="${PUBLIC_ORIGIN}${esc(content.hero.image)}"><title>${esc(content.seo.title)}</title>${rumHead}${transitionHead}<script type="module" src="/assets/site.js" blocking="render"></script><link rel="icon" data-brand-favicon href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/Lora.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/field.css"><link rel="stylesheet" href="/assets/hrudhi-gate.css"><link rel="stylesheet" href="/assets/living.css"><link rel="stylesheet" href="/assets/arrival.css"><link rel="stylesheet" href="/assets/collections.css"><link rel="stylesheet" href="/assets/footer.css"><link rel="stylesheet" href="/assets/navigation.css"><link rel="stylesheet" href="/assets/sunset.css"><link rel="stylesheet" href="/assets/guest-experience.css"><link rel="stylesheet" href="/assets/hrudhi-guide.css"><link rel="preload" href="/assets/fonts/Allura.woff2" as="font" type="font/woff2" crossorigin></head><body>${welcomeMarkup(content, natureContent(tourContent(content)), esc)}<div id="site">${renderSite(content)}</div><noscript><style>#aroha-welcome{display:none!important}.public-menu-toggle{display:none}.public-header .public-quick-links{display:flex;flex-wrap:wrap}.public-header{height:auto;flex-wrap:wrap}</style><p style="padding:20px">Interactive details require JavaScript. Call <a href="tel:+${content.visit.phone}">+${content.visit.phone}</a> to plan your visit.</p></noscript></body></html>`,
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#163e2d">${publicPageHead("/", content.seo, content.hero.image)}${lodgingMarkup(content)}${rumHead}${transitionHead}<script type="module" src="/assets/site.js" blocking="render"></script><link rel="icon" data-brand-favicon href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/Lora.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/field.css"><link rel="stylesheet" href="/assets/hrudhi-gate.css"><link rel="stylesheet" href="/assets/living.css"><link rel="stylesheet" href="/assets/arrival.css"><link rel="stylesheet" href="/assets/collections.css"><link rel="stylesheet" href="/assets/footer.css"><link rel="stylesheet" href="/assets/navigation.css"><link rel="stylesheet" href="/assets/sunset.css"><link rel="stylesheet" href="/assets/guest-experience.css"><link rel="stylesheet" href="/assets/hrudhi-guide.css"><link rel="preload" href="/assets/fonts/Allura.woff2" as="font" type="font/woff2" crossorigin></head><body>${welcomeMarkup(content, natureContent(tourContent(content)), esc)}<div id="site">${renderSite(content)}</div><noscript><style>#aroha-welcome{display:none!important}.public-menu-toggle{display:none}.public-header .public-quick-links{display:flex;flex-wrap:wrap}.public-header{height:auto;flex-wrap:wrap}</style><p style="padding:20px">Interactive details require JavaScript. Call <a href="tel:+${content.visit.phone}">+${content.visit.phone}</a> to plan your visit.</p></noscript></body></html>`,
 );
-await writeFile(new URL("map/index.html", dist), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#163e2d"><title>The Living Map — Aroha Retreat</title>${rumHead}${transitionHead}<script type="module" src="/assets/map.js" blocking="render"></script><meta name="description" content="Explore an illustrated farm route and eleven connected places at Aroha Retreat. Explore real farm films and the stories behind your stay."><link rel="canonical" href="${PUBLIC_ORIGIN}/map/"><meta property="og:url" content="${PUBLIC_ORIGIN}/map/"><meta property="og:title" content="The Living Map — Aroha Retreat"><meta property="og:image" content="${PUBLIC_ORIGIN}/assets/retreat/living-tree-v1.webp"><link rel="icon" data-brand-favicon href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/Lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Allura.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/map.css"><link rel="stylesheet" href="/assets/footer.css"><link rel="stylesheet" href="/assets/navigation.css"><link rel="stylesheet" href="/assets/sunset.css"><link rel="stylesheet" href="/assets/guest-experience.css"><link rel="stylesheet" href="/assets/hrudhi-guide.css"></head><body><div id="living-map">${renderMap(content)}</div><noscript><style>.map-tools,.public-menu-toggle{display:none}.public-header .public-quick-links{display:flex;flex-wrap:wrap}.public-header{height:auto;flex-wrap:wrap}.map-scene{position:relative;height:400px;min-height:0;background:#1c2c1f}.physical-map{opacity:1;visibility:visible}.farm-map-plane{left:50%;width:380px;transform:translate(-50%,-50%)}.tree-camera,.farm-marker{display:none}.map-narrative{margin:0 auto;max-width:850px;width:auto;pointer-events:auto}.map-introduction,.map-chapter,.map-stories-heading,.map-ending{width:auto;max-width:none;margin:0;padding:35px;background:#fffdf8;border:0;box-shadow:none;min-height:0}.map-descent{display:none}</style></noscript></body></html>`);
+await writeFile(new URL("map/index.html", dist), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#163e2d">${publicPageHead("/map/", livingMapSeo, "/assets/retreat/living-tree-v1.webp")}${rumHead}${transitionHead}<script type="module" src="/assets/map.js" blocking="render"></script><link rel="icon" data-brand-favicon href="/assets/brand/favicon.svg" type="image/svg+xml"><link rel="preload" href="/assets/fonts/Lora.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="/assets/fonts/Allura.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="/assets/site.css"><link rel="stylesheet" href="/assets/map.css"><link rel="stylesheet" href="/assets/footer.css"><link rel="stylesheet" href="/assets/navigation.css"><link rel="stylesheet" href="/assets/sunset.css"><link rel="stylesheet" href="/assets/guest-experience.css"><link rel="stylesheet" href="/assets/hrudhi-guide.css"></head><body><div id="living-map">${renderMap(content)}</div><noscript><style>.map-tools,.public-menu-toggle{display:none}.public-header .public-quick-links{display:flex;flex-wrap:wrap}.public-header{height:auto;flex-wrap:wrap}.map-scene{position:relative;height:400px;min-height:0;background:#1c2c1f}.physical-map{opacity:1;visibility:visible}.farm-map-plane{left:50%;width:380px;transform:translate(-50%,-50%)}.tree-camera,.farm-marker{display:none}.map-narrative{margin:0 auto;max-width:850px;width:auto;pointer-events:auto}.map-introduction,.map-chapter,.map-stories-heading,.map-ending{width:auto;max-width:none;margin:0;padding:35px;background:#fffdf8;border:0;box-shadow:none;min-height:0}.map-descent{display:none}</style></noscript></body></html>`);
+await mkdir(new URL("day-visit/", dist), { recursive: true });
+await writeFile(new URL("day-visit/index.html", dist), renderDayVisitPage(content, transitionHead));
+await writeFile(new URL("404.html", dist), renderNotFoundPage(content));
 // Optional public RUM tag is configured independently; no ingestion credential belongs here.
 await writeFile(
   new URL("website-release.json", dist),
@@ -197,6 +202,7 @@ await writeFile(
     admin: "/admin/",
     design: "/design/",
     map: "/map/",
+    dayVisit: "/day-visit/",
   }),
 );
 await writeFile(
@@ -205,7 +211,7 @@ await writeFile(
 );
 console.log(deploymentEnvironment.preprod ? "Built isolated pre-production Aroha frontend." : "Built independent Aroha website and host studio. Compose a pinned Natura export before shared Hosting deployment.");
 
-await writeFile(new URL("sitemap.xml", dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${PUBLIC_ORIGIN}/</loc></url><url><loc>${PUBLIC_ORIGIN}/map/</loc></url></urlset>`);
+await writeFile(new URL("sitemap.xml", dist), `<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${PUBLIC_ORIGIN}/</loc></url><url><loc>${PUBLIC_ORIGIN}/map/</loc></url><url><loc>${PUBLIC_ORIGIN}/day-visit/</loc></url></urlset>`);
 
 // Reuse the public IST clock without installing public-page transitions or analytics.
 const bookingAtmosphereBoot = await build({stdin:{contents:"import {startAtmosphereClock} from './website/atmosphere.mjs';startAtmosphereClock();",resolveDir:root.pathname},bundle:true,format:"iife",minify:true,write:false,target:["es2022"]});
@@ -244,8 +250,9 @@ for(const file of ['admin/index.html','admin/modules/website/index.html','admin/
 }
 if(deploymentEnvironment.preprod){
   const banner='<aside role="status" class="preprod-banner">PRE-PRODUCTION · Test bookings and test emails · No real reservation or payment</aside>';
-  for(const file of ['index.html','map/index.html','book/index.html','admin/index.html','admin/modules/website/index.html','admin/modules/bookings/index.html']){
-    const p=new URL(file,dist),publicPage=['index.html','map/index.html'].includes(file);
+  const publicPages = ['index.html','map/index.html','day-visit/index.html'];
+  for(const file of [...publicPages,'book/index.html','admin/index.html','admin/modules/website/index.html','admin/modules/bookings/index.html']){
+    const p=new URL(file,dist),publicPage=publicPages.includes(file);
     let html=await readFile(p,'utf8');
     const status=publicPage?'<aside role="status" class="preprod-banner">PRE-PRODUCTION · TEST ONLY · No real reservations</aside>':banner;
     const publicStyle=publicPage?'.preprod-banner{position:fixed;left:0;right:0;bottom:0;padding:6px 16px;font-size:12px;pointer-events:none}':'';

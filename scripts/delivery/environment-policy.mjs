@@ -46,7 +46,8 @@ export function compatibleBookingApi(websiteVersion, apiVersion) {
   if(Number(website[1])===31)return !!api&&Number(api[1])===16;
   if(Number(website[1])===30)return !!api&&[15,16].includes(Number(api[1]));
   if(Number(website[1])===29)return !!api&&[14,15].includes(Number(api[1]));
-  if(Number(website[1])>34)return false;
+  if(Number(website[1])===35)return !!api&&Number(api[1])===19&&Number(api[2])>=6;
+  if(Number(website[1])>35)return false;
   if([27,28].includes(Number(website[1])))return !!api&&Number(api[1])===13;
   if(Number(website[1])===26)return !!api&&[12,13].includes(Number(api[1]));
   // External API 0.10/0.11/0.12 retain the existing booking wire contract.
