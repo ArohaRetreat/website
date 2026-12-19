@@ -94,7 +94,7 @@ export function renderDayVisitPage(content, transitionHead = "") {
           <a class="visit-link" href="tel:+${esc(phone)}">Call ${esc(displayPhone(phone))}</a>
         </div>
       </div>
-      ${picture(dayVisitImage, "Oxen and a bullock cart at Aroha Retreat", "visit-photo", true)}
+      ${picture(dayVisitImage, "Oxen beside a haystack at Hrudhi Farms", "visit-photo", true)}
     </section>
     <div class="visit-columns">
       <section aria-labelledby="included"><h2 id="included">What’s included</h2>
