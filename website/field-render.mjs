@@ -62,6 +62,7 @@ function renderPackage(item, index, { esc, money, arrow }) {
     <ul>${item.inclusions.map((inclusion) => `<li>${esc(inclusion)}</li>`).join("")}</ul>
     <details><summary>Children &amp; group visits <span aria-hidden="true">+</span></summary><p>${esc(note)}</p></details>
     ${enquiry}
+    ${item.id === "day" ? `<a class="field-text-link" href="/day-visit/">Explore the Day Visit ${arrow}</a>` : ""}
   </article>`;
 }
 

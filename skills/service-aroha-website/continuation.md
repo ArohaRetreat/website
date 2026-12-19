@@ -1,3 +1,7 @@
+## Public discovery and Day Visit — 0.35.0 (#236)
+
+The public Hosting build serves `/day-visit/` and a root `404.html`. The Day Visit guide uses native links and the existing booking price source. The [booking contract](../../docs/booking-products-contract.md) defines standard breakfast and lunch. Ask hosts about meal times, extras, arrival and group arrangements. The homepage applies the updated defaults to exact legacy CMS wording and preserves host overrides. Public metadata and the lodging script originate in the build seed. Verify both builds, live Hosting route status and canonical metadata, Day Visit discovery and quote handoff, and mobile/desktop reading. Production uses the independent approved promotion and the pinned Natura composition.
+
 ## Homepage booking tariffs — 0.34.16
 
 Day Visit and Farm Stay cards link to the booking portal for current pricing under the [booking products contract](../../docs/booking-products-contract.md). Exact outdated tariff text in the old CMS seed is replaced in the homepage renderer. Custom published copy, group enquiries and the booking rate settings remain under their existing owners. No new homepage API reads are introduced.

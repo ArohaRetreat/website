@@ -51,3 +51,7 @@ Book a stay remains in the full Menu; its registry quickLink:false omits it from
 ## Contextual header — 0.17.2
 
 Header geometry remains fixed. Existing public scroll paint loops set is-transparent within24px of the top. The homepage also clears the forest surface while the full84/96px header band sits inside the immersive #journey; the botanical story stays solid. On exiting the journey or returning through other content the header becomes green. No blur or divider in transparent mode; white logo/actions retain the photograph’s existing shade. Sunset uses the same rule. Reduced-motion/simple tour and map Reading View keep a solid header over readable text. Controllers recompute at startup, scroll, resize and restoration; visibility return refreshes the homepage geometry. No-JS retains the solid default.
+
+## Day Visit and missing public pages — 0.35.0
+
+The homepage Day Visit card and full public menu link to `/day-visit/`. The guide and the branded 404 use ordinary links and the shared Aroha logo and fonts, including with scripts disabled. The guide links to `/book/` for live prices, `/map/` for the farm layout and the hosts for group arrangements. It has its own canonical and social metadata and appears in the production sitemap. The 404 provides recovery links without rewriting the missing address or changing existing private and design route handling.

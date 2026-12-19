@@ -1,3 +1,9 @@
+## Website 0.35.0 — public discovery and Day Visit
+
+- Add a Day Visit guide with current booking links, the standard meal inclusions, and directions from the homepage and Living Map menu.
+- Update homepage and Living Map search and social previews. Add lodging structured data to the homepage.
+- Show an Aroha recovery page for missing public addresses while retaining HTTP 404.
+
 ## Website 0.34.16 — current booking prices
 
 - Link Day Visit and Farm Stay cards to current prices in the booking portal. Keep host enquiries for group arrangements.

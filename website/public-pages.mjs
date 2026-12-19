@@ -11,4 +11,10 @@ export const PUBLIC_PAGES = Object.freeze([
     label: "The Living Map",
     description: "Follow the paths. Discover the stories.",
   },
+  {
+    href: "/day-visit/",
+    label: "Day Visit",
+    description: "Vegetarian meals and a day outdoors on the farm.",
+    quickLink: false,
+  },
 ]);

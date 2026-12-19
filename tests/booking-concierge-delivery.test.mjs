@@ -102,3 +102,29 @@ test("a stale concierge entry fails exact-source verification", async () => {
     await f.close();
   }
 });
+
+
+test("Day Visit release verifies its route and rejects soft or unbranded 404s", async () => {
+  const f = await fixture();
+  try {
+    f.expected.dayVisit = "/day-visit/";
+    const branded = "Aroha branded recovery";
+    await writeFile(join(f.root, "dist/404.html"), branded);
+    let status = 404;
+    let body = branded;
+    const fetchImpl = (url) => new URL(url).pathname === "/hosting-verification-missing-page/"
+      ? new Response(body, { status })
+      : f.fetchImpl(url);
+    const verify = () => verifyLive(f.root, f.expected, { fetchImpl, includeDesign: false });
+    const verification = await verify();
+    assert.ok(verification.checks.some((check) => check.path === "/day-visit/" && check.status === 200));
+    assert.ok(verification.checks.some((check) => check.status === 404));
+    status = 200;
+    await assert.rejects(verify(), /LIVE_NOT_FOUND_STATUS_MISMATCH/);
+    status = 404;
+    body = "Default Firebase missing page";
+    await assert.rejects(verify(), /LIVE_NOT_FOUND_CONTENT_MISMATCH/);
+  } finally {
+    await f.close();
+  }
+});

@@ -59,6 +59,7 @@ export async function verifyLive(
     "/assets/sunset.css",
     "/assets/footer.css",
   ];
+  if (expected.dayVisit) paths.push(expected.dayVisit, "/assets/visit-pages.css", "/sitemap.xml");
   if (naturaLayout) paths.push("/hosting-composition.json", ...naturaLayout.shell
     .filter(file => file.path !== "/design/index.html").map(file => file.path));
   const bookingDocument = await readFile(
@@ -99,6 +100,20 @@ export async function verifyLive(
   const batch = offloaded ? 8 : 1;
   for (let i = 0; i < livePaths.length; i += batch) {
     checks.push(...await Promise.all(livePaths.slice(i, i + batch).map(verifyFile)));
+  }
+  if (expected.dayVisit) {
+    const path = "/hosting-verification-missing-page/";
+    const response = await fetchImpl(origin + path, {
+      headers: { "Cache-Control": "no-cache" },
+      redirect: "manual",
+      signal: AbortSignal.timeout(15000),
+    });
+    if (response.status !== 404) throw Error("LIVE_NOT_FOUND_STATUS_MISMATCH");
+    const actual = Buffer.from(await response.arrayBuffer());
+    const local = await readFile(root + directory + "/404.html");
+    if (sha(actual) !== sha(local)) throw Error("LIVE_NOT_FOUND_CONTENT_MISMATCH");
+    checkedBytes += actual.length;
+    checks.push({ path, status: response.status, sha256: sha(actual) });
   }
   const release = JSON.parse(
     await readFile(root + directory + "/website-release.json", "utf8"),
