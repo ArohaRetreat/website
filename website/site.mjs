@@ -13,6 +13,7 @@ import { createAlbum } from "./album.mjs";
 import { startWelcome } from "./welcome.mjs";
 import { natureContent } from "./nature-render.mjs";
 import initial from "./content.json";
+import { publicSiteContent } from "./public-content.mjs";
 import { renderSite, esc, picture, money } from "./render.mjs";
 import { tourContent, renderFarmMap } from "./field-render.mjs";
 import { createFieldJourney } from "./field-journey.mjs";
@@ -65,9 +66,10 @@ function render() {
   document.body.classList.toggle("simple", simple || !content.theme.motion);
   document.documentElement.dataset.routeMotion = simple || !content.theme.motion || motion.matches ? "off" : "on";
   document.title = content.seo.title;
-  document
-    .querySelector('meta[name="description"]')
-    ?.setAttribute("content", content.seo.description);
+  for (const name of ['meta[name="description"]', 'meta[property="og:description"]']) {
+    document.querySelector(name)?.setAttribute("content", content.seo.description);
+  }
+  document.querySelector('meta[property="og:title"]')?.setAttribute("content", content.seo.title);
   if (preview) {
     const banner = document.createElement("div");
     banner.className = "preview-banner";
@@ -324,7 +326,7 @@ if (preview)
     )
       return;
     try {
-      content = validateContent(e.data.content);
+      content = publicSiteContent(validateContent(e.data.content));
       render();
     } catch {
       reportError("INVALID_PREVIEW");
@@ -346,7 +348,7 @@ async function watchContent() {
   unsubscribe = subscribeSite(
     (data) => {
       try {
-        const next = validateContent(data.content);
+        const next = publicSiteContent(validateContent(data.content));
         if (JSON.stringify(next) === JSON.stringify(content)) {
           pendingContent = null;
           return;
