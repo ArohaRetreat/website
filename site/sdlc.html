@@ -1,7 +1,7 @@
 <section class="delivery-hero" aria-labelledby="sdlc-title">
   <div>
     <h1 id="sdlc-title">Software delivery lifecycle</h1>
-    <p>Follow a feature or bug from the GitHub Project to release. See where Firebase, Resend and Dynatrace fit along the way.</p>
+    <p>Follow a feature or bug from the GitHub Project to release. See how hosting, email and monitoring fit along the way.</p>
     <a class="button light-button" href="https://github.com/orgs/ArohaRetreat/projects/1">Open the GitHub Project <span aria-hidden="true">↗</span></a>
   </div>
   <nav class="delivery-nav" aria-label="On this page">
@@ -53,7 +53,7 @@
 <section class="delivery-section" id="bug-workflow" aria-labelledby="bug-title">
   <div class="section-heading">
     <h2 id="bug-title">Bug workflow</h2>
-    <p>Example: a website integration run passed in GitHub, but its report was missing in Dynatrace.</p>
+    <p>Example: a website integration run passed in GitHub, but its report was missing from the monitoring service.</p>
   </div>
   <ol class="workflow-timeline" role="list" aria-label="Bug from triage through verification and recovery">
     <li class="workflow-phase">
@@ -76,7 +76,7 @@
       <h3>Recover and verify</h3>
       <ol class="workflow-nodes" role="list">
         <li class="workflow-node"><strong>7. Apply the recovery</strong><p>Deploy an app fix through its Hosting or backend release gates. For the observer, replay the original CI run and attempt using the retained report.</p></li>
-        <li class="workflow-node workflow-gate"><strong>8. Verify the outcome</strong><p>For an app release, check the live revision and repeat the failing action. For reporting, match the receipt and find the expected suites in Dynatrace.</p></li>
+        <li class="workflow-node workflow-gate"><strong>8. Verify the outcome</strong><p>For an app release, check the live revision and repeat the failing action. For reporting, match the receipt and find the expected suites in monitoring.</p></li>
         <li class="workflow-node workflow-result"><strong>9. Close with evidence</strong><p>Record fix, run and live-check links. Public notes follow verified releases. Reopen if the failure returns.</p></li>
       </ol>
     </li>
@@ -113,7 +113,7 @@
       <ul class="verification-list">
         <li>Check the provider release ID, live version and commit. Compare selected HTML, scripts, styles and media with the expected build.</li>
         <li>Verify protected-route denial and the other environment’s release. Run the authorized acceptance checks in the target environment.</li>
-        <li>Keep the deployment and live-check receipts. Verify the Dynatrace events and deployment marker separately.</li>
+        <li>Keep the deployment and live-check receipts. Verify the monitoring events and deployment marker separately.</li>
       </ul>
     </article>
   </div>
@@ -221,7 +221,7 @@
       <ol class="lane-flow">
         <li><strong>GitHub Actions</strong><span>Workflow, job and step outcomes plus runner test reports</span></li>
         <li><strong>Delivery observer</strong><span>Reads approved runs and structured reports. Keeps the original run ID, attempt, commit and test outcome.</span></li>
-        <li><strong>Dynatrace</strong><span>Stores delivery events and OpenTelemetry spans, outcome counts, durations and sanitized logs.</span></li>
+        <li><strong>Monitoring service</strong><span>Stores delivery events and OpenTelemetry spans, outcome counts, durations and sanitized logs.</span></li>
       </ol>
     </article>
     <article class="delivery-lane">
@@ -229,7 +229,7 @@
       <ol class="lane-flow">
         <li><strong>Firebase Hosting</strong><span>Provider release ID, website version, commit and environment</span></li>
         <li><strong>Live probes</strong><span>Confirm the release files and check protected-route denial</span></li>
-        <li><strong>Delivery receipts</strong><span>Record deployment and verification outcomes and report a Dynatrace deployment marker for confirmed releases.</span></li>
+        <li><strong>Delivery receipts</strong><span>Record deployment and verification outcomes and report a deployment marker for confirmed releases.</span></li>
       </ol>
     </article>
     <article class="delivery-lane">
@@ -237,7 +237,7 @@
       <ol class="lane-flow">
         <li><strong>Browser, API and MCP</strong><span>Collect browser experience after consent. Measure API requests and MCP tool attempts.</span></li>
         <li><strong>Instrumented signals</strong><span>Measure latency and error rates. Use trace context and request IDs to investigate individual requests.</span></li>
-        <li><strong>Export and inspect</strong><span>Browser RUM and configured API exports reach Dynatrace. MCP sends OTLP to the operator’s configured endpoint.</span></li>
+        <li><strong>Export and inspect</strong><span>Browser RUM and configured API exports reach the monitoring service. MCP sends OTLP to the operator’s configured endpoint.</span></li>
       </ol>
     </article>
   </div>

@@ -55,7 +55,7 @@ const guides = [
   { id: "technical", title: "Technical guide", path: "handbook/technical/", description: "Understand the website, Firebase, Resend, REST API and MCP.", icon: "tools" },
   { id: "settings", title: "Settings reference", path: "handbook/settings/", description: "Find guest, host and integration settings and see who can change them.", icon: "check" },
   { id: "sdlc", title: "SDLC guide", path: "sdlc/", description: "Follow a feature or bug from intake through live verification.", icon: "compass" },
-  { id: "pipeline", title: "CI/CD pipeline", path: "handbook/pipeline/", description: "See what runs in CI, what deploys and what Dynatrace observes.", icon: "tag" },
+  { id: "pipeline", title: "CI/CD pipeline", path: "handbook/pipeline/", description: "See what runs in CI, what deploys and which delivery signals are recorded.", icon: "tag" },
 ];
 
 function handbookNav(current, prefix) {
@@ -184,7 +184,7 @@ function roadmap() {
             <ol class="stages">
               ${chat.stages.map(([label, detail, number]) => `<li><strong>${issue(label, number)}</strong><p>${escape(detail)}</p></li>`).join("")}
             </ol>
-            <p class="follow-up">Arize evaluation follows Dynatrace acceptance. ${issue("Follow-up", chat.followUp)}</p>
+            <p class="follow-up">Arize evaluation follows telemetry verification. ${issue("Follow-up", chat.followUp)}</p>
           </article>
           <a class="current-release" href="./releases/#${releaseAnchor(production)}">
             <span class="release-symbol">${symbol("tag")}</span>
