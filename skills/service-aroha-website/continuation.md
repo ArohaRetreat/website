@@ -1,3 +1,7 @@
+## Public analytics wording — 0.35.1 (#239)
+
+Keep the consent banner, preference dialog, monitoring status, booking contact notices and published privacy pages provider-neutral. Explain the purpose and categories of data people can opt into. Keep operational booking contact disclosures and the two independent consent preferences. Verify fresh, accepted and declined choices on the served build and check visible and accessible copy on mobile and desktop.
+
 ## Public discovery and Day Visit — 0.35.0 (#236)
 
 The public Hosting build serves `/day-visit/` and a root `404.html`. The Day Visit guide uses native links and the existing booking price source. The [booking contract](../../docs/booking-products-contract.md) defines standard breakfast and lunch. Ask hosts about meal times, extras, arrival and group arrangements. The homepage applies the updated defaults to exact legacy CMS wording and preserves host overrides. Public metadata and the lodging script originate in the build seed. Verify both builds, live Hosting route status and canonical metadata, Day Visit discovery and quote handoff, and mobile/desktop reading. Production uses the independent approved promotion and the pinned Natura composition.

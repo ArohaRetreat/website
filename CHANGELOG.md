@@ -1,3 +1,7 @@
+## Website 0.35.1 — Clearer analytics and privacy wording
+
+- Explain optional analytics and performance data in plain language in the cookie banner and privacy settings. Use the same wording in booking disclosures and privacy pages.
+
 ## Website 0.35.0 — Day Visit and public discovery
 
 - Add a Day Visit guide with vegetarian breakfast and lunch, current booking prices, a WhatsApp enquiry link, and directions to Hrudhi Farms.

@@ -345,7 +345,7 @@ const emailEnabled = () => state.delivery === "email_enabled";
 const foot = () =>
   `<footer class="guest-footer">${brand(140, 48)}<span>A little time. A little closer to nature.</span><span>Host-approved stays · No online payments</span></footer>`;
 const contactNotice =
-  "Your contact number is used by authorised hosts and included in operational booking events in Dynatrace. Names, private requests and child ages are not sent. Profile edits do not change past booking contact records.";
+  "Your contact number is used by authorised hosts and recorded in operational booking events. Names, private requests and child ages are not sent. Profile edits do not change past booking contact records.";
 function contactFields(value = contactDraft || state.profile || {}) {
   return `<div class="two-fields"><label>Full name<input name="contactName" autocomplete="name" value="${esc(value.name || state.actor?.name || "")}" minlength="2" maxlength="120" required></label><label>Phone number with country code<input name="contactPhone" type="tel" autocomplete="tel" placeholder="+91 98765 43210" value="${esc(value.phone || "")}" maxlength="32" required></label></div><label>Verified Google email<input type="email" value="${esc(state.profile?.email || "")}" readonly autocomplete="email"></label><p class="form-note">${contactNotice}</p>`;
 }

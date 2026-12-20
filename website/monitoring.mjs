@@ -108,10 +108,10 @@ export function monitoringStatus() {
   const state = document.querySelector("script[data-aroha-rum]")?.dataset
     .rumState;
   return state === "loaded"
-    ? "Dynatrace script loaded. Browser or network settings may still block collection."
+    ? "Performance monitoring is ready. Browser or network settings may still block collection."
     : state === "failed"
-      ? "The Dynatrace script could not load. Check browser blocking or network access."
-      : "Loading the Dynatrace monitoring script…";
+      ? "Performance monitoring could not start. Check your browser or network settings."
+      : "Starting performance monitoring…";
 }
 export function reportError(code) {
   try {

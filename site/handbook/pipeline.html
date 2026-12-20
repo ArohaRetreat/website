@@ -17,7 +17,7 @@
 <section class="delivery-section" aria-labelledby="pipeline-evidence-title">
   <h2 id="pipeline-evidence-title">Reporting and public updates</h2>
   <dl class="check-grid guide-grid">
-    <div><dt>Delivery observer</dt><dd>Reads eligible GitHub runs and sanitized test results after CI completes. It sends workflow and test events and OpenTelemetry signals to Dynatrace. Verify tenant records by source run and attempt.</dd></div>
+    <div><dt>Delivery observer</dt><dd>Reads eligible GitHub runs and sanitized test results after CI completes. It sends workflow and test events and OpenTelemetry signals to the monitoring service. Verify monitoring records by source run and attempt.</dd></div>
     <div><dt>GitHub Pages</dt><dd>The workflow checks sprint dates, verified Hosting receipts, npm and live developer docs. It publishes when public content changes. Check the run’s trigger in GitHub Actions to verify whether a scheduled refresh fired.</dd></div>
     <div><dt>MCP and developer docs</dt><dd>Each runs its own source checks. Registry metadata confirms a stable MCP publication. A validated live manifest confirms a docs deployment.</dd></div>
     <div><dt>Backend changes</dt><dd>Functions, rules and index changes have their own release step. When required by a frontend change, verify the compatible backend first.</dd></div>

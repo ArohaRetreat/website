@@ -13,7 +13,7 @@ export function createConsentNotice(root, { show }) {
   notice.setAttribute("popover", "manual");
   notice.setAttribute("role", "region");
   notice.setAttribute("aria-label", "Optional website monitoring");
-  notice.innerHTML = '<button class="consent-dismiss" aria-label="Dismiss monitoring notice">×</button><div><p class="eyebrow">A LITTLE CARE FOR YOUR VISIT</p><h2>Help Aroha grow.</h2><p>Allow optional performance monitoring with Dynatrace and visit analytics with Google Analytics. Your choice does not affect exploring or signing in.</p></div><div class="consent-garden-actions"><button class="button" data-consent-all>Allow both</button><button class="text-link" data-consent-essential>Only essentials</button><button class="text-link" data-consent-choose>Choose settings</button></div>';
+  notice.innerHTML = '<button class="consent-dismiss" aria-label="Dismiss monitoring notice">×</button><div><p class="eyebrow">A LITTLE CARE FOR YOUR VISIT</p><h2>Help Aroha grow.</h2><p>With your permission, we collect data to improve website performance and understand how people use the site. You can explore and sign in with either choice.</p></div><div class="consent-garden-actions"><button class="button" data-consent-all>Allow both</button><button class="text-link" data-consent-essential>Only essentials</button><button class="text-link" data-consent-choose>Choose settings</button></div>';
   root.append(notice);
   let opened = false, disposed = false;
   const observer = new MutationObserver(openWhenReady);

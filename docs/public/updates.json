@@ -36,7 +36,7 @@
     "summary": "A planned English text guide to help website visitors find answers about stays, day visits and the Living Map. The launch date is open.",
     "stages": [
       ["Review the scope", "Agree on public sources, privacy and the operating budget.", 157],
-      ["Verify in pre-prod", "Check answer quality, navigation links and Dynatrace telemetry using synthetic questions.", 162],
+      ["Verify in pre-prod", "Check answer quality, navigation links and telemetry using synthetic questions.", 162],
       ["Decide on public rollout", "Review the pre-prod evidence before opening chat to website visitors.", 162]
     ],
     "followUp": 163
