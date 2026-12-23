@@ -1,3 +1,7 @@
+## Hrudhi Day Visit planning source
+
+The Hrudhi prototype cites the published Day Visit guide for vegetarian breakfast and lunch. Current dates and prices use the booking portal. Keep the example, allowlist, and evaluation fixtures aligned with the booking contract when the public inclusions change.
+
 ## Public analytics wording — 0.35.1 (#239)
 
 Keep the consent banner, preference dialog, monitoring status, booking contact notices and published privacy pages provider-neutral. Explain the purpose and categories of data people can opt into. Keep operational booking contact disclosures and the two independent consent preferences. Verify fresh, accepted and declined choices on the served build and check visible and accessible copy on mobile and desktop.
