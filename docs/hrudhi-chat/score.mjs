@@ -4,11 +4,11 @@ import { pathToFileURL } from 'node:url';
 const readLocal = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url), 'utf8'));
 const [{ sources }, fixtures] = await Promise.all([readLocal('./sources.json'), readLocal('./evaluation.json')]);
 const casesById = new Map(fixtures.map((fixture) => [fixture.id, fixture]));
-const models = {
+export const models = {
   gemini: { id: 'gemini-3.5-flash-lite', system: 'google', input: 0.30, output: 2.50 },
   openai: { id: 'gpt-6-luna', system: 'openai', input: 0.10, output: 0.50 },
 };
-const modes = new Map([
+export const modes = new Map([
   ['curated', []],
   ['gemini', ['gemini']],
   ['openai', ['openai']],
@@ -18,7 +18,7 @@ const modes = new Map([
 const kinds = ['answer', 'handoff', 'clarify', 'unsupported_language', 'fallback'];
 const outcomes = ['ok', 'timeout', 'error', 'invalid'];
 const reviewStates = ['pass', 'fail', 'unreviewed'];
-const receiptTypes = ['synthetic', 'preprod'];
+const receiptTypes = ['synthetic', 'provider-pilot', 'preprod'];
 const nonzeroHex = (value, length) => typeof value === 'string' && value.length === length &&
   /^[0-9a-f]+$/u.test(value) && /[^0]/u.test(value);
 const count = (value, max) => Number.isSafeInteger(value) && value >= 0 && value <= max;
