@@ -1,5 +1,5 @@
 [
-  { "id": "day", "question": "Can I come for the day?", "kind": "answer", "answer": "Yes. A Day Visit includes lunch, high tea, snacks and farm experiences. It ends after evening chai. You can check dates in the booking portal.", "sources": ["packages"], "destination": "book" },
+  { "id": "day", "question": "Can I come for the day?", "kind": "answer", "answer": "Yes. A standard Day Visit includes vegetarian breakfast and lunch. You can check current dates and prices in the booking portal.", "sources": ["day-visit"], "destination": "book" },
   { "id": "stay", "question": "Can we stay overnight?", "kind": "answer", "answer": "Farm Stay is an overnight visit in a private, en-suite room, with meals included. Check the booking portal for rooms, dates and prices for your party.", "sources": ["packages", "cottages"], "destination": "book" },
   { "id": "pool", "question": "Is there a swimming pool?", "kind": "answer", "answer": "The pool is included with every visit package. The hosts can advise on timings and supervision.", "sources": ["pool"], "destination": "pool" },
   { "id": "library", "question": "Where is the library?", "kind": "answer", "answer": "The library is beside the main house. Follow its stop on the Living Map.", "sources": ["library"], "destination": "library" },

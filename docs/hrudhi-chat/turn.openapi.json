@@ -37,13 +37,13 @@
                   "dayVisit": {
                     "value": {
                       "kind": "answer",
-                      "answer": "Day Visit includes lunch, high tea and farm experiences.",
+                      "answer": "A standard Day Visit includes vegetarian breakfast and lunch. Check current dates and prices in the booking portal.",
                       "sourceIds": [
-                        "packages"
+                        "day-visit"
                       ],
                       "destinationIds": [
-                        "packages",
-                        "book"
+                        "book",
+                        "day-visit"
                       ],
                       "sourceRevision": "43",
                       "topic": "packages",
@@ -155,6 +155,7 @@
         "type": "string",
         "enum": [
           "packages",
+          "day-visit",
           "cottages",
           "activities",
           "contact",
@@ -242,6 +243,7 @@
               "type": "string",
               "enum": [
                 "packages",
+                "day-visit",
                 "cottages",
                 "activities",
                 "contact",
