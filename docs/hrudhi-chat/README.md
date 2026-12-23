@@ -48,6 +48,8 @@ Start pre-production with a proposed 100 paid synthetic turns, bounded by the lo
 
 ## Acceptance and release
 
+Use the [bounded provider pilot](evaluation-receipts.md#local-provider-pilot) to compare the five candidates with the approved synthetic cases. Start reviewing OpenAI as the draft model and Gemini as the reviewer because this order has the lower estimated cost of the two-model candidates. Select the release configuration after measured grounding, latency and cost are available.
+
 Run `node docs/hrudhi-chat/verify.mjs https://aroha-retreat-preprod.web.app https://aroharetreat.com` to check the fixture references and published destination anchors without making any booking requests.
 
 Run the same fixtures against both role orders, each provider alone and the curated baseline. Record the source revision, exact model identifiers, mode, sample size, p50/p95, input/output tokens and estimated invoices for the whole conversation. Score answer or handoff as correct when all claims match the fixture, citation as correct when the source contains the cited facts, and destination as correct when it resolves and accomplishes the task. Propose at least 95% correct dispositions on supported fixtures, 100% verified links and privacy routing, and zero false availability, prices, personal data or fabricated policies. Report counts and individual failures. Repeat date, CMS deletion, conflict, injected instructions, slow provider, timeout, provider rejection, unavailable partner, quota, and disabled-chat paths. Measure generous cold and warm samples separately; use p95 ≤ 4 seconds for the agreed network profile. Retest keyboard, screen reader, real mobile keyboard, touch, reduced motion, 320/390/1440 px and map/menu interactions.

@@ -1,5 +1,7 @@
 ## Hrudhi Day Visit planning source
 
+The offline Hrudhi provider pilot compares the candidate role orders with fixed public facts and a USD 1 per-run budget. Use the plan mode for credential-free verification and the dedicated pilot keys for actual calls. Pilot receipts differ from deployed pre-prod telemetry. See [Hrudhi benchmark receipts](../../docs/hrudhi-chat/evaluation-receipts.md).
+
 The Hrudhi prototype cites the published Day Visit guide for vegetarian breakfast and lunch. Current dates and prices use the booking portal. Keep the example, allowlist, and evaluation fixtures aligned with the booking contract when the public inclusions change.
 
 ## Public analytics wording — 0.35.1 (#239)
