@@ -1,3 +1,7 @@
+# Rolling milestones and Pages delivery
+
+The milestone assignment workflow reopens an existing Backlog triage or Dependency maintenance milestone when unassigned work arrives. It creates the milestone only when there is no matching title. Verify changes with isolated GitHub metadata and an on-demand run from the default branch. For Pages workflow upgrades, verify artifact upload on a real Pages publication and check the served public routes.
+
 # Verified CI test reporting
 
 Issue #22 preserves `sh scripts/check.sh` as the foundation entrypoint and its fail-fast checks. With AROHA_TEST_REPORTS=1 it runs the structured unittest result adapter and retains bounded JSONL outcomes for the trusted delivery observer; without the flag the original unittest invocation remains. The entrypoint contract test covers both paths and early link-check failure. Main run 41357543032 passed all 21 cases; automatic trusted observer 41357567140 reported its actual outcomes, with tenant-searchable BizEvents and OTLP signals. Delivery module ownership is separate in skills/catalog.json. Historical template observations below are retained as historical context.
