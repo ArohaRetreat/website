@@ -10,6 +10,7 @@ on:
       - '.github/workflows/deploy-environment.yml'
       - '.github/workflows/foundation.yml'
       - docs/**
+      - skills/**
       - scripts/check.sh
       - scripts/check_docs_impact.py
       - tests/test_docs_impact.py

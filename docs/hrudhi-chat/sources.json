@@ -1,6 +1,7 @@
 {
   "sources": {
     "packages": { "path": "/#packages", "owner": "Website CMS", "selector": "content.packages", "label": "Ways to visit" },
+    "day-visit": { "path": "/day-visit/#included", "owner": "Day Visit guide", "selector": "section[aria-labelledby=included]", "label": "Day Visit inclusions" },
     "cottages": { "path": "/#cottages", "owner": "Website CMS", "selector": "content.cottages", "label": "Cottages" },
     "activities": { "path": "/#experiences", "owner": "Website CMS", "selector": "content.experiences", "label": "Farm experiences" },
     "contact": { "path": "/#visit", "owner": "Website CMS", "selector": "content.visit", "label": "Contact the hosts" },
