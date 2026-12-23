@@ -38,18 +38,22 @@ jobs:
             exit 0
           fi
 
-          milestones=$(gh api --paginate "$repo/milestones?state=open&per_page=100" \
-            --jq '.[] | [.title, .number] | @tsv')
+          milestones=$(gh api --paginate "$repo/milestones?state=all&per_page=100" \
+            --jq '.[] | [.title, .number, .state] | @tsv')
           milestone_number() {
-            local title="$1" description="$2" number
-            number=$(awk -F '\t' -v title="$title" '$1 == title { print $2 }' <<< "$milestones")
+            local title="$1" description="$2" number state
+            IFS=$'\t' read -r number state <<< "$(awk -F '\t' -v title="$title" \
+              '$1 == title { print $2 "\t" $3; exit }' <<< "$milestones")"
             if [[ -z "$number" ]]; then
               number=$(gh api --method POST "$repo/milestones" -f "title=$title" \
-                -f "description=$description" --jq '.number')
+                -f "description=$description" --jq '.number') || return 1
             fi
             if [[ ! "$number" =~ ^[0-9]+$ ]]; then
               echo "Could not identify the open milestone $title." >&2
               return 1
+            fi
+            if [[ "$state" == closed ]]; then
+              gh api --method PATCH "$repo/milestones/$number" -f state=open --silent || return 1
             fi
             printf '%s\n' "$number"
           }

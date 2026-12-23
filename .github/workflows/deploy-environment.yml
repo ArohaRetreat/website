@@ -14,6 +14,7 @@ on:
       - '.github/workflows/public-updates.yml'
       - README.md
       - docs/**
+      - skills/**
       - site/**
       - scripts/build-public-updates.mjs
       - scripts/check.sh
