@@ -5,7 +5,7 @@ const date = (time) => new Intl.DateTimeFormat("en-IN", {
 const button = (label, action, primary = false) =>
   `<button type="button" class="${primary ? "primary" : "secondary"}" data-id-action="${action}">${label}</button>`;
 
-export async function mountGuestIdentity(root, { call, bookingId, onNumber = () => {} }) {
+export async function mountGuestIdentity(root, { call, bookingId, onNumber = () => {}, onUploaded }) {
   const staff = !!bookingId;
   let state, photo, openedVersion, busy = false;
   const request = (action, input = {}) =>
@@ -78,6 +78,7 @@ export async function mountGuestIdentity(root, { call, bookingId, onNumber = () 
         });
         revoke();
         Object.assign(state, result);
+        if (root.isConnected && onUploaded) void Promise.resolve().then(onUploaded).catch(() => {});
         return "ID photo saved. It is ready for review.";
       });
     });

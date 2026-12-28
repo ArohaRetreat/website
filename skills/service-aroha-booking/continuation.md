@@ -2,7 +2,9 @@
 
 The four queues use server counts and filtered searches. Maintain the [Agent mode contract](../../docs/host-agent.md) and the executable skills under website/host-agent/skills. The conversation orchestrates reads and reviewed actions through Studio. Preserve the separate pre-prod-only identity gate, manager checks, version validation, same-key recovery and server attendance rules. Run node --test tests/host-agent.test.mjs tests/frontdesk.test.mjs and exercise both roles at phone and desktop widths with synthetic data.
 
-Based on preprod 210df11. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
+Exercise guest → loyalty → visits → selection and ID upload → confirmed check-in using isolated fixtures. Verify the activity list, role gates, interrupted plans and that only the matching saved action enables continuation.
+
+Based on preprod 3dbff12. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
 
 ## Shared-room check-in recovery · issue #224
 

@@ -45,8 +45,7 @@ export async function reservations(ctx, task, cursor) {
     },
   );
   if (!result.items.length) {
-    session.plan = [];
-    return say(
+    return ctx.stop(
       "No matching bookings. Try a different queue or an exact booking reference.",
     );
   }
@@ -54,10 +53,11 @@ export async function reservations(ctx, task, cursor) {
     return selectBooking(ctx, result.items[0], action);
   delete session.booking;
   if (!customer) delete session.customer;
+  session.queueChoices = !action && !reference && !customer;
   session.choices = result.items.map(
     (row) => (fresh) => selectBooking(fresh, row, action),
   );
-  say("**" + queues[view] + "**\nChoose a booking by number or tap a row.");
+  say("## " + queues[view] + "\nChoose a booking by number or tap a row.");
   result.items.forEach((row, i) =>
     choose(
       i + 1 + ". " + (row.guestName || customer?.name || "Guest"),
@@ -77,7 +77,17 @@ export async function selectBooking(ctx, row, action = "overview") {
   if (b.id !== row.id) throw Error("Selection changed");
   session.choices = [];
   session.booking = { id: b.id, reference: b.reference };
-  say("**Selected booking**");
+  // Resolve an adjacent review against this exact, freshly fetched record.
+  const next = session.plan?.[0];
+  if (
+    manager &&
+    action === "overview" &&
+    next?.kind === "action" &&
+    (next.action !== "identity" || identityEnabled)
+  ) {
+    action = session.plan.shift().action;
+  }
+  say("## Selected booking");
   ctx.facts([
     ["Guest", b.contact?.name || b.guestName || row.guestName || "Guest"],
     ["Reference", b.reference],
@@ -104,10 +114,14 @@ export async function selectBooking(ctx, row, action = "overview") {
     allowed.push("payments");
   }
   if (!allowed.includes(action)) {
-    session.plan = [];
-    say("This action is unavailable for the current visit or your access.");
-  } else if (action !== "overview")
+    ctx.stop(
+      "This action is unavailable for the current visit or your access.",
+    );
+  } else if (action !== "overview") {
+    session.review = action === "update" ? "overview" : action;
     allowed.unshift(...allowed.splice(allowed.indexOf(action), 1));
+    say("> " + actions[action] + " in Studio. No changes have been made.");
+  }
   for (const section of allowed) {
     if (section === "overview" && allowed.includes("update")) continue;
     choose(actions[section], (fresh, trigger) =>
@@ -122,10 +136,8 @@ export async function selectBooking(ctx, row, action = "overview") {
 
 export async function rooms(ctx) {
   const data = await ctx.api("state");
-  if (data.actor?.role !== "host" || data.actor.id !== ctx.identity)
-    throw Object.assign(Error(), { status: 403 });
   ctx.say(
-    "**Room readiness**\nCleaning status is separate from availability for specific dates.",
+    "## Room readiness\nCleaning status is separate from availability for specific dates.",
   );
   ctx.facts(
     data.units.map((room) => [

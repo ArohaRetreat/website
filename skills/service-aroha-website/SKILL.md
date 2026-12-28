@@ -3,6 +3,8 @@ name: service-aroha-website
 description: Maintain Aroha Retreat's photographic film tour and host content studio.
 ---
 
+Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion. See the [Host Studio contract](../../docs/host-agent.md).
+
 # Aroha website and host studio
 
 Owner: ArohaRetreat. Source: website/. Entries: site.mjs, admin.mjs, render.mjs; field-render.mjs owns the public layout and map; field-journey.mjs owns native scrolling and playback; field.css owns its design. Earlier spatial/cinematic renderers remain in source for comparison. Build: npm run build:website; standalone website build: npm run build. Website0.21.1 source is independent of Natura 0.6.1. Read docs/repository-separation.md for ownership and guarded shared Hosting composition. Read [plan](../../docs/website-plan.md), [API](../../docs/api/aroha-v1.md), [observability](../../docs/website-observability.md), [environment delivery](../../docs/environment-delivery.md) and [continuation](continuation.md).

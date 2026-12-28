@@ -28,7 +28,7 @@ export async function guests(ctx, task) {
     );
   }
   say(
-    "**Choose a guest**\n" +
+    "## Choose a guest\n" +
       (hasMore
         ? "More results exist. Refine the name if needed."
         : "Check the email before continuing."),
@@ -54,7 +54,7 @@ export async function profile(ctx) {
   const { customer } = ctx.session;
   if (!ctx.manager || !customer) return;
   const data = await ctx.call("getStudioGuest", { id: customer.id });
-  ctx.say("**Guest summary**");
+  ctx.say("## Guest summary");
   ctx.facts([
     ["Guest", data.name],
     ["Loyalty credits", data.creditsAvailable],
