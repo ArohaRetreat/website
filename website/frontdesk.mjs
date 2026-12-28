@@ -75,8 +75,8 @@ const icons = {
 };
 export const studioIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id] || ""}</svg>`;
 export const hostDestinations = (manager) => [
-  ["dashboard","Dashboard"],["today","Today on the Farm"],["overview","Requests & Quotes"],
-  ["calendar","Bookings & Calendar"], ...(manager ? [["guests","Guests"]] : []),
+  ["dashboard","Front desk"],["today","Today’s visits"],["overview","Requests & quotes"],
+  ["calendar","Bookings & calendar"], ...(manager ? [["guests","Guests"]] : []),
   ["inventory","Cottages & Spaces"],["payments","Payments & Credits"], ...(manager ? [["mail","Guest email"]] : []),
   ["appearance","Settings"],
 ];
@@ -87,25 +87,25 @@ const groups = {
 };
 const activeGroup = (tab) => groups[tab] || tab;
 export const hostTabAllowed = (tab, manager, accountDirectory = false) =>
-  (tab !== "accounts" || accountDirectory) &&
+  tab === "agent" || (tab !== "accounts" || accountDirectory) &&
   hostDestinations(manager).some(([id]) => id === activeGroup(tab)) &&
   (manager || !["documents","loyalty","feedback"].includes(tab));
 export function hostShell({ tab, manager, content, modules = {}, initials = "AR" }) {
+  if (tab === "agent") return '<div class="workspace agent-shell"><main id="main" data-host-agent data-dt-mask tabindex="-1"></main></div>';
   const link = ([id,label], smallLabel = label) => `<button type="button" data-host-tab="${id}" aria-label="${e(label)}" title="${e(label)}" ${activeGroup(tab)===id?'aria-current="page"':''}>${studioIcon(id)}<span>${e(smallLabel)}</span></button>`;
   const moduleLinks = [["website","Site Studio"],["access","Staff & Access"]].filter(([id])=>modules[id]);
-  const title = hostDestinations(manager).find(([id])=>id===activeGroup(tab))?.[1] || "Dashboard";
   const section = {
-    today:["Today on the Farm","Welcome arrivals, see guests in house and review checkouts."],
+    today:["Today’s visits","Welcome arrivals, see guests in house and review checkouts."],
     overview:["Requests & Quotes","Review new requests, date changes and exclusive retreat offers."],
     reservations:["Bookings & Calendar","Search reservations and filter the archive."],
   }[tab];
-  const shortcuts = [["dashboard","Dashboard"],["today","Today on the Farm"],["calendar","Bookings & Calendar"],manager?["guests","Guests"]:["overview","Requests & Quotes"]];
-  const mobileLabels = ["Dashboard","Today","Calendar",manager?"Guests":"Requests"];
+  const shortcuts = [["dashboard","Front desk"],["today","Today’s visits"],["calendar","Bookings & calendar"],manager?["guests","Guests"]:["overview","Requests & quotes"]];
+  const mobileLabels = ["Desk","Today","Calendar",manager?"Guests":"Requests"];
   return `<div class="workspace">
     <header class="topbar">
       <a class="workspace-brand" href="/" aria-label="Aroha Retreat website"><img src="/assets/brand/logo-white.svg" width="1000" height="340" alt=""><strong>Host Studio</strong></a>
       <form class="global-search" data-desk-search><label class="sr-only" for="desk-reference">${manager?"Find a booking or guest":"Find a booking reference"}</label><input id="desk-reference" name="reference" maxlength="254" minlength="2" autocomplete="off" placeholder="${manager?"Find a booking or guest":"Find booking reference"}" required><button aria-label="Search Studio" type="submit">${studioIcon("search")}</button></form>
-      <div class="workspace-top-actions"><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button><button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button></div>
+      <div class="workspace-top-actions"><button type="button" class="agent-entry" data-host-tab="agent" aria-label="Agent mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>Agent<span> mode</span></button><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button><button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button></div>
       <p class="studio-search-feedback" data-desk-search-status role="status"></p>
     </header>
     <aside class="rail">
@@ -114,7 +114,7 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
       ${moduleLinks.map(([id,label])=>`<button type="button" data-studio-module="${id}" aria-label="${e(label)}" title="${e(label)}">${studioIcon(id)}<span>${e(label)}</span></button>`).join("")}
       <div class="rail-bottom">${link(["appearance","Settings"])}</div></nav>
     </aside>
-    <div class="page"><main id="main" tabindex="-1">${section ? `<div class="page-heading"><div><p class="eyebrow">${e(title)}</p><h1>${e(section[0])}</h1><p>${e(section[1])}</p></div>${manager?'<button class="primary mobile-new" data-new-booking>＋ New booking</button>':""}</div>${content}<div data-frontdesk></div>` : content}</main>
+    <div class="page"><main id="main" tabindex="-1">${section ? `<div class="page-heading"><div><h1>${e(section[0])}</h1><p>${e(section[1])}</p></div>${manager?'<button class="primary mobile-new" data-new-booking>＋ New booking</button>':""}</div>${content}<div data-frontdesk></div>` : content}</main>
       <footer class="studio-footer"><span>© ${new Date().getFullYear()} Aroha Retreat</span><nav aria-label="Legal">
         <button type="button" class="text-button" data-studio-privacy>Privacy policy</button>
         <button type="button" class="text-button" data-studio-terms>Terms &amp; conditions</button>
@@ -126,7 +126,7 @@ const memories=new Map();
 export async function mountFrontDesk(target, { tab, call, identity, openBooking, initialView, manager = false }) {
   const key=identity+':'+tab;
   const s=memories.get(key)||{view:tab==='overview'?'review':tab==='today'?'arrivals':'all',filter:{},cursor:undefined,stack:[],page:null}; memories.set(key,s);
-  if (initialView && initialView !== s.view) {
+  if (initialView) {
     s.view = initialView;
     s.filter = {};
     s.cursor = undefined;
@@ -223,7 +223,7 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
 
 export async function openStudioBooking({
   id, trigger, api, call, manager, openLegacy, guestIdentityEnabled = false,
-  initialSection = "overview", onChanged = () => {}, composeEmail,
+  initialSection = "overview", onChanged = () => {}, composeEmail, onDenied,
 }) {
     const d=document.createElement('dialog');d.className='booking-panel';d.setAttribute('data-dt-mask','');d.setAttribute('aria-label','Booking details');d.innerHTML='<div class="dialog-head"><h2>Opening booking…</h2><button data-close aria-label="Close booking details">×</button></div><p role="status" data-studio-progress>Loading booking details…</p>';document.body.append(d);openStudioDialog(d);
     let b, section = ["checkin", "checkout"].includes(initialSection) ? "overview" : initialSection;
@@ -274,6 +274,7 @@ export async function openStudioBooking({
         body.querySelector('[data-compose-booking]')?.addEventListener('click', () => { d.close(); composeEmail(b.owner, b.id); });}).catch(()=>{if(body.isConnected)body.textContent='Email updates could not load. Reopen Messages to retry.';});}
     }
     function denyBookingAccess() {
+      onDenied?.();
       pending = null;
       working = false;
       uncertain = false;

@@ -503,7 +503,7 @@ function switchHostTab(tab, options = {}) {
   render();
   document.querySelector("#main")?.focus({preventScroll:true});
   window.scrollTo(0,0);
-  if (["calendar","settings"].includes(tab) && (state.workspaceOnly || options.refresh))
+  if ((["calendar","settings"].includes(tab) && (state.workspaceOnly || options.refresh)) || (tab === "inventory" && options.refresh))
     void run(async () => { await refresh(); if (hostTab === tab) render(); });
 }
 function studioTabs(items) {
@@ -701,7 +701,7 @@ function studioBookingContext() {
   };
   const call = (operation, input, key) => guard(() => bookingApi("platform", { operation, input }, key));
   const deskApi = (operation, input, key) => guard(() => bookingApi(operation, input, key, { admin: true, start: calendarStart, workspace: operation === "state" }));
-  return { identity, manager: managesBookings(), call, deskApi };
+  return { identity, manager: managesBookings(), call, deskApi, guard };
 }
 async function openLegacyBooking(id, deskApi) {
   try {
@@ -714,13 +714,13 @@ async function openLegacyBooking(id, deskApi) {
   }
 }
 function mountStudioWorkspace() {
-  const { identity, manager, call, deskApi } = studioBookingContext();
+  const { identity, manager, call, deskApi, guard } = studioBookingContext();
   const query = (selector) => app.querySelector(selector);
   const composeEmail = (customerId, bookingId) => switchHostTab("mail",{customerId,bookingId});
-  const openBooking = (id, trigger = document.activeElement, initialSection, onChanged) => openStudioBooking({
+  const openBooking = (id, trigger = document.activeElement, initialSection, onChanged, onDenied) => openStudioBooking({
     id, trigger, api:deskApi, call, manager,
     openLegacy: (bookingId) => openLegacyBooking(bookingId, deskApi), initialSection,
-    guestIdentityEnabled:studioIdentityEnabled(), composeEmail,
+    guestIdentityEnabled:studioIdentityEnabled(), composeEmail, onDenied,
     onChanged:onChanged || (() => {
       if (hostTab === "dashboard") {
         const slot = query("[data-studio-dashboard]");
@@ -743,6 +743,20 @@ function mountStudioWorkspace() {
       },
     });
   };
+  const agent = query("[data-host-agent]");
+  if (agent) {
+    const { previous, initial } = hostOptions;
+    void import("./host-agent/agent.mjs").then(({mountAgent}) => {
+      if (!agent.isConnected) return;
+      mountAgent(agent, {
+        identity, manager, call, api:deskApi, identityEnabled:studioIdentityEnabled(),
+        openBooking, openManual, initial, navigate:switchHostTab,
+        back:()=>switchHostTab(previous || "dashboard"),
+      });
+    }).catch(() => {
+      if (agent.isConnected) agent.innerHTML = '<p role="alert">Chat could not load.</p><button data-host-tab="dashboard">Back to desk</button>';
+    });
+  }
   const operations = query("[data-host-operations]");
   if (operations) void mountHostOperations(operations,{ tab:hostTab, call, manager, openBooking });
   const desk = query("[data-frontdesk]");
@@ -822,7 +836,8 @@ function mountStudioWorkspace() {
     const control = event.target.closest("button");
     if (!control || control.disabled) return;
     const data = control.dataset;
-    if (data.hostTab) switchHostTab(data.hostTab,data.hostTab === "today" ? {initialView:"arrivals"} : {});
+    if (data.hostTab === "agent") switchHostTab("agent",{previous:hostTab,initial:data.prompt});
+    else if (data.hostTab) switchHostTab(data.hostTab,data.queue || data.hostTab === "today" ? {initialView:data.queue || "arrivals"} : {});
     else if ("newBooking" in data) openManual();
     else if (data.studioModule) activateModule(data.studioModule);
     else if (data.booking || data.detail) void openBooking(data.booking || data.detail,control);
