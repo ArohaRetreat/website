@@ -756,9 +756,26 @@ function mountStudioWorkspace() {
       if (!agent.isConnected) return;
       mountAgent(agent, {
         identity, manager, call, api:deskApi, identityEnabled:studioIdentityEnabled(),
-        openBooking, openManual, initial, navigate:switchHostTab,
+        openBooking, openManual, initial, navigate:switchHostTab, playMotion,
         firstName:hostName().split(/\s+/)[0],
       });
+      if (typeof __AROHA_ENVIRONMENT__ !== "undefined" && __AROHA_ENVIRONMENT__ === "pre-prod") {
+        const samples = document.createElement("button");
+        samples.type = "button";
+        samples.textContent = "Try sample data";
+        samples.onclick = async () => {
+          samples.disabled = true;
+          try {
+            const {startSamples} = await import("./testing/sample-studio.mjs");
+            if (agent.isConnected && auth.currentUser?.uid === identity)
+              startSamples(agent.closest(".studio-surface"), manager, () => switchHostTab("agent"), playMotion);
+          } catch {
+            samples.disabled = false;
+            toast("Sample data could not load. Try again.", true);
+          }
+        };
+        agent.querySelector(".agent-starters").append(samples);
+      }
     }).catch(() => {
       if (agent.isConnected) agent.innerHTML = '<p role="alert">Chat could not load.</p><button data-host-tab="dashboard">Back to desk</button>';
     });
@@ -843,8 +860,12 @@ function mountStudioWorkspace() {
     if (!control || control.disabled) return;
     const data = control.dataset;
     if ("toggleRail" in data) {
+      const main = query("#main");
+      const left = main.getBoundingClientRect().left;
       railCollapsed=!railCollapsed;
       setRail();
+      const shift = (left-main.getBoundingClientRect().left)/2;
+      if (agent) playMotion("agent-rail",main,[{transform:"translateX("+shift+"px)"},{transform:"none"}],220);
       query(railCollapsed?".topbar [data-toggle-rail]":".rail [data-toggle-rail]")?.focus();
     }
     else if (data.hostTab === "agent") switchHostTab("agent",{initial:data.prompt});

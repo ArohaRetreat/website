@@ -18,6 +18,16 @@ Expand the line above an answer to see the checks performed, which skill ran and
 
 Agent mode supports guided English requests. Use **New chat** to clear the conversation or **Front desk** to see the schedule. Viewers can inspect bookings and operational totals. Guest profiles and changes require booking manager access.
 
+### Practise with sample visits on pre-production
+
+Open [Bookings in pre-production](https://aroha-retreat-preprod.web.app/admin/#bookings), sign in and choose **Try sample data** on the New chat screen. The **Sample data** header stays visible. The practice day uses today’s date in India with a simulated time of 3 pm. Choose **Agent** for chat, or tap a queue on the sample front desk. Try the following tasks.
+
+- Ask “Loyalty points for Mira then show their bookings”. Choose Mira Rao to see more than one visit.
+- Ask “Departures then check out”. Choose Arun Das and review the balance. After confirming, check **Room status** for the cleaning change.
+- Choose **Daily report** and expand **Daily amounts** to inspect a sample reversal.
+
+Managers can rehearse attendance. Request approval, new bookings, real documents, ID uploads, email and payment entry are outside this exercise. **Reset** restores all eight sample bookings. **Exit** returns to the signed-in workspace. Reloading also discards practice changes. Sample data does not occupy inventory or contact anyone.
+
 ## Website editing
 
 Choose a section in the studio to edit its text, photos, prices, contacts, FAQs or design settings. Page layout controls section order and visibility. The hero has separate desktop and mobile photo fields. Add, reorder or remove repeated items; keep stable IDs when changing existing items. Images should be web-ready JPEG, PNG, WebP or AVIF below 10 MB. Uploading makes the image public immediately; selecting it in a draft does not publish the draft.

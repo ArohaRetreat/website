@@ -4,7 +4,9 @@ The booking module lazy-loads [Agent mode](../../docs/host-agent.md) as the init
 
 Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion.
 
-Based on preprod 3dbff12. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
+Verify the compact composer and sidebar, reduced motion and touch targets on phone and desktop. Check sample-module exclusion with node scripts/testing/verify-build.mjs production after the production build.
+
+Based on preprod 83f2d1b. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
 
 ## Hrudhi Day Visit planning source
 

@@ -1,5 +1,7 @@
 ## Website 0.36.0 — Host Studio front desk and Agent mode
 
+- Practise check-in, checkout, guest lookup and reporting with resettable sample visits in pre-production.
+- Fit more of the Agent conversation on phones and desktops. Keep the composer in view and respect reduced motion when switching tasks, opening results and reviewing changes.
 - Open review, arrival, in-house and departure queues from the front desk and start check-in or checkout directly from the schedule.
 - Start Bookings in Agent mode with Chat and Tasks, phone navigation and a collapsible desktop sidebar. Ask guided questions about bookings, rooms and loyalty. Review changes in the existing booking panel. Private ID upload remains limited to pre-production.
 - Follow live checks in the expandable activity list. Related reads run together. Choose the correct guest or booking and review changes in a focused confirmation dialog.

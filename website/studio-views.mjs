@@ -29,7 +29,7 @@ const surface = (title, copy, body) => `<section class="workspace-card"><h2>${e(
 const quick = (label, copy, name, action) => `<button type="button" class="workspace-quick" ${action}>${symbol(name)}<span><strong>${e(label)}</strong><small>${e(copy)}</small></span>${icon(paths.arrow)}</button>`;
 const metric = (label, value, copy, name, tone = "") => `<article class="workspace-metric"><span class="metric-label">${symbol(name,tone)}${e(label)}</span><strong>${e(value)}</strong><small>${e(copy)}</small></article>`;
 
-export async function mountStudioDashboard(target, { call, manager, openBooking }) {
+export async function mountStudioDashboard(target, { call, manager, openBooking, sample = false }) {
   async function load() {
     const refresh = target.querySelector("[data-dashboard-refresh]");
     if (refresh?.disabled) return;
@@ -79,6 +79,7 @@ export async function mountStudioDashboard(target, { call, manager, openBooking 
             ${manager?`<section class="workspace-card desk-balance"><div><small>On-site balance due</small><strong>${data.balanceDuePaise==null?"See ledger":money(data.balanceDuePaise)}</strong></div>${button("Ledger",'data-host-tab="payments"')}</section>`:""}
           </aside>
         </div>`;
+      if (sample) target.querySelectorAll('[data-new-booking],[data-host-tab="calendar"],[data-host-tab="payments"]').forEach(button=>button.remove());
       const nextRefresh = target.querySelector("[data-dashboard-refresh]");
       nextRefresh.onclick = () => void load();
       if (restoreFocus && target.ownerDocument.activeElement === target.ownerDocument.body)

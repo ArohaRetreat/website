@@ -329,6 +329,7 @@
         "website/host-agent/agent.mjs",
         "website/host-agent/skills/index.mjs",
         "website/host-agent/render.mjs",
+        "website/testing/sample-studio.mjs",
         "functions/booking/products.mjs"
       ],
       "owner": "ArohaRetreat",
@@ -344,6 +345,7 @@
         "docs/host-agent.md"
       ],
       "testCommands": [
+        "node --test tests/sample-studio.test.mjs",
         "npm test",
         "npm run build",
         "node scripts/delivery/run-node-tests.mjs api-integration"

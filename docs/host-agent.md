@@ -25,6 +25,12 @@ The [controller](../website/host-agent/agent.mjs) holds only the active conversa
 
 Use the [platform operations](../functions/platform/contract.json), [Studio reads](../functions/platform/studio-contract.json) and [booking policy](../functions/booking/contract-notes.md). Booking pages request at most eight rows with opaque cursors. Guest lookup caps at six, and a full profile is fetched only on selection. A dashboard may show a subset of appointments. Its aggregate counts are authoritative. Seven-day payment trends are omitted when the service cannot compute them within its existing bound. A null balance is unknown. All-time status counts use the existing aggregate operation only on explicit request. Automatic retries, background refresh, hosting media, new storage collections and model charges are absent. Reads and normal uploads still consume the existing services.
 
+## Pre-production samples and motion
+
+The pre-production build lazy-loads [Sample Studio](../website/testing/sample-studio.mjs) on request after normal host authentication. The [eight sample visits](../website/testing/sample-data.mjs) are distributed with that build. Each launch creates a fresh in-memory copy. The sample shell replaces operational navigation, uses the same Agent, dashboard and confirmation views and receives no live booking client. Mock attendance changes are limited to the fixture session. The sample clock is 15:00 IST so hosts can try the 14:00 arrival throughout the day. No database seeding, guest notification, credentials or personal files are needed. Test new scenarios against the real domain in tests/sample-studio.test.mjs.
+
+The compact layout preserves browser zoom and 16 px composer input. Pointer transitions use the existing cancellable animation helper and CSS under the reduced-motion query. Exercise the sample reset, keyboard interaction, short screens, the popover and a rapid sidebar toggle. Check that the production bundle excludes the sample module.
+
 ## Verification and rollback
 
 Run `node --test tests/host-agent.test.mjs tests/frontdesk.test.mjs`, `npm test` and both builds. Check the desk and chat at phone and desktop widths with synthetic data. Cover denied access, duplicate names, room turnover, confirmation, stale versions, interrupted writes, negative payment days, unavailable totals and clearing chat. Preserve existing journey and server audit events. Keep prompt text, guest identifiers and documents out of telemetry. Synthetic browser checks are separate from authorized Google sessions, live mail and tenant search.

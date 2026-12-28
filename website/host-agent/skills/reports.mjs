@@ -28,7 +28,9 @@ function offerDownload(ctx, rows) {
     );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "aroha-booking-report.csv";
+    link.download = ctx.sample
+      ? "aroha-sample-report.csv"
+      : "aroha-booking-report.csv";
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   });
@@ -91,7 +93,7 @@ export async function report(ctx, kind) {
       ctx.say(
         "The seven-day trend is unavailable. Check the ledger for payments and reversals.",
       );
-    ctx.choose("Open ledger", () => ctx.navigate("payments"));
+    if (ctx.navigate) ctx.choose("Open ledger", () => ctx.navigate("payments"));
   }
   offerDownload(ctx, values);
   ctx.choose("Review requests", (fresh) => fresh.list({ view: "review" }));
