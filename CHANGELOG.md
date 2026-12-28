@@ -1,7 +1,7 @@
 ## Website 0.36.0 — Host Studio front desk and Agent mode
 
 - Open review, arrival, in-house and departure queues from the front desk and start check-in or checkout directly from the schedule.
-- Ask guided questions about bookings, rooms and loyalty in Agent mode. Review changes in the existing booking panel. Private ID upload remains limited to pre-production.
+- Start Bookings in Agent mode with Chat and Tasks, phone navigation and a collapsible desktop sidebar. Ask guided questions about bookings, rooms and loyalty. Review changes in the existing booking panel. Private ID upload remains limited to pre-production.
 - Read daily and historical booking reports with accessible charts and download aggregate CSV files.
 
 ## Website 0.35.1 — Clearer analytics and privacy wording

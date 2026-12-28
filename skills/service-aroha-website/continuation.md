@@ -1,6 +1,6 @@
 ## Host Studio 0.36.0 candidate · #250
 
-The booking module lazy-loads [Agent mode](../../docs/host-agent.md) from the Studio header. Keep the guest booking site, Studio login, website drafts, consent copy and pinned Natura integration independent. Review the [host guide](../../docs/website-host-guide.md) against the served build.
+The booking module lazy-loads [Agent mode](../../docs/host-agent.md) as the initial Bookings view. Check the centred desktop composer and bottom phone composer, navigation drawer, Tasks menu, and direct Front desk button. Keep the guest booking site, Studio login, website drafts, consent copy and pinned Natura integration independent. Review the [host guide](../../docs/website-host-guide.md) against the served build.
 
 Based on preprod 210df11. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
 

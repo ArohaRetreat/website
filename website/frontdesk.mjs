@@ -59,6 +59,10 @@ const visitDates = (b) => `<div class="date-pair ${b.kind === "day" ? "single-da
     '<span class="date-direction" aria-hidden="true">→</span>' +
     dateField(b.kind === "event" ? "Last event day" : "Checkout", b.kind === "event" ? eventLastDay(b.departure) : b.departure)}</div>`;
 const icons = {
+  panel: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  agent: '<path d="M13 5h-2a7 7 0 1 0 0 14h2a7 7 0 0 0 7-7m-9 1 1-4 7-7 3 3-7 7z"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
   dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
   today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
   overview: '<path d="M4 4h16l2 10v6H2v-6Zm-2 10h6l2 3h4l2-3h6"/>',
@@ -77,7 +81,7 @@ export const studioIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="
 export const hostDestinations = (manager) => [
   ["dashboard","Front desk"],["today","Today’s visits"],["overview","Requests & quotes"],
   ["calendar","Bookings & calendar"], ...(manager ? [["guests","Guests"]] : []),
-  ["inventory","Cottages & Spaces"],["payments","Payments & Credits"], ...(manager ? [["mail","Guest email"]] : []),
+  ["inventory","Cottages & spaces"],["payments","Payments & credits"], ...(manager ? [["mail","Guest email"]] : []),
   ["appearance","Settings"],
 ];
 const groups = {
@@ -91,7 +95,7 @@ export const hostTabAllowed = (tab, manager, accountDirectory = false) =>
   hostDestinations(manager).some(([id]) => id === activeGroup(tab)) &&
   (manager || !["documents","loyalty","feedback"].includes(tab));
 export function hostShell({ tab, manager, content, modules = {}, initials = "AR" }) {
-  if (tab === "agent") return '<div class="workspace agent-shell"><main id="main" data-host-agent data-dt-mask tabindex="-1"></main></div>';
+  const chatting = tab === "agent";
   const link = ([id,label], smallLabel = label) => `<button type="button" data-host-tab="${id}" aria-label="${e(label)}" title="${e(label)}" ${activeGroup(tab)===id?'aria-current="page"':''}>${studioIcon(id)}<span>${e(smallLabel)}</span></button>`;
   const moduleLinks = [["website","Site Studio"],["access","Staff & Access"]].filter(([id])=>modules[id]);
   const section = {
@@ -99,27 +103,38 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
     overview:["Requests & Quotes","Review new requests, date changes and exclusive retreat offers."],
     reservations:["Bookings & Calendar","Search reservations and filter the archive."],
   }[tab];
-  const shortcuts = [["dashboard","Front desk"],["today","Today’s visits"],["calendar","Bookings & calendar"],manager?["guests","Guests"]:["overview","Requests & quotes"]];
-  const mobileLabels = ["Desk","Today","Calendar",manager?"Guests":"Requests"];
-  return `<div class="workspace">
+  const brand = '<a class="studio-wordmark" href="/" aria-label="Aroha Retreat"><svg viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="leaf" x2=".85" y2="1"><stop stop-color="#309ee2"/><stop offset=".48" stop-color="#18ae94"/><stop offset="1" stop-color="#8dbd41"/></linearGradient></defs><path fill="url(#leaf)" d="M14 2Q22 11 14 20Q6 11 14 2M2 10Q12 11 13 23Q3 21 2 10M26 10Q25 21 15 23Q16 11 26 10"/></svg>Aroha</a>';
+  const toggle = `<button type="button" data-toggle-rail aria-label="Toggle navigation" aria-expanded="true">${studioIcon("panel")}</button>`;
+  const search = `<form class="global-search" data-desk-search><label class="sr-only" for="desk-reference">${manager?"Find a booking or guest":"Find a booking reference"}</label><input id="desk-reference" name="reference" maxlength="254" minlength="2" autocomplete="off" placeholder="${manager?"Find a booking or guest":"Find booking reference"}" required><button aria-label="Search Studio" type="submit">${studioIcon("search")}</button></form>`;
+  return `<div class="workspace studio-surface ${chatting?"agent-shell":""}">
+    <aside class="rail">
+      <div class="rail-title">${brand}${toggle}</div>
+      <nav aria-label="Studio navigation">
+      ${link(["agent","New chat"])}
+      ${hostDestinations(manager).filter(([id]) => !["appearance","mail","payments","inventory"].includes(id)).map((item)=>link(item)).join("")}
+      <div class="rail-bottom">
+        ${hostDestinations(manager).filter(([id]) => ["mail","payments","inventory"].includes(id)).map((item)=>link(item)).join("")}
+        ${moduleLinks.map(([id,label])=>`<button type="button" data-studio-module="${id}">${studioIcon(id)}<span>${e(label)}</span></button>`).join("")}
+        ${link(["appearance","Settings"])}
+        ${manager ? `<button type="button" class="workspace-new" data-new-booking>${studioIcon("plus")}<span>New booking</span></button>` : ""}
+      </div></nav>
+    </aside>
     <header class="topbar">
-      <a class="workspace-brand" href="/" aria-label="Aroha Retreat website"><img src="/assets/brand/logo-white.svg" width="1000" height="340" alt=""><strong>Host Studio</strong></a>
-      <form class="global-search" data-desk-search><label class="sr-only" for="desk-reference">${manager?"Find a booking or guest":"Find a booking reference"}</label><input id="desk-reference" name="reference" maxlength="254" minlength="2" autocomplete="off" placeholder="${manager?"Find a booking or guest":"Find booking reference"}" required><button aria-label="Search Studio" type="submit">${studioIcon("search")}</button></form>
-      <div class="workspace-top-actions"><button type="button" class="agent-entry" data-host-tab="agent" aria-label="Agent mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h18v13H9l-6 4zM7 9h10M7 13h6"/></svg>Agent<span> mode</span></button><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button><button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button></div>
+      <div class="studio-mobile-title"><button type="button" data-desk-more aria-label="Navigation">${studioIcon("menu")}</button>${toggle}<strong>Aroha</strong><span>${chatting?"Host":"Studio"}</span></div>
+      ${chatting?"":search}
+      <div class="workspace-top-actions">
+        ${chatting?`<button type="button" class="desk-link" data-return data-host-tab="dashboard">${studioIcon("dashboard")}Front desk</button>`:`<button type="button" class="agent-entry" data-host-tab="agent" aria-label="Agent mode">${studioIcon("agent")}Agent</button><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button>`}
+        <button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button>
+      </div>
       <p class="studio-search-feedback" data-desk-search-status role="status"></p>
     </header>
-    <aside class="rail">
-      ${manager ? '<button type="button" class="primary workspace-new" data-new-booking>＋ <span>New booking</span></button>' : ""}
-      <nav aria-label="Studio navigation"><span class="nav-caption">Workspace</span>${hostDestinations(manager).filter(([id]) => id !== "appearance").map((item)=>link(item)).join("")}
-      ${moduleLinks.map(([id,label])=>`<button type="button" data-studio-module="${id}" aria-label="${e(label)}" title="${e(label)}">${studioIcon(id)}<span>${e(label)}</span></button>`).join("")}
-      <div class="rail-bottom">${link(["appearance","Settings"])}</div></nav>
-    </aside>
+    ${chatting ? '<main id="main" data-host-agent data-dt-mask tabindex="-1"></main>' : `
     <div class="page"><main id="main" tabindex="-1">${section ? `<div class="page-heading"><div><h1>${e(section[0])}</h1><p>${e(section[1])}</p></div>${manager?'<button class="primary mobile-new" data-new-booking>＋ New booking</button>':""}</div>${content}<div data-frontdesk></div>` : content}</main>
       <footer class="studio-footer"><span>© ${new Date().getFullYear()} Aroha Retreat</span><nav aria-label="Legal">
         <button type="button" class="text-button" data-studio-privacy>Privacy policy</button>
         <button type="button" class="text-button" data-studio-terms>Terms &amp; conditions</button>
       </nav></footer></div>
-    <nav class="bottom-nav" aria-label="Studio mobile navigation">${shortcuts.map((item,i)=>link(item,mobileLabels[i])).join("")}<button type="button" data-desk-more>${studioIcon("more")}<span>More</span></button></nav>
+    `}
   </div>`;
 }
 const memories=new Map();

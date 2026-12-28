@@ -29,20 +29,108 @@ export function mountAgent(target, options) {
         ]
       : []),
   ];
-  target.innerHTML = `<header class="agent-head"><button type="button" data-return>← Desk</button><strong>Agent mode</strong><button type="button" data-reset>New chat</button></header>
- <div class="agent-scroll"><div class="agent-welcome"><div class="agent-mark" aria-hidden="true">✧</div><h1>What needs your attention?</h1>
- <p>Search visits, check rooms or get a report.${manager ? " You review every change." : " You have read-only access."}</p>
- <div class="agent-starters">${buttons.map((label) => `<button type="button">${label}</button>`).join("")}</div></div>
- <div role="log" aria-label="Chat" aria-live="polite" aria-relevant="additions"></div></div>
- <div class="agent-compose"><div role="status"></div><form data-search autocomplete="off">
- <textarea rows="1" maxlength="320" aria-label="Ask about bookings" placeholder="Ask about bookings…"></textarea>
- <button class="primary" aria-label="Send message" type="submit">↑</button></form>
- <small>Guided chat · Cleared on exit · Keep ID photos and numbers out of chat.</small></div>`;
+  const icon = (body) =>
+    `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">${body}</svg>`;
+  const plus = icon('<path d="M3 12h18M12 3v18"/>');
+  const arrow = icon('<path d="M12 20V4M5 11l7-7 7 7"/>');
+  const resetIcon = icon(
+    '<path d="M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-7M10 14l1-4 8-8 3 3-8 8z"/>',
+  );
+  target.innerHTML = `<div class="agent-scroll"><div role="log" aria-label="Chat" aria-live="polite" aria-relevant="additions"></div></div>
+  <div class="agent-welcome"><h1></h1><div class="agent-starters"><button type="button" data-ask="Daily report">Daily report</button></div></div>
+  <div class="agent-compose">
+    <div role="status"></div>
+    <form data-search autocomplete="off">
+      <button type="button" data-add aria-label="More actions" aria-expanded="false">${plus}</button>
+      <textarea rows="1" maxlength="320" aria-label="Ask about bookings" placeholder="Ask Aroha"></textarea>
+      <button type="button" data-tools aria-expanded="false">Tools ${icon('<path d="M6 9l6 6 6-6"/>')}</button>
+      <button class="agent-send" aria-label="Send message" type="submit">${arrow}</button>
+    </form>
+    <div class="agent-switch" role="group" aria-label="Conversation mode">
+      <button type="button" data-chat aria-pressed="true">Chat</button>
+      <button type="button" data-tasks aria-pressed="false">Tasks</button>
+      <button type="button" data-reset aria-label="New chat" title="New chat">${resetIcon}</button>
+    </div>
+    <div class="agent-tool-list" hidden aria-label="Booking tasks">
+      ${buttons.map((label) => `<button type="button" data-ask="${label}">${label}</button>`).join("")}
+    </div>
+  </div>
+  <small class="agent-note">${manager ? "Review changes before confirming." : "Read-only access."} Keep ID details out of chat.</small>`;
   const find = (s) => target.querySelector(s);
   const log = find('[role="log"]'),
     status = find('[role="status"]'),
     form = find("form"),
     input = find("textarea");
+  find("h1").textContent = options.firstName
+    ? "Hello, " + options.firstName
+    : "How can I help?";
+  const tools = find(".agent-tool-list");
+  function showTools(open, shortcuts = false) {
+    tools.hidden = !open;
+    tools
+      .querySelectorAll("button")
+      .forEach(
+        (button) =>
+          (button.hidden =
+            shortcuts &&
+            ![
+              "New booking",
+              "Upload ID",
+              "Find guest",
+              "Review requests",
+              "Room status",
+            ].includes(button.dataset.ask)),
+      );
+    find("[data-chat]").setAttribute("aria-pressed", String(!open));
+    find("[data-tasks]").setAttribute("aria-pressed", String(open));
+    find("[data-tools]").setAttribute(
+      "aria-expanded",
+      String(open && !shortcuts),
+    );
+    find("[data-add]").setAttribute("aria-expanded", String(open && shortcuts));
+    if (open)
+      tools
+        .querySelector("button:not([hidden])")
+        ?.focus({ preventScroll: true });
+  }
+  find("[data-tools]").onclick = find("[data-tasks]").onclick = () =>
+    showTools(tools.hidden);
+  find("[data-chat]").onclick = () => {
+    showTools(false);
+    input.focus();
+  };
+  find("[data-add]").onclick = () => showTools(tools.hidden, true);
+  target.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !tools.hidden) {
+      showTools(false);
+      input.focus();
+    }
+  });
+  target.addEventListener("pointerdown", (event) => {
+    if (
+      !tools.hidden &&
+      !event.target.closest(
+        ".agent-tool-list,[data-tasks],[data-add],[data-tools]",
+      )
+    )
+      showTools(false);
+  });
+  target.addEventListener("focusout", (event) => {
+    if (
+      !tools.hidden &&
+      event.relatedTarget &&
+      !target.contains(event.relatedTarget)
+    )
+      showTools(false);
+  });
+  input.oninput = () => {
+    const hasText = !!input.value.trim();
+    form.classList.toggle("has-text", hasText);
+    form
+      .querySelector("[type=submit]")
+      .setAttribute("aria-label", hasText ? "Send message" : "Show tasks");
+  };
+  input.oninput();
   let session = {},
     generation = 0,
     busy = false;
@@ -52,9 +140,12 @@ export function mountAgent(target, options) {
     session = {};
     busy = false;
     log.replaceChildren();
+    showTools(false);
+    target.classList.remove("has-chat");
     find(".agent-welcome").hidden = false;
     form.reset();
-    form.querySelector("button").disabled = false;
+    input.oninput();
+    form.querySelector("[type=submit]").disabled = false;
     studioStatus(status, "");
     input.focus();
   }
@@ -66,7 +157,7 @@ export function mountAgent(target, options) {
     );
   }
   find("[data-reset]").onclick = reset;
-  find("[data-return]").onclick = options.back;
+
   function next(task, ctx) {
     if (
       (privateSkills.has(task.kind) ||
@@ -175,12 +266,15 @@ export function mountAgent(target, options) {
     if (busy || !target.isConnected) return;
     busy = true;
     const g = generation;
+    showTools(false);
+    target.classList.add("has-chat");
     find(".agent-welcome").hidden = true;
-    form.querySelector("button").disabled = true;
+    form.querySelector("[type=submit]").disabled = true;
     const previous = log.querySelectorAll("button:enabled");
     previous.forEach((b) => (b.disabled = true));
     if (label) message(label);
     studioStatus(status, "Checking Studio…", true);
+    scroll();
     const view = response(log, run),
       block = log.lastElementChild;
     const ctx = {
@@ -259,7 +353,7 @@ export function mountAgent(target, options) {
         if (!block.childNodes.length) block.remove();
         while (log.children.length > 36) log.firstElementChild.remove();
         busy = false;
-        form.querySelector("button").disabled = false;
+        form.querySelector("[type=submit]").disabled = false;
         studioStatus(status, "");
         scroll();
       }
@@ -288,6 +382,7 @@ export function mountAgent(target, options) {
       return;
     }
     input.value = "";
+    input.oninput();
     if (/^(clear|reset|new chat)$/i.test(text)) return reset();
     const selected =
       /^[1-8]$/.test(text) && session.choices?.[Number(text) - 1];
@@ -316,7 +411,8 @@ export function mountAgent(target, options) {
   }
   form.onsubmit = (event) => {
     event.preventDefault();
-    void ask(input.value.trim());
+    if (input.value.trim()) void ask(input.value.trim());
+    else showTools(true);
   };
   input.onkeydown = (event) => {
     if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
@@ -324,12 +420,8 @@ export function mountAgent(target, options) {
       form.requestSubmit();
     }
   };
-  find(".agent-starters").onclick = (event) => {
-    if (event.target.matches("button")) void ask(event.target.textContent);
-  };
+  target
+    .querySelectorAll("[data-ask]")
+    .forEach((button) => (button.onclick = () => void ask(button.dataset.ask)));
   if (initial) void ask(initial);
-  else if (
-    !target.ownerDocument.defaultView.matchMedia?.("(pointer: coarse)").matches
-  )
-    input.focus({ preventScroll: true });
 }

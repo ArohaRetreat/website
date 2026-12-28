@@ -4,16 +4,16 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 ## Front desk and Agent mode
 
-Open **Bookings → Front desk** to see today’s schedule in India time. Choose **To review**, **Arrivals**, **In house** or **Departures** to see the full queue. Choose **In house** for an early checkout. The schedule can show fewer visits than the queue.
+**Bookings** opens in Agent mode. Choose **Front desk** at the top to see today’s schedule in India time. Choose **To review**, **Arrivals**, **In house** or **Departures** to see the full queue. Choose **In house** for an early checkout. The schedule can show fewer visits than the queue.
 
-Choose **Agent mode** in the top bar. On a phone the button says **Agent**. Use a shortcut or type a request. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
+Enter a request in **Ask Aroha** or open **Tasks** to choose a guided action. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
 
 - Try “Find guest”, enter the name, then select the correct email to check loyalty credits and visit history.
 - Ask “Room status” to see cleaning readiness. Use Calendar to check availability on specific dates.
 - Try “Daily report” for today’s counts and, for managers, verified net payments over seven days. “Booking summary by status” covers all dates. **Download CSV** saves aggregate numbers. Payment values in the file use paise.
 - In pre-production, managers can ask “Upload ID” and supply the booking reference. Use only a synthetic test image in the private consent form. Keep ID numbers, documents and payment details out of chat.
 
-Agent mode supports guided English requests. Use **New chat** to clear the conversation or **Desk** to return to Studio. Viewers can inspect bookings and operational totals. Guest profiles and changes require booking manager access.
+Agent mode supports guided English requests. Use **New chat** to clear the conversation or **Front desk** to see the schedule. Viewers can inspect bookings and operational totals. Guest profiles and changes require booking manager access.
 
 ## Website editing
 

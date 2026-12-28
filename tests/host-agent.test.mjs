@@ -310,3 +310,28 @@ test("update requests open an exact booking for review without sending a mutatio
   panels[0][4]();
   assert.equal(document.querySelector("[role=log]").textContent, "");
 });
+
+test("the chat home exposes tasks on demand and clears the thread on New chat", async () => {
+  const { root, logs } = setup({ firstName: "<b>Demo</b>" });
+  assert.equal(root.querySelector("h1").textContent, "Hello, <b>Demo</b>");
+  assert.equal(root.querySelector("h1 b"), null);
+  const menu = root.querySelector(".agent-tool-list");
+  assert.ok(menu.hidden);
+  root.querySelector("[data-tasks]").click();
+  assert.equal(menu.hidden, false);
+  assert.equal(
+    root.querySelector("[data-tasks]").getAttribute("aria-pressed"),
+    "true",
+  );
+  menu.querySelector('[data-ask="Arrivals today"]').click();
+  await pause();
+  assert.deepEqual(logs[0], [
+    "searchHostReservations",
+    { view: "arrivals", limit: 8 },
+  ]);
+  assert.ok(root.classList.contains("has-chat"));
+  assert.ok(menu.hidden);
+  root.querySelector("[data-reset]").click();
+  assert.equal(root.classList.contains("has-chat"), false);
+  assert.equal(root.querySelector("[role=log]").childNodes.length, 0);
+});
