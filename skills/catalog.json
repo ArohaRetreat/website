@@ -219,6 +219,11 @@
       "entrypoints": [
         "website/site.mjs",
         "website/admin.mjs",
+        "website/studio-appearance.mjs",
+        "website/studio-theme.css",
+        "website/studio-kit.mjs",
+        "scripts/build-studio.mjs",
+        "scripts/studio-components.jsx",
         "scripts/build-website.mjs",
         "website/map.mjs"
       ],

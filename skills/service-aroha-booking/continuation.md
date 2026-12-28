@@ -1,12 +1,14 @@
 ## Host Studio 0.36.0 candidate · #250
 
+Use the shared Host Studio scale and palette in website/studio-theme.css and the build-time Strato components in scripts/studio-components.jsx. Check narrow screens, keyboard focus, touch targets and the Settings preview with an isolated host. Keep guest pages independent.
+
 The four queues use server counts and filtered searches. Maintain the [Agent mode contract](../../docs/host-agent.md) and the executable skills under website/host-agent/skills. The conversation orchestrates reads and reviewed actions through Studio. Preserve the separate pre-prod-only identity gate, manager checks, version validation, same-key recovery and server attendance rules. Run node --test tests/host-agent.test.mjs tests/frontdesk.test.mjs and exercise both roles at phone and desktop widths with synthetic data.
 
 Exercise guest → loyalty → visits → selection and ID upload → confirmed check-in using isolated fixtures. Verify the activity list, role gates, interrupted plans and that only the matching saved action enables continuation.
 
 Run node --test tests/sample-studio.test.mjs for the synthetic clock, role gates, attendance agreement with the booking domain, reset and UI isolation. Never pass the signed-in booking client into the practice session.
 
-Based on preprod 83f2d1b. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
+Based on preprod b440308. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
 
 ## Shared-room check-in recovery · issue #224
 

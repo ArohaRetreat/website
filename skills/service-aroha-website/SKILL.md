@@ -3,6 +3,8 @@ name: service-aroha-website
 description: Maintain Aroha Retreat's photographic film tour and host content studio.
 ---
 
+Keep website/studio-appearance.mjs scoped to the signed-in browser account. Use website/studio-theme.css and the build-time Strato components in scripts/studio-components.jsx across Studio documents only. Check the access page and website editor at mobile and desktop widths after changing Settings.
+
 Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion. See the [Host Studio contract](../../docs/host-agent.md). Verify the compact composer and sidebar, reduced motion and touch targets on phone and desktop. Check sample-module exclusion with node scripts/testing/verify-build.mjs production after the production build.
 
 # Aroha website and host studio

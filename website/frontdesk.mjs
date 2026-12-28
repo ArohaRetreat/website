@@ -1,3 +1,4 @@
+import { studioIcon, studioPart } from "./studio-kit.mjs";
 import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
 import { mountGuestIdentity } from "./guest-identity.mjs";
 import {mountStayPanel} from './stay-panel.mjs';
@@ -58,26 +59,7 @@ const visitDates = (b) => `<div class="date-pair ${b.kind === "day" ? "single-da
   : dateField(b.kind === "event" ? "First event day" : "Check-in", b.arrival) +
     '<span class="date-direction" aria-hidden="true">→</span>' +
     dateField(b.kind === "event" ? "Last event day" : "Checkout", b.kind === "event" ? eventLastDay(b.departure) : b.departure)}</div>`;
-const icons = {
-  panel: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/>',
-  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
-  agent: '<path d="M13 5h-2a7 7 0 1 0 0 14h2a7 7 0 0 0 7-7m-9 1 1-4 7-7 3 3-7 7z"/>',
-  plus: '<path d="M12 4v16M4 12h16"/>',
-  dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
-  today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
-  overview: '<path d="M4 4h16l2 10v6H2v-6Zm-2 10h6l2 3h4l2-3h6"/>',
-  calendar: '<path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18"/>',
-  guests: '<circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M17 5a3 3 0 0 1 0 6m0 4a5 5 0 0 1 4 5"/>',
-  inventory: '<path d="m3 11 9-8 9 8M5 10v11h14V10m-10 11v-7h6v7"/>',
-  payments: '<path d="M3 5h18v14H3zM3 10h18M7 15h4m3 0h2"/>',
-  mail: '<path d="M3 5h18v14H3zM3 5l9 8 9-8"/>',
-  website: '<path d="M3 4h18v16H3zM3 9h18M7 7h.01M10 7h.01"/>',
-  access: '<path d="M12 3 3 7v5c0 6 9 10 9 10s9-4 9-10V7zM8 12l3 3 5-6"/>',
-  search: '<circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/>',
-  more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
-  appearance: '<path d="M5 6h14M5 12h14M5 18h14"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>',
-};
-export const studioIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id] || ""}</svg>`;
+export { studioIcon };
 export const hostDestinations = (manager) => [
   ["dashboard","Front desk"],["today","Today’s visits"],["overview","Requests & quotes"],
   ["calendar","Bookings & calendar"], ...(manager ? [["guests","Guests"]] : []),
@@ -110,18 +92,19 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
     <aside class="rail">
       <div class="rail-title">${brand}${toggle}</div>
       <nav aria-label="Studio navigation">
-      ${link(["agent","New chat"])}
+      <span class="studio-group-label">Workspace</span>
+      ${link(["agent","Agent"])}
       ${hostDestinations(manager).filter(([id]) => !["appearance","mail","payments","inventory"].includes(id)).map((item)=>link(item)).join("")}
-      <div class="rail-bottom">
+      <div class="rail-bottom"><span class="studio-group-label">Manage</span>
         ${hostDestinations(manager).filter(([id]) => ["mail","payments","inventory"].includes(id)).map((item)=>link(item)).join("")}
         ${moduleLinks.map(([id,label])=>`<button type="button" data-studio-module="${id}">${studioIcon(id)}<span>${e(label)}</span></button>`).join("")}
         ${link(["appearance","Settings"])}
-        ${manager ? `<button type="button" class="workspace-new" data-new-booking>${studioIcon("plus")}<span>New booking</span></button>` : ""}
+        ${manager ? studioPart("primary",studioIcon("plus")+"New booking","workspace-new","data-new-booking") : ""}
       </div></nav>
     </aside>
     <header class="topbar">
       <div class="studio-mobile-title"><button type="button" data-desk-more aria-label="Navigation">${studioIcon("menu")}</button>${toggle}${brand}</div>
-      ${chatting?"":search}
+      ${chatting?'<span class="studio-location">Booking agent</span>':search}
       <div class="workspace-top-actions">
         ${chatting?`<button type="button" class="desk-link" data-return data-host-tab="dashboard">${studioIcon("dashboard")}Front desk</button>`:`<button type="button" class="agent-entry" data-host-tab="agent" aria-label="Agent mode">${studioIcon("agent")}Agent</button><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button>`}
         <button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button>
@@ -129,11 +112,11 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
       <p class="studio-search-feedback" data-desk-search-status role="status"></p>
     </header>
     ${chatting ? '<main id="main" data-host-agent data-dt-mask tabindex="-1"></main>' : `
-    <div class="page"><main id="main" tabindex="-1">${section ? `<div class="page-heading"><div><h1>${e(section[0])}</h1><p>${e(section[1])}</p></div>${manager?'<button class="primary mobile-new" data-new-booking>＋ New booking</button>':""}</div>${content}<div data-frontdesk></div>` : content}</main>
+    <div class="page"><main id="main" tabindex="-1">${section ? `<div class="page-heading"><div>${studioPart("title",e(section[0]))}${studioPart("text",e(section[1]))}</div>${manager?studioPart("primary",studioIcon("plus")+"New booking","primary mobile-new","data-new-booking"):""}</div>${content}<div data-frontdesk></div>` : content}
       <footer class="studio-footer"><span>© ${new Date().getFullYear()} Aroha Retreat</span><nav aria-label="Legal">
         <button type="button" class="text-button" data-studio-privacy>Privacy policy</button>
         <button type="button" class="text-button" data-studio-terms>Terms &amp; conditions</button>
-      </nav></footer></div>
+      </nav></footer></main></div>
     `}
   </div>`;
 }

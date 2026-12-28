@@ -6,9 +6,9 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 **Bookings** opens in Agent mode. Choose **Front desk** at the top to see today’s schedule in India time. Choose **To review**, **Arrivals**, **In house** or **Departures** to see the full queue. Choose **In house** for an early checkout. The schedule can show fewer visits than the queue.
 
-The default **Forest** palette matches the public website. Your chosen palette and light or dark appearance apply to both Agent mode and the front desk.
+The default **Forest** palette matches the public website. In **Settings**, choose Light, Dark or Device and a colour palette. Device follows your system. These preferences apply to Agent mode, the front desk, Website changes and People & access for your account on this browser. **Restore defaults** returns to Forest and Light. These settings do not change the public site.
 
-Enter a request in **Ask Aroha** or open **Tasks** to choose a guided action. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
+Use a shortcut for arrivals, departures, room status or the daily report. Enter a request in **Ask Aroha** or open **Tasks** to choose a guided action. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
 
 Expand the line above an answer to see the checks performed, which skill ran and what still needs your input. Connect up to four steps with **then**. Lookups run in sequence. When the agent asks you to choose, tap the correct row or enter its number. A new request replaces a pending plan.
 
@@ -22,7 +22,7 @@ Agent mode supports guided English requests. Use **New chat** to clear the conve
 
 ### Practise with sample visits on pre-production
 
-Open [Bookings in pre-production](https://aroha-retreat-preprod.web.app/admin/#bookings), sign in and choose **Try sample data** on the New chat screen. The **Sample data** header stays visible. The practice day uses today’s date in India with a simulated time of 3 pm. Choose **Agent** for chat, or tap a queue on the sample front desk. Try the following tasks.
+Open [Bookings in pre-production](https://aroha-retreat-preprod.web.app/admin/#bookings), sign in and choose **Try sample data** on the Agent welcome screen. The **Sample data** header stays visible. The practice day uses today’s date in India with a simulated time of 3 pm. Choose **Agent** for chat, or tap a queue on the sample front desk. Try the following tasks.
 
 - Ask “Loyalty points for Mira then show their bookings”. Choose Mira Rao to see more than one visit.
 - Ask “Departures then check out”. Choose Arun Das and review the balance. After confirming, check **Room status** for the cleaning change.

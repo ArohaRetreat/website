@@ -1,5 +1,7 @@
 ## Website 0.36.0 — Host Studio front desk and Agent mode
 
+- Bring Strato navigation, controls and typography to Host Studio with Aroha’s own colours and logo. Start an Agent request from arrivals, departures, rooms or the daily report.
+- Reduce heading sizes and button padding throughout Host Studio. Separate phone filters, actions and results, and apply Settings to the booking desk, website editor and staff access.
 - Carry Aroha’s forest green, ivory and retreat logo from the website into Agent mode and the front desk. Saved colour preferences still apply.
 - Practise check-in, checkout, guest lookup and reporting with resettable sample visits in pre-production.
 - Fit more of the Agent conversation on phones and desktops. Keep the composer in view and respect reduced motion when switching tasks, opening results and reviewing changes.

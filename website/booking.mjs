@@ -762,6 +762,7 @@ function mountStudioWorkspace() {
       if (typeof __AROHA_ENVIRONMENT__ !== "undefined" && __AROHA_ENVIRONMENT__ === "pre-prod") {
         const samples = document.createElement("button");
         samples.type = "button";
+        samples.className = "studio-preview-link";
         samples.textContent = "Try sample data";
         samples.onclick = async () => {
           samples.disabled = true;
@@ -906,7 +907,7 @@ function mountStudioWorkspace() {
       };
       searchForm.elements.query.focus();
     } else if ("deskMore" in data) {
-      const destinations = [["agent","New chat"],...hostDestinations(manager).filter(([id])=>id!=="appearance")];
+      const destinations = [["agent","Agent"],...hostDestinations(manager).filter(([id])=>id!=="appearance")];
       const modules = [["website","Site Studio"],["access","Staff & Access"]].filter(([id])=>studioModules[id]);
       const panel = modal("Aroha",`<div class="workspace-menu-items">${manager ? '<button type="button" data-quick-book class="primary">＋ New booking</button>' : ""}
         ${destinations.map(([id,label])=>`<button type="button" data-go="${id}">${studioIcon(id)}${esc(label)}</button>`).join("")}

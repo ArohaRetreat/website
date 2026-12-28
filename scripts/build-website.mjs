@@ -1,3 +1,4 @@
+import { studioComponents } from "./build-studio.mjs";
 import { assertRetreatInventory, assertShellBudget, readMediaManifest, rewriteStaticMedia } from "./preprod-media.mjs";
 import {environmentProfile} from "../functions/environment-profile.mjs";
 const deploymentEnvironment=environmentProfile(process.env.AROHA_ENVIRONMENT||"production");
@@ -111,6 +112,9 @@ if (deploymentEnvironment.preprod) {
 }
 // This directory is owned by the website bundler; retire stale hashed chunks.
 await rm(new URL("chunks/", assets), { recursive: true, force: true });
+const strato = await studioComponents();
+await writeFile(new URL("studio-theme.css", assets), strato.css);
+await copyFile(new URL("node_modules/@dynatrace/strato-components/LICENSE", root), new URL("studio-components.LICENSE.txt", assets));
 const bundle = await build({
   entryPoints: {
     ...(deploymentEnvironment.preprod ? {"booking-e2e": new URL("website/testing/booking-e2e.mjs", root).pathname} : {}),
@@ -131,12 +135,18 @@ const bundle = await build({
   target: ["es2022"],
   legalComments: "eof",
   define: {
+    __AROHA_STUDIO__: JSON.stringify(strato.parts),
     __AROHA_ENVIRONMENT__: JSON.stringify(deploymentEnvironment.name),
     __AROHA_EMULATORS__: process.env.AROHA_EMULATORS === "1" ? "true" : "false",
   },
 });
 // Guests need a public Firestore read, never the admin Auth/Storage implementations.
 const outputs = bundle.metafile.outputs;
+for (const output of Object.values(outputs)) {
+  if (Object.keys(output.inputs).some(name => /node_modules\/(?:@dynatrace(?:-sdk)?|react(?:-dom)?|react-intl)\//.test(name))) {
+    throw Error("STUDIO_RENDERER_IN_CLIENT_BUNDLE");
+  }
+}
 const publicEntry = Object.keys(outputs).find((name) => outputs[name].entryPoint?.endsWith("website/firebase-public.mjs"));
 if (!publicEntry) throw Error("Public Firebase entry missing from the build graph.");
 const visited = new Set();
@@ -246,7 +256,9 @@ await copyFile(new URL('website/studio.css',root),new URL('studio.css',assets));
 await writeFile(new URL('admin/bookings/index.html',dist),'<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Host Studio</title><script>location.replace("/admin/#bookings")</script><a href="/admin/#bookings">Open bookings in Host Studio</a>');
 
 for(const file of ['admin/index.html','admin/modules/website/index.html','admin/modules/bookings/index.html']){
- const p=new URL(file,dist);let html=await readFile(p,'utf8');if(!html.includes('data-aroha-rum-bootstrap'))html=html.replace('</head>',rumHead+'</head>');await writeFile(p,html);
+ const p=new URL(file,dist);let html=await readFile(p,'utf8');
+ html=html.replace('</head>', '<link rel="stylesheet" href="/assets/studio-theme.css"></head>');
+ if(!html.includes('data-aroha-rum-bootstrap'))html=html.replace('</head>',rumHead+'</head>');await writeFile(p,html);
 }
 if(deploymentEnvironment.preprod){
   const banner='<aside role="status" class="preprod-banner">PRE-PRODUCTION · Test bookings and test emails · No real reservation or payment</aside>';

@@ -1,0 +1,541 @@
+/* Host Studio only. Loaded after Material in each authenticated module and its shell. */
+:root.material-app { --forest: #163e2d; }
+:root.material-app[data-studio-theme=dark]{--md-primary:#aed3b9;--md-on-primary:#153b29;--md-primary-container:#2d4e39;--md-on-container:#d2e8d9;--md-surface:#17201b;--md-container:#222e26;--md-high:#2a382e;--md-paper:#202c24;--md-ink:#e1e9df;--md-muted:#b6c7b7;--md-outline:#8e9f91;--md-line:#46564a;--md-error:#ffb4ab;--md-error-container:#74241f;color-scheme:dark}
+:root.material-app[data-studio-heading=source] { --md-display-font: 'Source Sans 3', Arial, sans-serif; }
+:root.material-app[data-studio-heading=system] { --md-display-font: system-ui, sans-serif; }
+:root.material-app[data-studio-heading=serif] { --md-display-font: Georgia, serif; }
+:root.material-app[data-studio-body=google] { --md-body-font: 'Google Sans', Arial, sans-serif; }
+:root.material-app[data-studio-body=system] { --md-body-font: system-ui, sans-serif; }
+@supports (color: light-dark(white, black)) {
+  :root.material-app[data-studio-theme=system] { color-scheme: light dark; }
+  :root.material-app[data-studio-theme] {
+    --md-primary: light-dark(#285b43, #aed3b9);
+    --md-on-primary: light-dark(#ffffff, #153b29);
+    --md-primary-container: light-dark(#d2e8d9, #2d4e39);
+    --md-on-container: light-dark(#153b29, #d2e8d9);
+    --md-surface: light-dark(#f8faf5, #17201b);
+    --md-container: light-dark(#edf2ea, #222e26);
+    --md-high: light-dark(#e6ede2, #2a382e);
+    --md-paper: light-dark(#ffffff, #202c24);
+    --md-ink: light-dark(#1d2b22, #e1e9df);
+    --md-muted: light-dark(#526257, #b6c7b7);
+    --md-outline: light-dark(#738477, #8e9f91);
+    --md-line: light-dark(#d4ded2, #46564a);
+    --md-error: light-dark(#a63730, #ffb4ab);
+    --md-error-container: light-dark(#ffdad6, #74241f);
+    --studio-topbar: light-dark(#214833, #15281d);
+  }
+  /* Keep Forest aligned with the public site's Natura colours. The other
+     two palettes remain explicit host preferences. */
+  :root.material-app[data-studio-palette=forest] {
+    --md-primary: light-dark(var(--forest), #b7d5a1);
+    --md-on-primary: light-dark(#fffefa, #163e2d);
+    --md-primary-container: light-dark(#e1ebd7, #304b33);
+    --md-on-container: light-dark(var(--forest), #e1ebd7);
+    --md-surface: light-dark(#faf7ef, #151f19);
+    --md-paper: light-dark(#fffefa, #1f2c24);
+    --md-container: light-dark(#f2f2e7, #253428);
+    --md-high: light-dark(#eaecdd, #334333);
+    --md-ink: light-dark(var(--forest), #f3f1e7);
+    --md-muted: light-dark(#596a5e, #bdcbb9);
+    --md-line: light-dark(#d9dfd4, #405345);
+    --studio-leaf: light-dark(#60833d, #99bc7c);
+    --studio-bronze: light-dark(#86613b, #e8bf77);
+  }
+  :root.material-app[data-studio-palette=clay] {
+    --md-primary: light-dark(#814a36, #ffb89d);
+    --md-on-primary: light-dark(#ffffff, #492214);
+    --md-primary-container: light-dark(#f6ded2, #633726);
+    --md-on-container: light-dark(#482414, #ffdbcb);
+    --md-surface: light-dark(#fbf8f4, #241b18);
+    --md-container: light-dark(#f4ebe3, #342621);
+    --md-high: light-dark(#ede2da, #412f28);
+    --md-paper: light-dark(#ffffff, #2e221d);
+    --md-ink: light-dark(#2e221c, #f1e3dc);
+    --md-muted: light-dark(#65534a, #d4beb3);
+    --md-outline: light-dark(#867166, #ae9488);
+    --md-line: light-dark(#e5d6cc, #544238);
+    --studio-topbar: light-dark(#593727, #291d18);
+  }
+  :root.material-app[data-studio-palette=slate] {
+    --md-primary: light-dark(#385d6a, #acd4e2);
+    --md-on-primary: light-dark(#ffffff, #13363f);
+    --md-primary-container: light-dark(#d8ebef, #2c4b55);
+    --md-on-container: light-dark(#173a45, #d5e9ed);
+    --md-surface: light-dark(#f5f8f8, #182127);
+    --md-container: light-dark(#eaf0f2, #232f35);
+    --md-high: light-dark(#e0e9eb, #2a383f);
+    --md-paper: light-dark(#ffffff, #202b31);
+    --md-ink: light-dark(#202b31, #e0e9eb);
+    --md-muted: light-dark(#4c6068, #bbcdd4);
+    --md-outline: light-dark(#6e828a, #8da1aa);
+    --md-line: light-dark(#cedde1, #42545d);
+    --studio-topbar: light-dark(#263f4c, #19272f);
+  }
+}
+/* Common scale for the Studio shell, website editor and booking module. */
+:root.material-app {
+  --dt-typography-text-base-default-family: var(--md-body-font);
+  --dt-typography-heading-level-4-family: var(--md-display-font);
+  --dt-typography-heading-level-5-family: var(--md-display-font);
+  --dt-colors-background-surface-default: var(--md-paper);
+  --dt-colors-text-neutral-default: var(--md-ink);
+  --dt-colors-text-primary-default: var(--md-primary);
+  --dt-colors-background-field-primary-accent: var(--md-primary);
+  --dt-colors-background-field-primary-accent-hover: color-mix(in srgb, var(--md-primary) 90%, var(--md-ink));
+  --dt-colors-background-field-primary-accent-active: var(--md-primary);
+  --dt-colors-background-field-primary-default-hover: var(--md-container);
+  --dt-colors-background-field-primary-default-active: var(--md-high);
+  --dt-colors-background-field-neutral-emphasized: var(--md-paper);
+  --dt-colors-background-field-neutral-emphasized-hover: var(--md-container);
+  --dt-colors-background-field-neutral-emphasized-active: var(--md-high);
+  --studio-title: var(--dt-typography-heading-level-4-size);
+  --studio-section: var(--dt-typography-heading-level-5-size);
+  --studio-gutter: clamp(18px, 3vw, 40px);
+  --studio-gap: var(--dt-spacings-size-24);
+  --studio-control: var(--dt-spacings-size-32);
+  --studio-radius: var(--dt-borders-radius-container-default);
+  --studio-border: 1px solid var(--md-line);
+  accent-color: var(--md-primary);
+}
+:root.material-app body {
+  font: 400 var(--dt-typography-text-base-default-size)/var(--dt-typography-text-base-default-line-height) var(--md-body-font);
+  background: var(--md-surface);
+  color: var(--md-ink);
+}
+:root.material-app :is(#main, #studio, #admin, dialog, .auth-shell) h1,
+:root.material-app .studio-surface .page #main h1 {
+  font: 600 var(--studio-title)/1.24 var(--md-display-font);
+  letter-spacing: -.025em;
+  color: var(--md-ink);
+  overflow-wrap: anywhere;
+}
+:root.material-app :is(#main, #studio, #admin, dialog) h2,
+:root.material-app .studio-surface .page #main h2 {
+  font: 600 var(--studio-section)/1.32 var(--md-display-font);
+  letter-spacing: -.015em;
+  color: var(--md-ink);
+}
+:root.material-app :is(#main, #studio, #admin, dialog) h3 {font-size: 15px; line-height: 1.35}
+:root.material-app :is(label, .form-note, .ops-note, .footnote) {font-size: 13px; gap: 6px}
+:root.material-app :is(legend, summary) {font-size: 14px}
+:root.material-app :is(.workspace-heading, .page-heading, .ops-heading, .workspace-card, .studio-login, .auth-shell, .studio-toolbar) p:not(.eyebrow) {
+  font-size: 14px;
+  line-height: 1.5;
+  max-width: 66ch;
+}
+:root.material-app :is(.workspace-heading, .ops-heading, .page-heading) {margin-bottom: var(--studio-gap)}
+:root.material-app .workspace-heading p:empty {display: none}
+:root.material-app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]), select, .md-select-button):not(.md-stepper input) {
+  font-size: 14px;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: var(--dt-borders-radius-field-default);
+}
+:root.material-app .md-select-button {padding-right: 10px; font-weight: 400}
+:root.material-app .md-option-menu button {font-size: 14px}
+:root.material-app :is(.studio-login, .auth-shell) {
+  max-width: min(420px, calc(100% - 32px)); padding: clamp(20px, 4vw, 32px);
+  border-radius: var(--dt-borders-radius-surface-default); gap: 16px; margin: 8vh auto;
+}
+:root.material-app :is(.studio-login, .auth-shell) img {width: 142px; height: auto; margin: 0}
+:root.material-app :is(.studio-login, .auth-shell) h1 {font-size: var(--studio-title)}
+:root.material-app :is(.studio-bar, .studio-sidebar) {background: var(--md-paper); border-color: var(--md-line)}
+:root.material-app .studio-bar {padding: 8px var(--studio-gutter); gap: 12px}
+:root.material-app .studio-bar > a {padding: 4px 9px; border-radius: 8px; background: var(--forest)}
+:root.material-app .studio-bar > a img {width: 96px}
+:root.material-app :is(.studio-bar, .studio-sidebar nav) button {font-size: 13px; min-height: 36px; border-radius: var(--dt-borders-radius-field-default); padding: 7px 12px}
+:root.material-app .studio-sidebar nav button[aria-current] {background: var(--md-primary-container); color: var(--md-on-container)}
+:root.material-app #studio-access {margin: var(--studio-gap) auto; padding: 0 var(--studio-gutter)}
+:root.material-app :is(#studio-access form, .member-row, .studio-main fieldset, .access-section) {
+  padding: 18px; border: var(--studio-border); border-radius: var(--studio-radius); background: var(--md-paper); min-width: 0;
+}
+:root.material-app :is(#studio-access, #admin) :is(h2, label, p, span) {overflow-wrap: anywhere}
+:root.material-app #studio-access fieldset {gap: 14px; min-width: 0}
+:root.material-app .studio-toolbar {gap: 16px; padding-block: 12px; border-bottom: var(--studio-border)}
+:root.material-app .studio-main {padding: var(--studio-gap) var(--studio-gutter)}
+:root.material-app .studio-toolbar h1 {margin-block: 0 6px}
+:root.material-app :is(.toolbar-buttons, .ops-actions, .workspace-actions, .confirmation-actions) {gap: 10px}
+
+/* A slim control face with room for touch on either side. Leave steppers,
+   date grids, icons, list rows and radio controls to their own layouts. */
+:root.material-app :is(#studio, #admin, .auth-shell) button:not(.md-select-button, .md-icon, .md-option-menu button, .studio-sidebar button),
+:root.material-app :is(.workspace, dialog) button:is(.primary,.button,.ghost,.outline-button,.text-button,.secondary,.tonal,.danger,.row-action,.filter-trigger,.sort-trigger,.agent-chip,.mobile-new),
+:root.material-app :is(.ops-actions,.ops-filters,.pagination,.table-actions,.confirmation-actions,.action-row,.table-footer,.desk-links,.agent-starters) button:not(.md-select-button,.md-option-menu button,.md-icon) {
+  min-height: var(--studio-control);
+  height: auto;
+  padding: 5px 12px;
+  border-radius: var(--dt-borders-radius-field-default);
+  font: 500 14px/1.35 var(--md-display-font);
+  gap: 6px;
+  letter-spacing: 0;
+}
+:root.material-app .studio-surface .rail button:not([data-toggle-rail]) {font-size: 13px; border-radius: var(--dt-borders-radius-field-default); min-height: 34px}
+:root.material-app .studio-surface .rail-bottom {border-top: var(--studio-border); padding-top: 14px}
+:root.material-app .studio-surface .rail nav {gap: 4px}
+:root.material-app .workspace.studio-surface {font-family: var(--md-body-font)}
+:root.material-app .workspace.studio-surface .topbar {
+  border-bottom: var(--studio-border);
+  background: var(--md-paper);
+}
+:root.material-app .workspace.studio-surface .topbar :is(.agent-entry,.desk-link) {
+  height: 34px; min-height: 34px; font-size: 13px; border-radius: var(--dt-borders-radius-field-default); padding-inline: 11px;
+}
+:root.material-app .workspace.studio-surface .topbar .workspace-account {
+  min-height: 34px; height: 34px; min-width: 34px; width: 34px; font-size: 13px;
+}
+:root.material-app .workspace.studio-surface .global-search {background: var(--md-container)}
+:root.material-app .workspace #desk-reference {min-height: 34px; padding: 5px 0; font-size: 14px}
+:root.material-app .workspace .page > main {
+  padding: var(--studio-gap) var(--studio-gutter) 0;
+  max-width: 1240px;
+  scrollbar-gutter: stable;
+}
+:root.material-app .workspace.studio-surface .studio-footer {
+  margin-top: 36px; border-top: var(--studio-border); padding: 10px 0; font-size: 12px;
+}
+:root.material-app .workspace.studio-surface .studio-footer button {font-size: 12px; padding-inline: 6px}
+:root.material-app :is(.workspace-card,.workspace-metric,.list-surface,.ops-row,.ops-stats article,.booking-panel .reviewpanel),
+:root.material-app .workspace.studio-surface .desk-columns .workspace-card {
+  border: var(--studio-border); border-radius: var(--studio-radius); padding: 20px;
+}
+:root.material-app .workspace-stack, :root.material-app .workspace-columns {gap: var(--studio-gap)}
+:root.material-app .workspace .workspace-icon {width: 24px; height: 24px; border-radius: 8px}
+:root.material-app .workspace :is(.workspace-icon.blue,.workspace-icon.amber) {color: var(--md-primary); background: var(--md-primary-container)}
+:root.material-app .workspace :is(.workspace-metric > strong,.ops-stats strong,.desk-balance strong) {font-size: 20px; font-weight: 500}
+:root.material-app .workspace :is(.list-surface,.desk-heading .workspace-heading) {padding: 0; margin: 0}
+:root.material-app .workspace .desk-heading {gap: 10px; align-items: center}
+:root.material-app .desk-heading .workspace-heading {width: auto}
+:root.material-app .desk-heading .workspace-actions {align-self: center}
+:root.material-app .desk-heading .workspace-actions [data-dashboard-refresh] {
+  width: 36px; height: 36px; padding: 8px; background: var(--md-paper); border: var(--studio-border);
+}
+:root.material-app [data-dashboard-refresh] svg {width: 17px; height: 17px}
+:root.material-app .desk-heading .eyebrow {font: 450 12px/1.5 var(--md-body-font); color: var(--md-muted); text-transform: none; letter-spacing: 0}
+:root.material-app .desk-queues {gap: 14px; margin: 20px 0 var(--studio-gap)}
+:root.material-app .workspace.studio-surface .desk-queues .desk-queue {
+  padding: 14px 16px; font-size: 13px; border-radius: var(--studio-radius); border: var(--studio-border);
+  grid-template-columns: auto minmax(0,1fr) auto; gap: 10px; min-height: 68px;
+}
+:root.material-app .desk-queue > svg {display: none}
+:root.material-app .desk-queue strong {font-size: 21px; font-weight: 500; text-align: end; font-variant-numeric: tabular-nums}
+:root.material-app .desk-queue span {line-height: 1.35}
+:root.material-app .desk-tools .workspace-quick-list {gap: 0}
+:root.material-app .desk-tools .workspace-quick {border-radius: 0; font-size: 14px; padding: 14px 0}
+:root.material-app .desk-tools .workspace-quick + .workspace-quick {border-top: var(--studio-border)}
+:root.material-app .workspace :is(.agenda-row, .workspace-quick) strong {font-weight: 550; font-size: 14px}
+:root.material-app .desk-agenda .agenda-row {padding: 16px 0; gap: 12px; border-top: var(--studio-border)}
+:root.material-app .desk-agenda .agenda-row + .agenda-row {border-top: 0}
+:root.material-app .workspace .agenda-row time {min-width: 36px; font-size: 13px; font-weight: 500}
+:root.material-app .workspace .agenda-row button {min-width: 0; padding-inline: 10px}
+:root.material-app .desk-links {margin: 4px -10px -8px}
+:root.material-app .workspace .desk-agenda .workspace-muted {font-size: 13px; margin: 4px 0 14px}
+:root.material-app .workspace .table-footer {gap: 12px; font-size: 13px}
+:root.material-app .workspace .task-tabs {
+  display: flex; flex-wrap: wrap; gap: 8px; border-radius: 0; padding: 0 0 16px; margin: 0 0 20px;
+  background: transparent; border-bottom: var(--studio-border); width: auto; overflow: visible;
+}
+:root.material-app .workspace .task-tabs button {
+  min-height: 34px; border-radius: var(--dt-borders-radius-field-default); font-size: 13px; padding: 7px 11px; background: var(--md-paper); border: var(--studio-border);
+}
+:root.material-app .workspace .task-tabs button[aria-pressed=true] {
+  color: var(--md-on-container); border-color: var(--md-primary); background: var(--md-primary-container);
+}
+:root.material-app .workspace .toolbar {gap: 10px; flex-wrap: wrap}
+:root.material-app .workspace .toolbar .sort-trigger {margin-left: 0}
+:root.material-app .workspace .list-top {gap: 12px}
+:root.material-app .workspace :is(.booking-table .cell-main, .booking-table .name-button) {font-size: 14px}
+:root.material-app .workspace .booking-table td {font-size: 14px}
+:root.material-app .workspace .booking-table .cell-sub {font-size: 12px}
+:root.material-app .workspace .table-status.current {background: var(--md-primary-container); color: var(--md-on-container)}
+:root.material-app .workspace .studio-lookup {gap: 16px}
+:root.material-app .workspace .studio-lookup button[type=submit] {min-height: 40px}
+:root.material-app .workspace .appearance-settings {padding: 0 clamp(16px, 3vw, 24px) 16px; max-width: 780px}
+:root.material-app .appearance-settings fieldset {border-radius: 0; margin: 0; padding: 22px 0; border-bottom: var(--studio-border)}
+:root.material-app .appearance-settings legend {float: left; width: 30%; font: 500 14px/1.5 var(--md-display-font); padding: 10px 6px 0 0; margin: 0}
+:root.material-app .appearance-settings fieldset > div {margin-left: 30%; gap: 10px}
+:root.material-app .appearance-settings :is(.appearance-modes,.appearance-palettes) label {
+  flex-wrap: nowrap; gap: 7px; padding: 8px 10px; min-height: 40px; font-size: 13px; border-radius: var(--dt-borders-radius-field-default);
+}
+:root.material-app .appearance-settings label:has(> input[type=radio]:checked) {
+  border-color: var(--md-primary); background: var(--md-primary-container); color: var(--md-on-container);
+}
+:root.material-app .appearance-settings input[type=radio] {width: 16px; height: 16px; min-width: 16px; min-height: 16px}
+:root.material-app .appearance-settings input[type=radio]:checked::after {width: 8px; height: 8px}
+:root.material-app .appearance-settings .palette-sample {width: 16px; height: 16px; border: 0; margin-left: auto; order: 1}
+:root.material-app .workspace .appearance-settings .palette-sample {box-shadow: 0 0 0 1px var(--md-outline)}
+:root.material-app .appearance-settings .appearance-preview {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  flex-wrap: wrap; border: 0; padding: 16px; border-radius: var(--dt-borders-radius-field-default); margin-top: 18px; background: var(--md-container);
+}
+:root.material-app .appearance-preview p {margin: 0}
+:root.material-app .appearance-preview h3 {margin: 6px 0 3px}
+:root.material-app .workspace .appearance-settings {padding-top: 0}
+:root.material-app .appearance-settings .appearance-actions {margin: 16px 0 0; gap: 8px; justify-content: space-between}
+:root.material-app .appearance-settings .appearance-actions p {font-size: 13px; margin: 0}
+:root.material-app .appearance-actions button {padding-left: 0}
+
+/* Conversation, detail panels and forms follow the same type hierarchy. */
+:root.material-app #main .agent-welcome h1 {color: var(--md-primary); font-weight: 450; margin: 0 auto 18px}
+:root.material-app .agent-answer, :root.material-app .agent-question {font-size: 14px; line-height: 1.5}
+:root.material-app .agent-answer {gap: 12px; padding-bottom: 12px}
+:root.material-app .agent-result {gap: 14px}
+:root.material-app .agent-copy {gap: 8px}
+:root.material-app .agent-answer .agent-choice {font-size: 14px; border-radius: var(--dt-borders-radius-field-default)}
+:root.material-app .agent-choice small {font-size: 13px}
+:root.material-app .agent-shell .agent-switch button {font-size: 13px; min-height: 36px; padding: 6px 14px; border-radius: var(--dt-borders-radius-field-default)}
+:root.material-app .agent-shell .agent-switch {margin-block: 10px}
+:root.material-app .agent-shell .agent-starters {gap: 12px}
+:root.material-app .agent-shell .agent-compose form {border-radius: var(--dt-borders-radius-container-default)}
+:root.material-app .agent-shell .agent-compose textarea::placeholder {font-size: 14px}
+:root.material-app .agent-shell .agent-scroll [role=log] {padding-top: 12px}
+:root.material-app .agent-shell .agent-scroll [role=log] .agent-question:not(:first-child) {margin-top: 24px}
+:root.material-app .agent-shell .agent-note {font-size: 12px; padding-block: 10px max(12px,env(safe-area-inset-bottom))}
+:root.material-app dialog.booking-panel .dialog-head {padding: 18px 20px}
+:root.material-app dialog.booking-panel .panel-tabs button {font-size: 13px; padding: 10px 12px; min-height: 44px}
+:root.material-app dialog.booking-panel .panel-body {padding: 20px}
+:root.material-app dialog.booking-panel .panel-footer {padding: 16px 20px}
+:root.material-app dialog.booking-panel[data-confirming] {border-radius: var(--dt-borders-radius-surface-default)}
+:root.material-app dialog.booking-panel[data-confirming] .dialog-head {border-bottom: var(--studio-border)}
+:root.material-app dialog.booking-panel[data-confirming] [data-action-status] > strong {font-size: var(--studio-section); line-height: 1.35}
+:root.material-app dialog.booking-panel .confirmation-actions {padding-top: 14px; border-top: var(--studio-border)}
+:root.material-app dialog.booking-panel[data-confirming] .confirmation-actions button {flex-basis: 120px; padding-inline: 8px; font-size: 13px}
+:root.material-app .workspace .ops-filters {gap: 14px; margin-block: 18px}
+:root.material-app .workspace .ops-filters > button {min-height: 40px}
+:root.material-app .workspace .ops-heading p:not(.eyebrow) {color: var(--md-muted)}
+:root.material-app .workspace .ops-heading h1 {margin: 4px 0 6px}
+@media (max-width: 900px) {
+  :root.material-app .workspace .desk-queues {grid-template-columns: repeat(2, minmax(0,1fr))}
+}
+@media (max-width: 760px), (pointer: coarse) {
+  /* Keep control footprints at least 44px without a heavy filled face. */
+  :root.material-app :is(.workspace,dialog,#studio,#admin,.auth-shell) button:is(.primary,.secondary,.ghost,.outline-button,.text-button,.tonal,.button,.agent-chip,.desk-link,.row-action,.filter-trigger,.sort-trigger,.agent-entry,.workspace-account,[data-dashboard-refresh]),
+  :root.material-app :is(.task-tabs,.pagination,.agent-switch,.agent-starters,.ops-actions,.ops-filters,.studio-bar,.studio-sidebar,.action-row,.confirmation-actions,.table-actions) button {
+    position: relative; margin-block: 6px;
+  }
+  :root.material-app :is(.workspace,dialog,#studio,#admin,.auth-shell) button:is(.primary,.secondary,.ghost,.outline-button,.text-button,.tonal,.button,.agent-chip,.desk-link,.row-action,.filter-trigger,.sort-trigger,.agent-entry,.workspace-account,[data-dashboard-refresh])::before,
+  :root.material-app :is(.task-tabs,.pagination,.agent-switch,.agent-starters,.ops-actions,.ops-filters,.studio-bar,.studio-sidebar,.action-row,.confirmation-actions,.table-actions) button:not(.md-select-button)::before {
+    content: ""; position: absolute; inset: 50% auto auto 50%; transform: translate(-50%,-50%);
+    min-width: 44px; min-height: 44px; width: 100%; height: 100%;
+  }
+  :root.material-app :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=hidden]),select,textarea):not(.md-stepper input) {font-size: 16px}
+  :root.material-app .appearance-settings :is(.appearance-modes,.appearance-palettes) label {min-height: 44px}
+  :root.material-app .workspace .md-select-button {min-height: 44px}
+}
+@media (max-width: 760px) {
+  :root.material-app {
+    --studio-title: var(--dt-typography-heading-level-4-size);
+    --studio-section: var(--dt-typography-heading-level-5-size);
+    --studio-gap: var(--dt-spacings-size-20);
+    --studio-gutter: clamp(16px, 4.8vw, 22px);
+  }
+  :root.material-app .workspace .page > main {scrollbar-gutter: auto}
+  :root.material-app .workspace .workspace-tabs {flex-wrap: wrap; gap: 6px 8px; padding: 0 0 12px; overflow: visible}
+  :root.material-app .workspace .workspace-tabs button {border: var(--studio-border); margin: 4px 0; border-radius: 8px; font-size: 12px; padding: 6px 10px}
+  :root.material-app .workspace .workspace-tabs button[aria-current] {background: var(--md-primary-container); color: var(--md-on-container); border-color: var(--md-primary)}
+  :root.material-app .workspace .workspace-tabs:has(button:nth-child(4)) {display: grid; grid-template-columns: repeat(2,minmax(0,1fr))}
+  :root.material-app .workspace .agenda-row small {text-wrap: balance}
+  :root.material-app .workspace.studio-surface .topbar {padding-inline: 12px 16px}
+  :root.material-app .workspace.studio-surface .topbar .workspace-top-actions {gap: 9px}
+  :root.material-app .workspace :is(.workspace-card,.workspace-metric,.ops-row),
+  :root.material-app .workspace.studio-surface .desk-columns .workspace-card {padding: 16px}
+  :root.material-app .workspace .list-surface {padding: 0; border: 0}
+  :root.material-app .workspace .desk-heading {justify-content: space-between; flex-wrap: nowrap}
+  :root.material-app .workspace .desk-heading .workspace-actions {gap: 9px; flex-wrap: nowrap; flex-shrink: 0}
+  :root.material-app .desk-heading .eyebrow {max-width: 23ch; line-height: 1.3; margin: 4px 0 0}
+  :root.material-app .desk-heading .workspace-heading {display: flex; flex-direction: column; min-width: 0}
+  :root.material-app .desk-heading .workspace-heading h1 {order: -1; margin: 0}
+  :root.material-app .desk-queues {gap: 12px; margin-top: 18px}
+  :root.material-app .workspace.studio-surface .desk-queues .desk-queue {padding: 12px; gap: 7px; min-height: 62px; font-weight: 450}
+  :root.material-app .workspace .desk-queue .workspace-icon {width: 24px; height: 24px}
+  :root.material-app .workspace .desk-queue strong {font-size: 18px}
+  :root.material-app .workspace .desk-agenda .agenda-row {gap: 10px; padding: 14px 0}
+  :root.material-app .workspace .agenda-row small {font-size: 12px; line-height: 1.45}
+  :root.material-app .workspace .toolbar {gap: 4px 8px; padding-bottom: 12px}
+  :root.material-app .workspace .toolbar button {font-size: 12px; padding-inline: 9px}
+  :root.material-app .workspace .list-top {padding: 0 0 8px}
+  :root.material-app .workspace .task-tabs {gap: 6px 8px; padding-bottom: 12px; margin-bottom: 12px}
+  :root.material-app .workspace .task-tabs button {font-size: 12px; padding: 6px 10px}
+  :root.material-app .workspace .booking-table tbody {gap: 18px}
+  :root.material-app .workspace .booking-table tr {padding: 16px; gap: 12px 8px; border-radius: var(--studio-radius)}
+  :root.material-app .workspace .booking-table td:first-child {border-bottom: var(--studio-border); padding-bottom: 12px}
+  :root.material-app .workspace .booking-table td.money {font-size: 14px}
+  :root.material-app .workspace .booking-table td:first-child .avatar {width: 32px; height: 32px; font-size: 14px}
+  :root.material-app .workspace .table-footer {padding: 16px 0}
+  :root.material-app .workspace .table-footer button {padding-inline: 9px; font-size: 12px}
+  :root.material-app .appearance-settings legend {float: none; padding: 20px 0 0; margin: 0 0 10px; width: 100%}
+  :root.material-app .appearance-settings fieldset {padding: 0 0 20px}
+  :root.material-app .appearance-settings fieldset > div {margin: 0; gap: 8px}
+  :root.material-app .appearance-settings .appearance-modes label {display: flex; justify-content: center; padding-inline: 4px}
+  :root.material-app .appearance-settings .appearance-palettes {grid-template-columns: minmax(0,1fr)}
+  :root.material-app .appearance-settings .appearance-fonts {grid-template-columns: minmax(0,1fr); gap: 16px}
+  :root.material-app .workspace .appearance-settings .palette-sample {box-shadow: 0 0 0 1px var(--md-outline)}
+:root.material-app .appearance-settings .appearance-preview {margin-top: 20px}
+  :root.material-app .workspace .studio-lookup {grid-template-columns: minmax(0,1fr); gap: 14px}
+  :root.material-app .workspace .studio-lookup .md-select {max-width: none}
+  :root.material-app .workspace .studio-lookup > button {justify-self: start}
+  :root.material-app .workspace .studio-lookup + p {margin-top: 12px}
+  :root.material-app .workspace .studio-footer {padding-bottom: max(14px,env(safe-area-inset-bottom))}
+  :root.material-app :is(#studio-access form,.studio-main fieldset,.member-row) {padding: 16px; margin-block: 20px}
+  :root.material-app .studio-main {padding: 16px}
+  :root.material-app .studio-bar {gap: 8px}
+  :root.material-app .studio-bar nav {gap: 6px}
+  :root.material-app .studio-bar nav button {font-size: 12px; padding-inline: 9px}
+  :root.material-app .studio-toolbar {position: static}
+  :root.material-app .agent-shell .agent-starters {gap: 5px 10px}
+}
+@media (max-width: 370px) {
+  :root.material-app .workspace .desk-queue .workspace-icon {display: none}
+  :root.material-app .workspace .desk-heading {flex-wrap: wrap}
+  :root.material-app .workspace .desk-heading .workspace-heading {flex: 1 1 110px}
+  :root.material-app .workspace.studio-surface .desk-queues .desk-queue {grid-template-columns: minmax(0,1fr) auto}
+  :root.material-app .workspace.studio-surface .topbar .agent-entry svg {display: none}
+  :root.material-app .workspace .desk-heading .workspace-actions [data-new-booking] {padding-inline: 9px; font-size: 12px}
+  :root.material-app .workspace .task-tabs button {flex: 1 1 auto}
+  :root.material-app .appearance-settings .appearance-modes label {flex-direction: column; gap: 5px; padding-block: 9px}
+  :root.material-app dialog.booking-panel[data-confirming] .confirmation-actions button {flex-basis: 100%}
+}
+
+
+/* Keep section boundaries visible when the header wraps onto two lines. */
+:root.material-app .workspace-page-head:not(.desk-heading) {margin-bottom: var(--studio-gap); gap: 14px}
+:root.material-app .workspace-page-head:not(.desk-heading) .workspace-heading {margin-bottom: 0}
+:root.material-app .workspace .turnover-notice {margin-block: 18px}
+:root.material-app .workspace.studio-surface.sample-studio .topbar {background: var(--md-primary-container); color: var(--md-on-container)}
+:root.material-app .workspace.studio-surface.sample-studio .topbar button {font-size: 13px}
+:root.material-app .sample-studio .topbar [data-exit] {border-radius: var(--dt-borders-radius-field-default)}
+:root.material-app .workspace .has-chat .agent-scroll {border-bottom: var(--studio-border)}
+:root.material-app .workspace .has-chat .agent-compose {padding-top: 6px}
+:root.material-app .workspace .has-chat .agent-switch {margin-block: 2px 6px}
+:root.material-app #studio-access form label {display: grid; gap: 7px; margin-bottom: 16px}
+:root.material-app #studio-access form label:has(input[type=checkbox]) {display: flex; align-items: center; gap: 10px; min-height: 40px}
+:root.material-app #studio-access form h2 {margin: 0 0 16px}
+:root.material-app #studio-access :is(.md-select-button, button[type=submit]) {min-height: 44px}
+:root.material-app #studio-access :is(input, .md-select-button) {background: var(--md-paper); color: var(--md-ink)}
+:root.material-app #studio-access p:empty {margin: 0}
+:root.material-app #admin :is(.studio-toolbar span,.studio-status,.field small,.media-field small) {color: var(--md-muted)}
+:root.material-app #admin .studio-status {padding: 14px 0; min-height: 0}
+:root.material-app #admin .array-item {background: var(--md-surface); border: var(--studio-border); border-radius: var(--dt-borders-radius-field-default); padding: 14px}
+:root.material-app #admin .studio-main :is(legend,.field-heading h3) {font-size: var(--studio-section); color: var(--md-ink)}
+:root.material-app #admin .field-heading {flex-wrap: wrap; gap: 12px}
+:root.material-app #admin .toolbar-buttons {flex-wrap: wrap; gap: 8px}
+:root.material-app #admin .field :is(textarea,input) {color: var(--md-ink); background: var(--md-paper)}
+
+/* Strato components share the same action, focus and selection colours as
+   the retained native controls. SVG paths in the Strato set use fills. */
+:root.material-app svg[data-iconname] {fill: currentColor; stroke: none; width: 18px; height: 18px}
+:root.material-app .studio-group-label {
+  display: block; color: var(--md-muted); padding: 12px 10px 6px;
+  font: 600 var(--dt-typography-text-small-default-size)/1.4 var(--md-body-font);
+}
+:root.material-app .workspace.studio-surface .rail nav {gap: 4px}
+:root.material-app .workspace.studio-surface .rail nav button {gap: 10px; padding-block: 6px; min-height: var(--studio-control)}
+:root.material-app .workspace.studio-surface .rail .rail-bottom {margin-top: 18px; border-top: var(--studio-border); padding-top: 6px; gap: 4px}
+:root.material-app .studio-surface .rail button[aria-current=page] {box-shadow: inset 3px 0 var(--md-primary)}
+:root.material-app .studio-surface .rail .workspace-new {margin-top: 16px}
+:root.material-app .workspace .workspace-new .strato-button-label {display: flex; align-items: center; gap: 6px}
+:root.material-app .workspace .workspace-new[hidden] {display: none}
+:root.material-app .workspace .workspace-new svg {width: 16px; height: 16px}
+:root.material-app .workspace .studio-prompt .strato-button-label,
+:root.material-app .workspace .mobile-new .strato-button-label {display: flex; align-items: center; gap: 6px}
+:root.material-app .strato-button-label {white-space: normal; overflow-wrap: anywhere; text-overflow: clip; overflow: visible}
+:root.material-app [data-dt-component="Button"] {box-shadow: none; font-family: var(--md-body-font)}
+:root.material-app [data-dt-component="Button"]:focus-visible {outline: 2px solid var(--md-primary); outline-offset: 2px; box-shadow: none}
+:root.material-app .workspace .outline-button[data-dt-component] {background: var(--md-paper); border-color: var(--md-line); color: var(--md-primary)}
+:root.material-app .workspace [data-dt-component="Button"]:is(.primary,.workspace-new,.agent-chip:first-child) {background: var(--md-primary); color: var(--md-on-primary)}
+:root.material-app .workspace .workspace-card.strato-surface {font: inherit; color: var(--md-ink); background: var(--md-paper)}
+:root.material-app .workspace .strato-surface > .surface-background {background: transparent; box-shadow: none}
+:root.material-app [data-dt-component="Text"] {font-family: var(--md-body-font); color: var(--md-muted)}
+:root.material-app .workspace .desk-queues {gap: 12px}
+:root.material-app .workspace .desk-agenda .agenda-row time {font-variant-numeric: tabular-nums}
+:root.material-app .workspace .workspace-tabs button {border-radius: 0}
+:root.material-app .workspace .workspace-tabs {gap: 12px}
+:root.material-app .workspace .workspace-card .workspace-icon {background: transparent; color: var(--md-primary)}
+:root.material-app .workspace .workspace-card .workspace-icon svg {width: 18px; height: 18px}
+:root.material-app .workspace .workspace-quick {gap: 12px}
+:root.material-app .workspace .booking-table thead th {background: var(--md-container); font-size: 12px}
+:root.material-app .workspace .booking-table td {padding-block: 12px}
+:root.material-app .workspace .booking-table .row-action {white-space: nowrap}
+:root.material-app .workspace.studio-surface.agent-shell:not(:has(.has-chat)) {background: var(--canvas)}
+:root.material-app .agent-shell .agent-welcome {
+  max-width: 660px; width: calc(100% - 36px); padding: 0 0 20px; text-align: left;
+}
+:root.material-app #main .agent-welcome h1 {margin: 0 0 6px}
+:root.material-app .agent-shell .agent-welcome::before {width: 38px; height: 32px; margin: 0 0 16px}
+:root.material-app .agent-shell .agent-intro {margin: 0 0 18px; font-size: 14px}
+:root.material-app .agent-shell .agent-starters {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); max-width: none; margin: 0; gap: 10px;
+}
+:root.material-app .agent-shell .agent-starters button.studio-prompt {
+  min-width: 0; width: 100%; justify-content: flex-start; gap: 8px; padding: 10px 12px;
+  border: var(--studio-border); border-radius: var(--dt-borders-radius-field-default);
+  font: 500 14px/1.4 var(--md-body-font); text-align: left; color: var(--md-ink); background: var(--md-paper);
+  margin: 0; min-height: 44px;
+}
+:root.material-app .agent-shell .agent-starters button.studio-prompt svg {color: var(--md-primary)}
+:root.material-app .agent-shell .agent-starters .studio-preview-link {
+  grid-column: 1/-1; justify-self: start; background: transparent; border: 0; padding: 6px 0;
+  color: var(--md-primary); text-decoration: underline; text-underline-offset: 3px;
+  min-height: 36px; margin: 0; font-size: 13px;
+}
+:root.material-app .agent-shell .agent-compose form {box-shadow: 0 0 0 1px var(--md-outline); padding-block: 3px; min-height: 50px}
+:root.material-app .agent-shell .agent-compose form:focus-within {box-shadow: 0 0 0 2px var(--md-primary)}
+:root.material-app .agent-shell .agent-switch {justify-content: flex-start; gap: 12px}
+:root.material-app .agent-shell .agent-switch :is([data-chat],[data-tasks]) {
+  border-radius: 0; border-bottom: 2px solid transparent; font-size: 14px; color: var(--md-muted);
+  padding: 6px 8px; margin-block: 4px; background: transparent; min-height: 36px;
+}
+:root.material-app .agent-shell .agent-switch [aria-pressed=true] {border-bottom-color: var(--md-primary); color: var(--md-primary)}
+:root.material-app .agent-shell .agent-question {border-radius: 9px 9px 2px 9px}
+:root.material-app .agent-shell :is(.agent-line,.agent-data,.agent-choice,.agent-tool-list) {border: var(--studio-border); border-radius: var(--studio-radius)}
+:root.material-app .agent-shell .agent-answer .agent-choice {padding: 12px 36px 12px 14px}
+:root.material-app .agent-shell .agent-answer .agent-chip {flex: 0 1 auto; padding-inline: 10px}
+:root.material-app .agent-shell .agent-answer .agent-actions {gap: 10px}
+@media (hover: hover) and (pointer: fine) {
+  :root.material-app .agent-shell .agent-starters button.studio-prompt:hover,
+  :root.material-app .workspace .outline-button[data-dt-component]:enabled:hover {background: var(--md-container); border-color: var(--md-outline)}
+  :root.material-app .workspace [data-dt-component="Button"]:is(.primary,.workspace-new,.agent-chip:first-child):enabled:hover {background: color-mix(in srgb,var(--md-primary) 86%,var(--md-on-primary))}
+}
+@media (max-width: 760px) {
+  :root.material-app .workspace .workspace-tabs {gap: 4px 8px}
+  :root.material-app .workspace .workspace-tabs button {border-radius: var(--dt-borders-radius-field-default)}
+  :root.material-app .workspace .booking-table td {padding-block: 0}
+  :root.material-app .workspace .booking-table td:first-child {padding-bottom: 12px}
+  :root.material-app .workspace .booking-table .row-action {font-size: 13px}
+  :root.material-app .workspace .desk-heading .workspace-actions button,
+  :root.material-app .workspace .mobile-new {font-size: 13px; padding-inline: 9px}
+  :root.material-app .workspace .mobile-new .strato-button-label {gap: 3px; padding: 0}
+  :root.material-app .agent-shell .agent-welcome {margin: auto; padding-block: 18px; overflow: auto}
+  :root.material-app .agent-shell .agent-starters {gap: 10px}
+  :root.material-app .agent-shell .agent-starters button.studio-prompt {padding: 9px; gap: 5px; font-size: 13px}
+  :root.material-app .agent-shell .agent-starters button.studio-prompt .strato-button-label {padding: 0}
+  :root.material-app .agent-shell .agent-starters .studio-preview-link {min-height: 44px}
+  :root.material-app .workspace .agent-switch {margin: 0 0 6px}
+}
+@media (max-width: 365px) {
+  :root.material-app .agent-shell .agent-starters {grid-template-columns: minmax(0,1fr); gap: 8px}
+  :root.material-app .agent-shell .agent-starters button.studio-prompt {padding-inline: 12px; gap: 10px}
+}
+@media (max-height: 540px) {
+  :root.material-app .agent-shell .agent-welcome {display: block; margin: 0; padding-block: 10px}
+  :root.material-app .agent-shell .agent-welcome[hidden] {display: none}
+}
+:root.material-app .agent-shell .studio-prompt > [data-dt-component="Grid"] {justify-content: start; min-width: 0}
+:root.material-app .agent-shell .studio-prompt .strato-button-label {justify-content: flex-start; text-align: left}
+:root.material-app .workspace.studio-surface .global-search {border-radius: var(--dt-borders-radius-field-default); padding-inline: 12px 4px}
+:root.material-app .workspace.studio-surface .global-search button {min-height: 36px; height: 36px}
+:root.material-app .workspace .agent-scroll .agent-actions {align-items: stretch}
+:root.material-app .workspace .agent-scroll .agent-chip {font: 500 14px/1.35 var(--md-body-font); min-width: 0}
+:root.material-app .workspace .agent-scroll .agent-chip:not(:first-child) {background: var(--md-paper); color: var(--md-primary)}
+:root.material-app .workspace .agent-scroll .agent-chip:not(:first-child):hover {background: var(--md-container)}
+:root.material-app .topbar .studio-location {padding-left: 8px; font: 500 14px var(--md-display-font)}
+@media (max-width: 1000px) {
+  :root.material-app .topbar .studio-location {display: none}
+}
+@media (max-width: 760px) {
+  :root.material-app .workspace .agent-scroll .agent-actions {display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px 10px}
+  :root.material-app .workspace .agent-scroll .agent-actions:not(:has(button:enabled)) {display: none}
+  :root.material-app .workspace .agent-scroll .agent-actions:has(:nth-child(odd):last-child) .agent-chip:first-child {grid-column: 1/-1}
+  :root.material-app .workspace .agent-scroll .agent-chip {width: 100%; padding-inline: 6px}
+  :root.material-app .sample-studio .agent-welcome .agent-starters {grid-template-columns: minmax(0,1fr); gap: 8px}
+}

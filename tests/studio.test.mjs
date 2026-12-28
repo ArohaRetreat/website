@@ -27,7 +27,9 @@ async function mount(modules, handler) {
     /import \{[\s\S]*?\} from ["']\.\/firebase.mjs["'];/,
     "const {api,login,logout,observeAuth}=window;",
   );
-  w.eval(source);
+  const appearance = await readFile(new URL("../website/studio-appearance.mjs", import.meta.url), "utf8");
+  const kit = await readFile(new URL("../website/studio-kit.mjs", import.meta.url), "utf8");
+  w.eval(kit.replaceAll("export function", "function") + "\n" + appearance.replace(/^export \{.*$/gm, "").replaceAll("export function", "function") + "\n" + source);
   await w.start({ uid: "staff" });
   return {
     w,
@@ -78,4 +80,32 @@ test("shared access page preserves invitation listing, pagination and revocation
   const calls=[];
   const ui=await mount({website:true,bookings:"manager",access:true},async(path,method)=>{calls.push({path,method}); if(path==="/session")return{session:{uid:"staff",email:"owner@example.test",role:"superadmin",modules:{website:true,bookings:"manager",access:true}}}; if(path==="/members")return{members:[]}; if(path==="/invitations")return{invitations:[{id:"pending-1",email:"invite@example.test",role:"editor",status:"pending",expiresAt:Date.now()+100000}],nextCursor:"next-page"}; if(path.includes("cursor="))return{invitations:[]}; return{ok:true};});
   try {ui.d.querySelector('[data-module="access"]').click(); await ui.wait(); assert.match(ui.d.querySelector("#studio-invitations").textContent,/invite@example.test/); ui.d.querySelector("[data-revoke-invite]").click(); await ui.wait(); assert.ok(calls.some(c=>c.path==="/invitations/pending-1"&&c.method==="DELETE")); ui.d.querySelector("#studio-more-invitations").click(); await ui.wait(); assert.ok(calls.some(c=>c.path==="/invitations?cursor=next-page"));}finally{ui.close();}
+});
+
+test("Studio follows only the active host's palette and forgets it on sign-out", async () => {
+  const { d, w, close } = await mount({ website: true, access: true });
+  try {
+    const data = d.documentElement.dataset;
+    function store(id, value) {
+      const key = "aroha-studio-appearance:" + id;
+      w.localStorage.setItem(key, JSON.stringify(value));
+      w.dispatchEvent(new w.StorageEvent("storage", { key }));
+    }
+    assert.equal(data.studioPalette, "forest");
+    store("another", { palette: "slate" });
+    assert.equal(data.studioPalette, "forest");
+    store("staff", { palette: "clay", theme: "dark", heading: "serif" });
+    assert.equal(data.studioPalette, "clay");
+    assert.equal(data.studioTheme, "dark");
+    assert.equal(data.studioHeading, "serif");
+    store("staff", { palette: "invalid", theme: "unknown" });
+    assert.equal(data.studioPalette, "forest");
+    assert.equal(data.studioTheme, "light");
+    await w.start(null);
+    store("staff", { palette: "slate" });
+    assert.equal(data.studioPalette, undefined);
+    assert.equal(data.studioTheme, undefined);
+  } finally {
+    close();
+  }
 });

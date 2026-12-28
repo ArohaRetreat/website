@@ -10,6 +10,13 @@ if(preprod){
     await assertShellBudget(root);
   }
 }
+await access(root + "/assets/studio-theme.css");
+for (const entry of ["admin", "admin/modules/bookings", "admin/modules/website", "book", ""]) {
+  const html = await readFile([root, entry, "index.html"].filter(Boolean).join("/"), "utf8");
+  if (html.includes("/assets/studio-theme.css") !== entry.startsWith("admin")) {
+    throw Error("STUDIO_THEME_BUILD_SCOPE");
+  }
+}
 const sampleChunks=(await readdir(root+'/assets/chunks')).filter(name=>/^sample-studio-.*\.js$/.test(name));
 if(sampleChunks.length!==Number(preprod))throw Error("SAMPLE_STUDIO_BUILD_SCOPE");
 if(!preprod){

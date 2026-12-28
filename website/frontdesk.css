@@ -93,7 +93,7 @@
 }
 
 /* Studio workspace */
-:root.material-app.frontdesk-v2[data-studio-theme=dark]{--md-primary:#aed3b9;--md-on-primary:#153b29;--md-primary-container:#2d4e39;--md-on-container:#d2e8d9;--md-surface:#17201b;--md-container:#222e26;--md-high:#2a382e;--md-paper:#202c24;--md-ink:#e1e9df;--md-muted:#b6c7b7;--md-outline:#8e9f91;--md-line:#46564a;--md-error:#ffb4ab;--md-error-container:#74241f;color-scheme:dark}
+
 .frontdesk-v2 .workspace {
   --studio-bar-height: 64px;
   display: grid;
@@ -535,78 +535,6 @@
 .frontdesk-v2 .mail-send-bar p { margin: 0; }
 
 /* Studio preferences and footer */
-:root.material-app.frontdesk-v2[data-studio-heading=source] { --md-display-font: 'Source Sans 3', Arial, sans-serif; }
-:root.material-app.frontdesk-v2[data-studio-heading=system] { --md-display-font: system-ui, sans-serif; }
-:root.material-app.frontdesk-v2[data-studio-heading=serif] { --md-display-font: Georgia, serif; }
-:root.material-app.frontdesk-v2[data-studio-body=google] { --md-body-font: 'Google Sans', Arial, sans-serif; }
-:root.material-app.frontdesk-v2[data-studio-body=system] { --md-body-font: system-ui, sans-serif; }
-@supports (color: light-dark(white, black)) {
-  :root.material-app.frontdesk-v2[data-studio-theme=system] { color-scheme: light dark; }
-  :root.material-app.frontdesk-v2[data-studio-theme] {
-    --md-primary: light-dark(#285b43, #aed3b9);
-    --md-on-primary: light-dark(#ffffff, #153b29);
-    --md-primary-container: light-dark(#d2e8d9, #2d4e39);
-    --md-on-container: light-dark(#153b29, #d2e8d9);
-    --md-surface: light-dark(#f8faf5, #17201b);
-    --md-container: light-dark(#edf2ea, #222e26);
-    --md-high: light-dark(#e6ede2, #2a382e);
-    --md-paper: light-dark(#ffffff, #202c24);
-    --md-ink: light-dark(#1d2b22, #e1e9df);
-    --md-muted: light-dark(#526257, #b6c7b7);
-    --md-outline: light-dark(#738477, #8e9f91);
-    --md-line: light-dark(#d4ded2, #46564a);
-    --md-error: light-dark(#a63730, #ffb4ab);
-    --md-error-container: light-dark(#ffdad6, #74241f);
-    --studio-topbar: light-dark(#214833, #15281d);
-  }
-  /* Keep Forest aligned with the public site's Natura colours. The other
-     two palettes remain explicit host preferences. */
-  :root.material-app.frontdesk-v2[data-studio-palette=forest] {
-    --md-primary: light-dark(var(--forest), #b7d5a1);
-    --md-on-primary: light-dark(#fffefa, #163e2d);
-    --md-primary-container: light-dark(#e1ebd7, #304b33);
-    --md-on-container: light-dark(var(--forest), #e1ebd7);
-    --md-surface: light-dark(#faf7ef, #151f19);
-    --md-paper: light-dark(#fffefa, #1f2c24);
-    --md-container: light-dark(#f2f2e7, #253428);
-    --md-high: light-dark(#eaecdd, #334333);
-    --md-ink: light-dark(var(--forest), #f3f1e7);
-    --md-muted: light-dark(#596a5e, #bdcbb9);
-    --md-line: light-dark(#d9dfd4, #405345);
-    --studio-leaf: light-dark(#60833d, #99bc7c);
-    --studio-bronze: light-dark(#86613b, #e8bf77);
-  }
-  :root.material-app.frontdesk-v2[data-studio-palette=clay] {
-    --md-primary: light-dark(#814a36, #ffb89d);
-    --md-on-primary: light-dark(#ffffff, #492214);
-    --md-primary-container: light-dark(#f6ded2, #633726);
-    --md-on-container: light-dark(#482414, #ffdbcb);
-    --md-surface: light-dark(#fbf8f4, #241b18);
-    --md-container: light-dark(#f4ebe3, #342621);
-    --md-high: light-dark(#ede2da, #412f28);
-    --md-paper: light-dark(#ffffff, #2e221d);
-    --md-ink: light-dark(#2e221c, #f1e3dc);
-    --md-muted: light-dark(#65534a, #d4beb3);
-    --md-outline: light-dark(#867166, #ae9488);
-    --md-line: light-dark(#e5d6cc, #544238);
-    --studio-topbar: light-dark(#593727, #291d18);
-  }
-  :root.material-app.frontdesk-v2[data-studio-palette=slate] {
-    --md-primary: light-dark(#385d6a, #acd4e2);
-    --md-on-primary: light-dark(#ffffff, #13363f);
-    --md-primary-container: light-dark(#d8ebef, #2c4b55);
-    --md-on-container: light-dark(#173a45, #d5e9ed);
-    --md-surface: light-dark(#f5f8f8, #182127);
-    --md-container: light-dark(#eaf0f2, #232f35);
-    --md-high: light-dark(#e0e9eb, #2a383f);
-    --md-paper: light-dark(#ffffff, #202b31);
-    --md-ink: light-dark(#202b31, #e0e9eb);
-    --md-muted: light-dark(#4c6068, #bbcdd4);
-    --md-outline: light-dark(#6e828a, #8da1aa);
-    --md-line: light-dark(#cedde1, #42545d);
-    --studio-topbar: light-dark(#263f4c, #19272f);
-  }
-}
 .frontdesk-v2 .appearance-settings { max-width: 740px; padding: clamp(14px, 2vw, 22px); }
 .frontdesk-v2 .appearance-settings fieldset { min-width: 0; border: 0; margin: 15px 0; padding: 0; }
 .frontdesk-v2 .appearance-settings legend { font-weight: 650; padding: 0; margin-bottom: 7px; }

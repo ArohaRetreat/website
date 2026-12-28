@@ -24,9 +24,16 @@
     "three": "0.187.0"
   },
   "devDependencies": {
+    "@dynatrace/strato-components": "3.20.1",
+    "@dynatrace/strato-design-tokens": "1.8.2",
+    "@dynatrace/strato-icons": "2.8.0",
     "@firebase/rules-unit-testing": "6.0.0",
     "esbuild": "0.28.2",
-    "jsdom": "26.1.0"
+    "jsdom": "26.1.0",
+    "postcss": "8.5.35",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-intl": "7.1.14"
   },
   "engines": {
     "node": ">=20"

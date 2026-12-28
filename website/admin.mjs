@@ -1,3 +1,5 @@
+import { studioPart } from "./studio-kit.mjs";
+import { followStudioAppearance } from "./studio-appearance.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
 import locationDefaults from "./location-content.json";
@@ -213,7 +215,7 @@ function shell() {
     )
     .join(
       "",
-    )}</nav><div class="studio-account"><strong>${esc(session.role)}</strong><span>${esc(session.email)}</span><button class="text-link" id="signout">Sign out</button></div></aside><main class="studio-main"><header class="studio-toolbar"><div><h1>${esc(tabs[tab][0])}</h1><span id="draft-state">${dirty ? "Unsaved changes" : "Draft version " + version}</span></div><div class="toolbar-buttons"><button class="small-button" id="reload">Reload draft</button><button class="small-button" id="export">Export backup</button><button class="small-button" id="preview">Preview</button>${can(session.role, "edit") ? '<button class="button" id="save">Save draft</button>' : ""}${can(session.role, "publish") ? '<button class="button publish" id="publish">Publish</button>' : ""}</div></header><p id="studio-status" role="status" class="studio-status">Draft changes stay private until published. Uploaded media is public.</p><div id="editor"></div></main><dialog id="preview-dialog"><div class="preview-toolbar"><span>Draft preview</span><button class="small-button" id="close-preview">Close preview</button></div><iframe title="Private draft preview" src="/?preview=1"></iframe></dialog><dialog id="confirm-dialog"><form method="dialog"><h2>Publish this draft?</h2><p>This replaces the public website content. The current published revision remains in history.</p><div class="toolbar-buttons"><button class="small-button" value="cancel">Keep editing</button><button class="button" value="publish">Publish now</button></div></form></dialog>`;
+    )}</nav><div class="studio-account"><strong>${esc(session.role)}</strong><span>${esc(session.email)}</span><button class="text-link" id="signout">Sign out</button></div></aside><main class="studio-main"><header class="studio-toolbar"><div>${studioPart("title",esc(tabs[tab][0]))}<span id="draft-state">${dirty ? "Unsaved changes" : "Draft version " + version}</span></div><div class="toolbar-buttons">${studioPart("secondary","Reload draft","small-button",'id="reload"')}${studioPart("secondary","Export backup","small-button",'id="export"')}${studioPart("secondary","Preview","small-button",'id="preview"')}${can(session.role, "edit") ? studioPart("primary","Save draft","button",'id="save"') : ""}${can(session.role, "publish") ? studioPart("primary","Publish","button publish",'id="publish"') : ""}</div></header><p id="studio-status" role="status" class="studio-status">Draft changes stay private until published. Uploaded media is public.</p><div id="editor"></div></main><dialog id="preview-dialog"><div class="preview-toolbar"><span>Draft preview</span><button class="small-button" id="close-preview">Close preview</button></div><iframe title="Private draft preview" src="/?preview=1"></iframe></dialog><dialog id="confirm-dialog"><form method="dialog"><h2>Publish this draft?</h2><p>This replaces the public website content. The current published revision remains in history.</p><div class="toolbar-buttons"><button class="small-button" value="cancel">Keep editing</button><button class="button" value="publish">Publish now</button></div></form></dialog>`;
   document.querySelectorAll("[data-tab]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -658,7 +660,9 @@ window.addEventListener("beforeunload", (e) => {
 function openingStudio(text) {
   root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><p class="eyebrow">THE HOST STUDIO</p><h1>Opening your studio.</h1><p role="status" aria-live="polite">${esc(text)}</p><a href="/">Return to the retreat</a></main>`;
 }
+const setAppearance = followStudioAppearance();
 observeAuth(async (user) => {
+  setAppearance(null);
   const generation = ++authGeneration;
   if (!user) {
     session = null;
@@ -672,6 +676,7 @@ observeAuth(async (user) => {
     const result = await api("/session", "POST", {});
     if (generation !== authGeneration) return;
     session = result.session;
+    setAppearance(session.uid);
     openingStudio("Loading your latest draft…");
     await load();
     if (generation !== authGeneration) return;

@@ -1,3 +1,5 @@
+import { studioPart } from "./studio-kit.mjs";
+import { followStudioAppearance } from "./studio-appearance.mjs";
 import { studioStatus } from "./studio-feedback.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
@@ -31,7 +33,7 @@ function message(text) {
 function loginScreen(error = "") {
   frames.clear();
   document.body.classList.remove("booking-workspace","booking-navigation-ready");
-  root.innerHTML = `<main class="studio-login"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190"><h1>Host Studio</h1><p>One workspace for your website and bookings. Your access determines which modules you can use.</p><p role="status" data-studio-session-status>${esc(error)}</p><button id="studio-login">Sign in with Google</button><a href="/">Return to Aroha</a></main>`;
+  root.innerHTML = `<main class="studio-login"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190"><h1>Host Studio</h1><p>One workspace for your website and bookings. Your access determines which modules you can use.</p><p role="status" data-studio-session-status>${esc(error)}</p>${studioPart("primary","Sign in with Google","primary",'id="studio-login"')}<a href="/">Return to Aroha</a></main>`;
   const signIn = document.querySelector("#studio-login");
   signIn.onclick = () => {
     signIn.disabled = true;
@@ -107,14 +109,14 @@ async function renderAccess() {
       "/members" +
         (accessCursor ? "?cursor=" + encodeURIComponent(accessCursor) : ""),
     );
-    target.innerHTML = `<h1>People & access</h1><p>Website permission is independent of booking access. Existing roles still govern website editing, publishing and who can manage access.</p><form id="studio-invite"><h2>Invite a staff member</h2><label>Email<input name="email" type="email" maxlength="254" required></label><label>Website role<select name="role">${(session.role === "superadmin" ? ["admin", "editor", "viewer"] : ["editor", "viewer"]).map((r) => `<option>${r}</option>`).join("")}</select></label><label><input type="checkbox" name="websiteAccess" checked>Website access</label><label>Bookings<select name="bookingAccess"><option value="none">No access</option><option value="viewer">View bookings</option><option value="manager">Manage bookings</option></select></label><button>Generate invitation</button><p id="invite-status" role="status"></p></form><div id="studio-members">${members
+    target.innerHTML = `${studioPart("title", "People &amp; access")}<p>Website permission is independent of booking access. Existing roles still govern website editing, publishing and who can manage access.</p><form id="studio-invite">${studioPart("section", "Invite a staff member")}<label>Email<input name="email" type="email" maxlength="254" required></label><label>Website role<select name="role">${(session.role === "superadmin" ? ["admin", "editor", "viewer"] : ["editor", "viewer"]).map((r) => `<option>${r}</option>`).join("")}</select></label><label><input type="checkbox" name="websiteAccess" checked>Website access</label><label>Bookings<select name="bookingAccess"><option value="none">No access</option><option value="viewer">View bookings</option><option value="manager">Manage bookings</option></select></label>${studioPart("submit","Generate invitation","primary")}<p id="invite-status" role="status"></p></form><div id="studio-members">${members
       .map((m) => {
         const editable =
           m.id !== session.uid &&
           m.role !== "superadmin" &&
           (session.role === "superadmin" ||
             ["viewer", "editor"].includes(m.role));
-        return `<form data-member="${esc(m.id)}" data-version="${m.version || 0}"><h2 data-dt-mask>${esc(m.email)}</h2><fieldset ${editable ? "" : "disabled"}><label>Role<select name="role">${(m.role === "superadmin" ? ["superadmin"] : ["admin", "editor", "viewer"]).map((r) => `<option ${m.role === r ? "selected" : ""} ${r === "admin" && session.role !== "superadmin" ? "disabled" : ""}>${r}</option>`).join("")}</select></label><label><input name="active" type="checkbox" ${m.active ? "checked" : ""}>Active</label><label><input name="websiteAccess" type="checkbox" ${m.websiteAccess !== false ? "checked" : ""}>Website access</label><label>Bookings<select name="bookingAccess">${["none", "viewer", "manager"].map((v) => `<option value="${v}" ${(m.bookingAccess ?? (["admin", "superadmin"].includes(m.role) ? "manager" : "none")) === v ? "selected" : ""}>${v === "none" ? "No access" : v === "viewer" ? "View bookings" : "Manage bookings"}</option>`).join("")}</select></label><button>Save access</button></fieldset></form>`;
+        return `<form data-member="${esc(m.id)}" data-version="${m.version || 0}"><h2 data-dt-mask>${esc(m.email)}</h2><fieldset ${editable ? "" : "disabled"}><label>Role<select name="role">${(m.role === "superadmin" ? ["superadmin"] : ["admin", "editor", "viewer"]).map((r) => `<option ${m.role === r ? "selected" : ""} ${r === "admin" && session.role !== "superadmin" ? "disabled" : ""}>${r}</option>`).join("")}</select></label><label><input name="active" type="checkbox" ${m.active ? "checked" : ""}>Active</label><label><input name="websiteAccess" type="checkbox" ${m.websiteAccess !== false ? "checked" : ""}>Website access</label><label>Bookings<select name="bookingAccess">${["none", "viewer", "manager"].map((v) => `<option value="${v}" ${(m.bookingAccess ?? (["admin", "superadmin"].includes(m.role) ? "manager" : "none")) === v ? "selected" : ""}>${v === "none" ? "No access" : v === "viewer" ? "View bookings" : "Manage bookings"}</option>`).join("")}</select></label>${studioPart("submit","Save access","primary")}</fieldset></form>`;
       })
       .join(
         "",
@@ -212,7 +214,9 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+const setAppearance = followStudioAppearance();
 observeAuth(async (user) => {
+  setAppearance(null);
   const current = ++generation;
   if (!user) {
     session = null;
@@ -226,6 +230,7 @@ observeAuth(async (user) => {
     const r = await api("/session", "POST", {});
     if (current !== generation) return;
     session = r.session;
+    setAppearance(session.uid);
     frames.clear();
     shell();
   } catch {

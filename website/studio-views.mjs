@@ -1,3 +1,6 @@
+import { studioIcon, studioPart } from "./studio-kit.mjs";
+import { appearanceChoices, readAppearance, defaultAppearance, appearanceKey, validAppearance, applyStudioAppearance } from "./studio-appearance.mjs";
+export { applyStudioAppearance };
 import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
 import { escape as e } from "./frontdesk.mjs";
 import { mountCreditWallet } from "./host-operations.mjs";
@@ -11,22 +14,15 @@ const dateTime = (at) => Number.isFinite(at) ? new Date(at).toLocaleString("en-I
 export const studioInitials = (name) => String(name || "Aroha Retreat").trim().split(/\s+/).slice(0,2).map((word) => [...word][0] || "").join("").toUpperCase();
 const kinds = { private: "Private room", individual: "Individual stay", day: "Day visit", event: "Exclusive retreat" };
 const words = (value) => String(value || "").replaceAll("_", " ").replace(/^./, (char) => char.toUpperCase());
-const heading = (title, copy, eyebrow = "") => `<header class="workspace-heading">${eyebrow ? `<p class="eyebrow">${e(eyebrow)}</p>` : ""}<h1>${e(title)}</h1><p>${e(copy)}</p></header>`;
-const icon = (path) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>`;
-const paths = {
-  requests: "M4 4h16l2 10v6H2v-6Zm-2 10h6l2 3h4l2-3h6",
-  calendar: "M3 5h18v16H3zM7 3v4m10-4v4M3 10h18",
-  rooms: "M3 18V9m18 9v-5a3 3 0 0 0-3-3H8v5M3 15h18M5 11h3V8H5z",
-  payments: "M3 5h18v14H3zM3 10h18M7 15h4m3 0h2",
-  guests: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8m13 10v-2a4 4 0 0 0-3-3.9M16 3a4 4 0 0 1 0 8",
-  add: "M12 5v14M5 12h14",
-  arrow: "M4 12h16m-6-6 6 6-6 6",
-};
-const symbol = (name, tone = "") => `<span class="workspace-icon ${tone}">${icon(paths[name])}</span>`;
+const heading = (title, copy, eyebrow = "") => `<header class="workspace-heading">${eyebrow ? `<p class="eyebrow">${e(eyebrow)}</p>` : ""}${studioPart("title",e(title))}${copy ? studioPart("text",e(copy)) : ""}</header>`;
+const symbol = (name, tone = "") => `<span class="workspace-icon ${tone}">${studioIcon(({requests:"overview",rooms:"inventory"})[name] || name)}</span>`;
 const button = (label, action, { className = "outline-button", extra = "" } = {}) =>
-  `<button type="button" class="${className}" ${action} ${extra}>${e(label)}</button>`;
-const surface = (title, copy, body) => `<section class="workspace-card"><h2>${e(title)}</h2>${copy ? `<p class="workspace-muted">${e(copy)}</p>` : ""}${body}</section>`;
-const quick = (label, copy, name, action) => `<button type="button" class="workspace-quick" ${action}>${symbol(name)}<span><strong>${e(label)}</strong><small>${e(copy)}</small></span>${icon(paths.arrow)}</button>`;
+  studioPart(className === "primary" ? "primary" : className === "text-button" ? "quiet" : "secondary",
+    e(label), className, action + " " + extra);
+const surface = (title, copy, body) => studioPart("surface",
+  studioPart("section", e(title)) + (copy ? studioPart("text", e(copy), "workspace-muted") : "") + body,
+  "workspace-card");
+const quick = (label, copy, name, action) => `<button type="button" class="workspace-quick" ${action}>${symbol(name)}<span><strong>${e(label)}</strong><small>${e(copy)}</small></span>${studioIcon("arrow")}</button>`;
 const metric = (label, value, copy, name, tone = "") => `<article class="workspace-metric"><span class="metric-label">${symbol(name,tone)}${e(label)}</span><strong>${e(value)}</strong><small>${e(copy)}</small></article>`;
 
 export async function mountStudioDashboard(target, { call, manager, openBooking, sample = false }) {
@@ -46,7 +42,7 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
       const data = await call("getStudioDashboard", {});
       if (!target.isConnected) return;
       const queue = (id,label,count,name,tone="") => `<button type="button" class="desk-queue" data-host-tab="${id==="review"?"overview":"today"}" data-queue="${id}">
-        ${symbol(name,tone)}<span>${e(label)}</span><strong>${e(count)}</strong>${icon(paths.arrow)}</button>`;
+        ${symbol(name,tone)}<span>${e(label)}</span><strong>${e(count)}</strong>${studioIcon("arrow")}</button>`;
       const agenda = data.agenda.map(item=>`<article class="workspace-row agenda-row">
         <time>${item.at ? new Date(item.at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Asia/Kolkata"}) : "—"}</time>
         <div><strong>${e(item.guestName)}</strong><small>${e(kinds[item.kind]||"Visit")} · ${e(item.reference)}</small></div>
@@ -54,8 +50,8 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
       </article>`).join("");
       const clipped = data.arrivals+data.departures>data.agenda.length;
       target.innerHTML = `<div class="workspace-page-head desk-heading">
-        ${heading("Front desk","",date(data.today,{weekday:"long",month:"long",year:"numeric"})+" · IST")}
-        <div class="workspace-actions">${button("Refresh","data-dashboard-refresh",{className:"text-button"})}${manager?button("+ New booking","data-new-booking",{className:"primary mobile-new"}):""}</div></div>
+        ${heading("Front desk","",date(data.today,{weekday:"short",month:"short",year:"numeric"})+" · IST")}
+        <div class="workspace-actions"><button type="button" class="text-button" data-dashboard-refresh aria-label="Refresh" title="Refresh">${studioIcon("refresh")}</button>${manager?button("+ New booking","data-new-booking",{className:"primary mobile-new"}):""}</div></div>
         <p data-dashboard-status role="status">${refresh?"Updated just now.":""}</p>
         <nav class="workspace-metrics desk-queues" aria-label="Booking queues">
           ${queue("review","To review",data.requests,"requests","amber")}
@@ -65,12 +61,12 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
         </nav>
         <div class="workspace-columns desk-columns">
           <section class="workspace-card desk-agenda">
-            <h2>Today’s schedule</h2><p class="workspace-muted">${clipped?"Selected visits · Open each queue for the full list.":"Scheduled arrivals and departures · IST"}</p>
+            ${studioPart("section","Today’s schedule")}<p class="workspace-muted">${clipped?"Selected visits · Open each queue for the full list.":"Scheduled arrivals and departures · IST"}</p>
             ${agenda||'<p class="workspace-empty">No arrivals or departures scheduled today.</p>'}
             <div class="desk-links">${button("All bookings",'data-host-tab="reservations"',{className:"text-button"})}${button("Calendar",'data-host-tab="calendar"',{className:"text-button"})}</div>
           </section>
           <aside class="workspace-stack">
-            <section class="workspace-card desk-tools"><h2>At the desk</h2>
+            <section class="workspace-card desk-tools">${studioPart("section","At the desk")}
               ${manager?quick("Check out a guest","Choose anyone in house","arrow",'data-host-tab="today" data-queue="in_house"'):""}
               ${quick("Room status","Check readiness and cleaning","rooms",'data-host-tab="agent" data-prompt="Room status"')}
               ${manager?quick("Find a guest","Visits and loyalty credits","guests",'data-host-tab="guests"'):""}
@@ -577,42 +573,13 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
   else history();
 }
 
-const appearanceChoices = {
-  theme: { light:"Light", dark:"Dark", system:"Match device" },
-  heading: { google:"Google Sans", source:"Source Sans 3", system:"System sans", serif:"Georgia" },
-  body: { source:"Source Sans 3", google:"Google Sans", system:"System sans" },
-  palette: { forest:"Forest", clay:"Clay", slate:"River slate" },
-};
-const defaultAppearance = { theme:"light", heading:"google", body:"source", palette:"forest" };
-const appearanceKey = (identity) => "aroha-studio-appearance:" + identity;
-const validAppearance = (raw) => Object.fromEntries(
-  Object.entries(defaultAppearance).map(([key, value]) => [key, Object.hasOwn(appearanceChoices[key], raw?.[key]) ? raw[key] : value]),
-);
-function readAppearance(identity) {
-  try {
-    return validAppearance(JSON.parse(localStorage.getItem(appearanceKey(identity))));
-  } catch {
-    return defaultAppearance;
-  }
-}
-export function applyStudioAppearance(identity, settings = readAppearance(identity)) {
-  const data = document.documentElement.dataset;
-  if (!identity) {
-    for (const key of ["studioTheme", "studioHeading", "studioBody", "studioPalette"]) delete data[key];
-    return;
-  }
-  data.studioTheme = settings.theme;
-  data.studioHeading = settings.heading;
-  data.studioBody = settings.body;
-  data.studioPalette = settings.palette;
-}
 export function mountStudioAppearance(target, identity) {
   const settings = readAppearance(identity);
   const options = (key) => Object.entries(appearanceChoices[key]).map(([value, label]) =>
     `<option value="${value}" ${settings[key] === value ? "selected" : ""}>${label}</option>`).join("");
-  target.innerHTML = `${heading("Settings","Personalise the way Host Studio looks on this browser.")}
+  target.innerHTML = `${heading("Settings","Applies to all of Host Studio on this browser.")}
     <form class="workspace-card appearance-settings">
-      <h2>Appearance</h2>
+      <h2 class="sr-only">Appearance</h2>
       <fieldset><legend>Colour mode</legend><div class="appearance-modes">
         ${Object.entries(appearanceChoices.theme).map(([value,label]) => `<label><input type="radio" name="theme" value="${value}" ${settings.theme === value ? "checked" : ""}><span>${label}</span></label>`).join("")}
       </div></fieldset>
@@ -623,8 +590,8 @@ export function mountStudioAppearance(target, identity) {
         <label>Heading font<select name="heading">${options("heading")}</select></label>
         <label>Body font<select name="body">${options("body")}</select></label></div>
       </fieldset>
-      <aside class="appearance-preview"><p class="eyebrow">PREVIEW</p><h3>Welcome to Aroha</h3><p>Review requests, welcome arrivals and plan the next visit.</p><span class="table-status current">Confirmed</span></aside>
-      <div class="appearance-actions">${button("Restore defaults","data-restore",{className:"text-button"})}<p role="status" data-appearance-status></p></div>
+      <aside class="appearance-preview"><div><p class="eyebrow">Preview</p><h3>Today’s arrivals</h3><p>Private room · 2 guests</p></div><span class="table-status current">Confirmed</span></aside>
+      ${studioPart("actions",button("Restore defaults","data-restore",{className:"text-button"})+'<p role="status" data-appearance-status></p>',"appearance-actions")}
     </form>`;
   const form = target.querySelector("form");
   const status = form.querySelector("[data-appearance-status]");

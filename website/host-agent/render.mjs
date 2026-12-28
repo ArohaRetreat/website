@@ -1,3 +1,4 @@
+import { studioAction } from "../studio-kit.mjs";
 // Only format authored templates. Guest and API values are plain text.
 function node(tag, text, cls) {
   const n = document.createElement(tag);
@@ -200,11 +201,8 @@ export function response(target, run) {
       control.onclick = fn;
     },
     choose(label, fn, detail) {
-      const control = node(
-        "button",
-        label,
-        detail ? "agent-choice" : "agent-chip",
-      );
+      const control = detail ? node("button", label, "agent-choice") :
+        studioAction(label, "agent-chip", group?.className === "agent-actions" ? "secondary" : "primary");
       control.type = "button";
       if (detail) control.append(node("small", detail));
       control.onclick = () => run((ctx) => fn(ctx, control), label);

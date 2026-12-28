@@ -1,3 +1,4 @@
+import { studioPart, studioIcon, studioAction } from "../studio-kit.mjs";
 import { plan } from "./planner.mjs";
 import { response } from "./render.mjs";
 import { guests } from "./skills/guests.mjs";
@@ -27,27 +28,27 @@ export function mountAgent(target, options) {
         ]
       : []),
   ];
-  const icon = (body) =>
-    `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8">${body}</svg>`;
-  const plus = icon('<path d="M3 12h18M12 3v18"/>');
-  const arrow = icon('<path d="M12 20V4M5 11l7-7 7 7"/>');
-  const resetIcon = icon(
-    '<path d="M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-7M10 14l1-4 8-8 3 3-8 8z"/>',
-  );
+  const starters = options.sample ? ["Daily report", ...options.samplePrompts] :
+    ["Arrivals today", "Departures today", "Room status", "Daily report"];
+  const starterIcons = ["calendar", "today", "inventory", "report"];
   target.innerHTML = `<div class="agent-scroll"><div role="log" aria-label="Chat" aria-live="polite" aria-relevant="additions"></div></div>
-  <div class="agent-welcome"><h1></h1><div class="agent-starters"><button type="button" data-ask="Daily report">Daily report</button></div></div>
+  <div class="agent-welcome">
+    ${studioPart("title", "")}
+    ${studioPart("text", "What would you like to check?", "agent-intro")}
+    <div class="agent-starters"></div>
+  </div>
   <div class="agent-compose">
     <div role="status"></div>
     <form data-search autocomplete="off">
-      <button type="button" data-add aria-label="More actions" aria-expanded="false">${plus}</button>
+      <button type="button" data-add aria-label="More actions" aria-expanded="false">${studioIcon("plus")}</button>
       <textarea rows="1" maxlength="320" aria-label="Ask about bookings" placeholder="Ask Aroha"></textarea>
-      <button type="button" data-tools aria-expanded="false">Tools ${icon('<path d="M6 9l6 6 6-6"/>')}</button>
-      <button class="agent-send" aria-label="Send message" type="submit">${arrow}</button>
+      <button type="button" data-tools aria-expanded="false">Tools ${studioIcon("down")}</button>
+      <button class="agent-send" aria-label="Send message" type="submit">${studioIcon("send")}</button>
     </form>
     <div class="agent-switch" role="group" aria-label="Conversation mode">
       <button type="button" data-chat aria-pressed="true">Chat</button>
       <button type="button" data-tasks aria-pressed="false">Tasks</button>
-      <button type="button" data-reset aria-label="New chat" title="New chat">${resetIcon}</button>
+      <button type="button" data-reset aria-label="New chat" title="New chat">${studioIcon("reset")}</button>
     </div>
     <div class="agent-tool-list" hidden aria-label="Booking tasks">
       ${buttons.map((label) => `<button type="button" data-ask="${label}">${label}</button>`).join("")}
@@ -66,14 +67,14 @@ export function mountAgent(target, options) {
     find("h1").textContent = "Explore sample visits";
     find(".agent-note").textContent =
       "Practice only. Reset restores the sample visits.";
-    for (const prompt of options.samplePrompts) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.dataset.ask = prompt;
-      button.textContent = prompt;
-      find(".agent-starters").append(button);
-    }
   }
+  starters.forEach((prompt,index) => {
+    const button = studioAction(prompt, "studio-prompt");
+    button.dataset.ask = prompt;
+    const icon = options.sample ? ["report","today","inventory","guests"][index] : starterIcons[index];
+    if (icon) button.insertAdjacentHTML("afterbegin", studioIcon(icon));
+    find(".agent-starters").append(button);
+  });
   const tools = find(".agent-tool-list");
   function showTools(open, shortcuts = false) {
     tools.hidden = !open;
