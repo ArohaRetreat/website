@@ -127,6 +127,8 @@ const handlers = {
   payments: (ctx) => report(ctx, "payments"),
   summary: (ctx) => report(ctx, "summary"),
   new(ctx) {
+    if (!ctx.openManual)
+      return ctx.stop("Creating bookings is unavailable with sample data.");
     ctx.session.review = true;
     ctx.say(
       "Choose a guest and review the quote before confirming the walk-in.",

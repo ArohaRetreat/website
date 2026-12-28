@@ -22,7 +22,7 @@ export function mountAgent(target, options) {
       ? [
           "Find guest",
           "Loyalty points",
-          "New booking",
+          ...(openManual ? ["New booking"] : []),
           ...(identityEnabled ? ["Upload ID"] : []),
         ]
       : []),
@@ -62,6 +62,18 @@ export function mountAgent(target, options) {
   find("h1").textContent = options.firstName
     ? "Hello, " + options.firstName
     : "How can I help?";
+  if (options.sample) {
+    find("h1").textContent = "Explore sample visits";
+    find(".agent-note").textContent =
+      "Practice only. Reset restores the sample visits.";
+    for (const prompt of options.samplePrompts) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.ask = prompt;
+      button.textContent = prompt;
+      find(".agent-starters").append(button);
+    }
+  }
   const tools = find(".agent-tool-list");
   function showTools(open, shortcuts = false) {
     tools.hidden = !open;
@@ -133,14 +145,30 @@ export function mountAgent(target, options) {
     generation = 0,
     busy = false;
   const current = (g) => target.isConnected && generation === g;
+  // Keep the composer anchored through the welcome ↔ thread change. Never
+  // animate keyboard navigation, user scrolling or individual keystrokes.
+  const composer = find(".agent-compose");
+  function showThread(active) {
+    if (target.classList.contains("has-chat") === active) return;
+    const previous = composer.getBoundingClientRect().top;
+    target.classList.toggle("has-chat", active);
+    find(".agent-welcome").hidden = active;
+    const offset = previous - composer.getBoundingClientRect().top;
+    if (Math.abs(offset) > 1)
+      options.playMotion?.(
+        "agent-composer",
+        composer,
+        [{ transform: "translateY(" + offset + "px)" }, { transform: "none" }],
+        240,
+      );
+  }
   function reset() {
     generation++;
     session = {};
     busy = false;
     log.replaceChildren();
     showTools(false);
-    target.classList.remove("has-chat");
-    find(".agent-welcome").hidden = false;
+    showThread(false);
     form.reset();
     input.oninput();
     form.querySelector("[type=submit]").disabled = false;
@@ -177,8 +205,7 @@ export function mountAgent(target, options) {
     busy = true;
     const g = ++generation;
     showTools(false);
-    target.classList.add("has-chat");
-    find(".agent-welcome").hidden = true;
+    showThread(true);
     form.querySelector("[type=submit]").disabled = true;
     const previous = log.querySelectorAll("button:enabled");
     previous.forEach((b) => (b.disabled = true));

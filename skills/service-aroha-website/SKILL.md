@@ -3,7 +3,7 @@ name: service-aroha-website
 description: Maintain Aroha Retreat's photographic film tour and host content studio.
 ---
 
-Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion. See the [Host Studio contract](../../docs/host-agent.md).
+Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion. See the [Host Studio contract](../../docs/host-agent.md). Verify the compact composer and sidebar, reduced motion and touch targets on phone and desktop. Check sample-module exclusion with node scripts/testing/verify-build.mjs production after the production build.
 
 # Aroha website and host studio
 

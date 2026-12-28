@@ -65,7 +65,8 @@ export async function profile(ctx) {
     ],
   ]);
   ctx.choose("Show bookings", (fresh) => fresh.list({ customer }));
-  ctx.choose("Full profile", () =>
-    ctx.navigate("guests", { customerId: customer.id }),
-  );
+  if (ctx.navigate)
+    ctx.choose("Full profile", () =>
+      ctx.navigate("guests", { customerId: customer.id }),
+    );
 }

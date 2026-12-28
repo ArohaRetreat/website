@@ -10,7 +10,9 @@ if(preprod){
     await assertShellBudget(root);
   }
 }
+const sampleChunks=(await readdir(root+'/assets/chunks')).filter(name=>/^sample-studio-.*\.js$/.test(name));
+if(sampleChunks.length!==Number(preprod))throw Error("SAMPLE_STUDIO_BUILD_SCOPE");
 if(!preprod){
-  for(const dir of ['assets','assets/chunks'])for(const f of await readdir(root+'/'+dir))if(f.endsWith('.js')){const s=await readFile(root+'/'+dir+'/'+f,'utf8');if(/aroha-e2e-recovery-v1|Internal E2E |TEST_ACCOUNT_ACTIVE_LIMIT_HEADROOM/.test(s))throw Error('TEST_RUNNER_LEAKED_TO_PRODUCTION');}
+  for(const dir of ['assets','assets/chunks'])for(const f of await readdir(root+'/'+dir))if(f.endsWith('.js')){const s=await readFile(root+'/'+dir+'/'+f,'utf8');if(/aroha-e2e-recovery-v1|Internal E2E |TEST_ACCOUNT_ACTIVE_LIMIT_HEADROOM|Try sample data|sample-host|Mira Shah/.test(s))throw Error('TEST_RUNNER_LEAKED_TO_PRODUCTION');}
 }
 console.log('Verified '+(preprod?'preprod test console presence':'production test console exclusion')+'.');

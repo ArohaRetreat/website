@@ -105,13 +105,14 @@ export async function selectBooking(ctx, row, action = "overview") {
     if (b.status === "checked_in") allowed.unshift("checkout");
     if (b.status === "confirmed") allowed.unshift("checkin");
     if (
-      b.status === "pending_approval" ||
-      b.changeRequest ||
-      action === "update"
+      !ctx.sample &&
+      (b.status === "pending_approval" ||
+        b.changeRequest ||
+        action === "update")
     )
       allowed.unshift("update");
     if (identityEnabled) allowed.push("identity");
-    allowed.push("payments");
+    if (!ctx.sample) allowed.push("payments");
   }
   if (!allowed.includes(action)) {
     ctx.stop(
@@ -149,6 +150,7 @@ export async function rooms(ctx) {
           : "Ready",
     ]),
   );
+  if (!ctx.navigate) return;
   ctx.choose("Open room calendar", () =>
     ctx.navigate("calendar", { refresh: true }),
   );

@@ -1,5 +1,6 @@
 import { test, afterEach } from "node:test";
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { mountAgent } from "../website/host-agent/agent.mjs";
 import { parse, plan } from "../website/host-agent/planner.mjs";
@@ -96,7 +97,7 @@ function setup(overrides = {}) {
   return { ask, click, logs, panels, root };
 }
 afterEach(() => {
-  document?.defaultView.close();
+  globalThis.document?.defaultView.close();
   delete globalThis.document;
 });
 test("English planning handles explicit targets and refuses conflicting or oversized plans", () => {
@@ -455,4 +456,29 @@ test("an operational queue can stay selectable across an independent read before
   assert.equal(logs.at(-1)[0], "reservation-detail");
   assert.match(root.textContent, /Review checkout in Studio/);
   assert.equal(panels.length, 0);
+});
+
+test("Studio Forest follows the public site palette across the desk and Agent", async () => {
+  const [site, booking, desk] = await Promise.all(
+    ["site", "booking", "frontdesk"].map((name) =>
+      readFile(new URL("../website/" + name + ".css", import.meta.url), "utf8"),
+    ),
+  );
+  const color = (name) => {
+    const token = site.match(new RegExp("--" + name + ":\\s*(#[0-9a-f]+)", "i"));
+    assert.ok(token, "Missing site colour " + name);
+    return token[1];
+  };
+  const forest = desk.match(/\[data-studio-palette=forest\]\s*{([^}]*)}/)?.[1];
+  assert.ok(forest);
+  assert.ok(booking.includes("--forest: " + color("forest")));
+  assert.match(forest, /--md-primary:\s*light-dark\(var\(--forest\),/);
+  for (const [studio, publicName] of [
+    ["md-surface", "ivory"],
+    ["studio-leaf", "leaf"],
+    ["studio-bronze", "bronze"],
+  ]) {
+    assert.ok(forest.includes("--" + studio + ": light-dark(" + color(publicName) + ","), studio);
+  }
+  assert.match(desk, /--canvas:\s*var\(--md-surface\)/);
 });
