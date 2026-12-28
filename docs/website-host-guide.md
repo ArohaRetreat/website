@@ -8,7 +8,9 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 The default **Forest** palette matches the public website. Your chosen palette and light or dark appearance apply to both Agent mode and the front desk.
 
-Enter a request in **Ask Aroha** or open **Tasks** to choose a guided action. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
+The front desk highlights the first timed visit in the loaded schedule. Its button opens the booking for review. A time that has passed does not change the booking. Use the full queues when more visits are scheduled. The sky follows India time. The illustration does not show live room occupancy.
+
+On the Agent home screen, choose a shortcut under **Visits**, **Guests** or **The farm**, or type in **Ask Aroha**. The available shortcuts depend on your access. The highlighted group previews the request without reading a booking. Use **+** for more actions or **Tasks** during a conversation. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
 
 Expand the line above an answer to see the checks performed, which skill ran and what still needs your input. Connect up to four steps with **then**. Lookups run in sequence. When the agent asks you to choose, tap the correct row or enter its number. A new request replaces a pending plan.
 

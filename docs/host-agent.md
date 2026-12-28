@@ -1,6 +1,6 @@
 # Host Studio Agent mode
 
-Website 0.36.0 candidate, issue #250. Bookings opens in Agent mode. The conversation has a shared collapsible Studio sidebar, phone drawer, and Chat and Tasks controls. The composer moves below the conversation on the first turn. This is a guided English assistant for authenticated hosts. It uses the Studio session and local intent matching. There is no third-party chat provider, cloud transcript, background poller, automatic write, or new permission. The guest portal and public Hrudhi pilot have separate purposes.
+Website 0.36.0 candidate, issue #250. Bookings opens in Agent mode. The conversation has a shared collapsible Studio sidebar, phone drawer and task shortcuts. Chat and Tasks appear after the first turn. The composer moves below the conversation on the first turn. This is a guided English assistant for authenticated hosts. It uses the Studio session and local intent matching. There is no third-party chat provider, cloud transcript, background poller, automatic write, or new permission. The guest portal and public Hrudhi pilot have separate purposes.
 
 ## Conversation
 
@@ -30,6 +30,14 @@ Use the [platform operations](../functions/platform/contract.json), [Studio read
 The pre-production build lazy-loads [Sample Studio](../website/testing/sample-studio.mjs) on request after normal host authentication. The [eight sample visits](../website/testing/sample-data.mjs) are distributed with that build. Each launch creates a fresh in-memory copy. The sample shell replaces operational navigation, uses the same Agent, dashboard and confirmation views and receives no live booking client. Mock attendance changes are limited to the fixture session. The sample clock is 15:00 IST so hosts can try the 14:00 arrival throughout the day. No database seeding, guest notification, credentials or personal files are needed. Test new scenarios against the real domain in tests/sample-studio.test.mjs.
 
 The compact layout preserves browser zoom and 16 px composer input. Pointer transitions use the existing cancellable animation helper and CSS under the reduced-motion query. Exercise the sample reset, keyboard interaction, short screens, the popover and a rapid sidebar toggle. Check that the production bundle excludes the sample module.
+
+## Living farm scenes
+
+[studio-living.mjs](../website/studio-living.mjs) and [studio-living.css](../website/studio-living.css) own the front desk's day arc and the Agent tree. The arc runs from 06:00 to 22:00 IST with the sun handing over to the moon at 18:00. Night switches in one step because a half-lit sky leaves text unreadable. Arc markers duplicate Today's schedule, so they stay out of the tab order and the accessibility tree. Visits within 44 px share a counted marker. Labels are placed next visit first and stay hidden when they would collide. The farm is an artistic impression. Drawn cottages do not identify rooms. Roots list only tasks the planner accepts and the role permits. The curve formula appears in both files and must change together. Animation lives under the reduced-motion query. The sunrise plays at most once every four hours per page. Practice and live desks have separate clocks.
+
+The stage is compact with four or more scheduled visits or a viewport of 820 px or less, read once per render so browser toolbars cannot resize it. Check the first schedule row on short screens with the pre-production banner. The legal links scroll with the schedule on short phones. The desk refreshes once when the day changes in India. Sample visits keep their fixed clock. Art fades in after decoding into reserved space. A failed image or Save-Data leaves the sky, arc, roots and every control working. The evening farm is requested only from 16:40 to 07:00 IST.
+
+The three images are smaller derivatives of the approved farm art in website/assets/retreat, listed in config/preprod-media.json. Upload them to Storage before deploying pre-production.
 
 ## Verification and rollback
 

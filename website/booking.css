@@ -1,6 +1,7 @@
 @import url("/assets/frontdesk.css");
 @import url("/assets/host-operations.css");
 @import url("/assets/stay-panel.css");
+@import url("/assets/studio-living.css");
 @font-face {
   font-family: Source;
   src: url("/assets/fonts/Source.woff2") format("woff2");

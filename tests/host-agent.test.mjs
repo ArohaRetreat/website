@@ -482,3 +482,68 @@ test("Studio Forest follows the public site palette across the desk and Agent", 
   }
   assert.match(desk, /--canvas:\s*var\(--md-surface\)/);
 });
+
+test("the desk refreshes once at midnight IST and drops clocks from replaced views", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const { root } = setup();
+  let now = Date.parse("2026-12-29T23:59:30+05:30");
+  let calls = 0;
+  const options = {
+    clock: () => now,
+    call: async () => ({ ...metrics, today: ++calls < 3 ? "2026-12-29" : "2026-12-30" }),
+    manager: false,
+  };
+  await mountStudioDashboard(root, options);
+  await mountStudioDashboard(root, options);
+  now += 60_000;
+  t.mock.timers.tick(60_000);
+  await pause();
+  assert.equal(calls, 3);
+  assert.match(root.querySelector(".day-date").textContent, /30 December.*00:00/);
+  now += 60_000;
+  t.mock.timers.tick(60_000);
+  assert.equal(root.querySelector("[data-day-clock]").textContent, "00:01");
+  assert.equal(calls, 3);
+  root.remove();
+  now += 86_400_000;
+  t.mock.timers.tick(60_000);
+  assert.equal(calls, 3);
+});
+
+test("the lead visit respects role and action, and sample time stays fixed", async (t) => {
+  t.mock.timers.enable({ apis: ["setInterval"] });
+  const { root, panels } = setup();
+  const at = Date.parse("2026-12-29T11:00:00+05:30");
+  for (const [manager, action, expected] of [
+    [false, "departure", "overview"],
+    [true, "departure", "checkout"],
+    [true, "arrival", "checkin"],
+  ]) {
+    await mountStudioDashboard(root, {
+      manager, sample: true, asOf: at,
+      call: async () => ({ ...metrics, agenda: [{ ...sample, action, at }] }),
+      openBooking: (...args) => panels.push(args),
+    });
+    t.mock.timers.tick(60_000);
+    assert.equal(root.querySelector("[data-day-clock]").textContent, "11:00");
+    assert.equal(root.querySelector("img"), null);
+    root.querySelector(".day-action").click();
+    const [id, , section] = panels.at(-1);
+    assert.deepEqual([id, section], [sample.id, expected]);
+  }
+});
+
+test("root highlights are local, respect access and clear with the prompt", () => {
+  const { root, logs } = setup({ manager: false });
+  assert.equal(root.querySelector('[data-root="Guests"]'), null);
+  const textarea = root.querySelector("textarea");
+  const type = (text) => {
+    textarea.value = text;
+    textarea.dispatchEvent(new document.defaultView.Event("input"));
+  };
+  type("Show arrivals then room status");
+  assert.deepEqual([...root.querySelectorAll("[data-root][data-lit]")].map(el => el.dataset.root), ["Visits", "The farm"]);
+  type("");
+  assert.equal(root.querySelector("[data-root][data-lit]"), null);
+  assert.equal(logs.length, 0);
+});
