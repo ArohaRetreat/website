@@ -6,6 +6,10 @@ description: Maintain Aroha's authenticated overnight reservations and host inve
 Current state and test workflow: read the first section of [continuation](continuation.md) and [preprod acceptance contract](../../docs/preprod-booking-e2e-v1.md). Earlier version/disabled-email statements below describe historical releases.
 
 
+## Host Studio Agent mode
+
+Read the [conversation contract](../../docs/host-agent.md) before changing the planner. Use the reservation, guest and report skills under website/host-agent/skills. Keep approved API operations explicit. Require a reviewed booking panel for writes and verify stale, denied, viewer, interruption and ID consent paths.
+
 # Aroha production booking
 
 Owner ArohaRetreat. API0.6.0 / website0.19.0. Domain `functions/booking/domain.mjs`; Firestore adapter `store.mjs`; request schema `contract.json`; API entry `functions/index.mjs`. Guest frontend `website/booking.mjs` / `booking-api.mjs` / `booking.css`; `/book/` and `/admin/#bookings`. Read [API contract](../../docs/api/aroha-booking-v1.json), [policy notes](../../functions/booking/contract-notes.md), [continuation](continuation.md) and [plan](../../docs/booking-module-plan.md).

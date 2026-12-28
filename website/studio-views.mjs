@@ -37,7 +37,7 @@ export async function mountStudioDashboard(target, { call, manager, openBooking 
     const restoreFocus = refresh && target.ownerDocument.activeElement === refresh;
     if (refresh) refresh.disabled = true;
     if (!target.querySelector("[data-dashboard-status]")) {
-      target.innerHTML = heading("Dashboard", "Booking activity, arrivals and payments at a glance.") +
+      target.innerHTML = heading("Front desk", "Preparing today’s visits…") +
         '<p data-dashboard-status role="status"></p>';
     }
     const status = target.querySelector("[data-dashboard-status]");
@@ -45,41 +45,46 @@ export async function mountStudioDashboard(target, { call, manager, openBooking 
     try {
       const data = await call("getStudioDashboard", {});
       if (!target.isConnected) return;
-      const agenda = data.agenda.map((item) => `<article class="workspace-row agenda-row">
-        <time>${item.at ? new Date(item.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }) : "—"}</time>
-        <div><strong>${e(item.guestName)}</strong><small>${item.action === "arrival" ? "Arrival" : "Checkout"} · ${e(kinds[item.kind] || "Visit")}</small></div>
-        ${button(item.action === "arrival" ? "Open visit" : "Review checkout", `data-agenda-id="${e(item.id)}" data-agenda-action="${e(item.action)}"`)}
+      const queue = (id,label,count,name,tone="") => `<button type="button" class="desk-queue" data-host-tab="${id==="review"?"overview":"today"}" data-queue="${id}">
+        ${symbol(name,tone)}<span>${e(label)}</span><strong>${e(count)}</strong>${icon(paths.arrow)}</button>`;
+      const agenda = data.agenda.map(item=>`<article class="workspace-row agenda-row">
+        <time>${item.at ? new Date(item.at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Asia/Kolkata"}) : "—"}</time>
+        <div><strong>${e(item.guestName)}</strong><small>${e(kinds[item.kind]||"Visit")} · ${e(item.reference)}</small></div>
+        ${button(manager ? item.action==="arrival"?"Check in":"Check out" : item.action==="arrival"?"Arrival":"Departure",`data-agenda-id="${e(item.id)}" data-agenda-action="${e(item.action)}"`)}
       </article>`).join("");
-      const trend = data.paymentTrend;
-      const max = Math.max(1, ...(trend || []).map((d) => Math.abs(d.netPaise)));
-      const chart = trend ? `<figure class="studio-trend"><figcaption>Verified payments recorded over the last 7 days, after reversals.</figcaption><div class="trend-grid">${trend.map((day) => `<div title="${e(date(day.date) + " · " + money(day.netPaise))}"><span class="sr-only">${e(date(day.date) + " · " + money(day.netPaise))}</span><i aria-hidden="true" class="${day.netPaise < 0 ? "negative" : ""}" style="--bar:${Math.max(3,Math.abs(day.netPaise) / max * 100)}%"></i><small aria-hidden="true">${e(date(day.date,{month:undefined}))}</small></div>`).join("")}</div></figure>` : '<p>Open the ledger to review the current payment activity.</p>';
-      target.innerHTML = `<div class="workspace-page-head">${heading("Dashboard", "Booking activity, arrivals and payments at a glance.", date(data.today, { weekday: "long", month: "long", year: "numeric" }) + " · IST")}
-        <div class="workspace-actions">${manager ? button("+ New booking", "data-new-booking", { className:"primary mobile-new" }) : ""}${button("Refresh", "data-dashboard-refresh", { className:"text-button" })}</div></div>
-        <p data-dashboard-status role="status">${refresh ? "Dashboard updated." : ""}</p>
-        <div class="workspace-metrics">
-          ${metric("Requests to review",data.requests,"New requests, offers and date changes","requests","amber")}
-          ${metric("Arrivals today",data.arrivals,"Confirmed visits starting today","calendar")}
-          ${metric("In house",data.inHouse,`${data.departures} due to check out today`,"rooms","blue")}
-          ${manager ? metric("On-site balance due",data.balanceDuePaise === null ? "See ledger" : money(data.balanceDuePaise),"Today’s arrivals and checked-in visits","payments") : metric("Due to check out",data.departures,"Checked-in visits ending today","calendar")}
-        </div>
-        <div class="workspace-columns">
-          <div class="workspace-stack">
-            ${surface("Today’s agenda","Scheduled arrivals and departures · IST", (agenda || '<p class="workspace-empty">No arrivals or checkouts in this view.</p>') + button("Open Today", 'data-host-tab="today"', {className:"text-button"}))}
-            ${manager ? surface("Verified payments","",chart + button("Open ledger", 'data-host-tab="payments"', {className:"text-button"})) : ""}
-          </div>
-          ${surface("Quick actions","Start with the job you need to do.",`<div class="workspace-quick-list">
-            ${quick("Review requests","Decide on a visit or date change","requests",'data-host-tab="overview"')}
-            ${manager ? quick("Add a walk-in","Create a booking for a guest","add","data-new-booking") : ""}
-            ${quick("Check in a guest","Open today’s arrivals","calendar",'data-host-tab="today"')}
-            ${manager ? quick("Find a guest","Open their profile and visit history","guests",'data-host-tab="guests"') : ""}
-          </div>`)}
+      const clipped = data.arrivals+data.departures>data.agenda.length;
+      target.innerHTML = `<div class="workspace-page-head desk-heading">
+        ${heading("Front desk","",date(data.today,{weekday:"long",month:"long",year:"numeric"})+" · IST")}
+        <div class="workspace-actions">${button("Refresh","data-dashboard-refresh",{className:"text-button"})}${manager?button("+ New booking","data-new-booking",{className:"primary mobile-new"}):""}</div></div>
+        <p data-dashboard-status role="status">${refresh?"Updated just now.":""}</p>
+        <nav class="workspace-metrics desk-queues" aria-label="Booking queues">
+          ${queue("review","To review",data.requests,"requests","amber")}
+          ${queue("arrivals","Arrivals",data.arrivals,"calendar")}
+          ${queue("in_house","In house",data.inHouse,"rooms","blue")}
+          ${queue("departures","Departures",data.departures,"arrow")}
+        </nav>
+        <div class="workspace-columns desk-columns">
+          <section class="workspace-card desk-agenda">
+            <h2>Today’s schedule</h2><p class="workspace-muted">${clipped?"Selected visits · Open each queue for the full list.":"Scheduled arrivals and departures · IST"}</p>
+            ${agenda||'<p class="workspace-empty">No arrivals or departures scheduled today.</p>'}
+            <div class="desk-links">${button("All bookings",'data-host-tab="reservations"',{className:"text-button"})}${button("Calendar",'data-host-tab="calendar"',{className:"text-button"})}</div>
+          </section>
+          <aside class="workspace-stack">
+            <section class="workspace-card desk-tools"><h2>At the desk</h2>
+              ${manager?quick("Check out a guest","Choose anyone in house","arrow",'data-host-tab="today" data-queue="in_house"'):""}
+              ${quick("Room status","Check readiness and cleaning","rooms",'data-host-tab="agent" data-prompt="Room status"')}
+              ${manager?quick("Find a guest","Visits and loyalty credits","guests",'data-host-tab="guests"'):""}
+              ${quick("Daily report",manager?"Activity and verified payments":"Activity by queue","calendar",'data-host-tab="agent" data-prompt="Daily report"')}
+            </section>
+            ${manager?`<section class="workspace-card desk-balance"><div><small>On-site balance due</small><strong>${data.balanceDuePaise==null?"See ledger":money(data.balanceDuePaise)}</strong></div>${button("Ledger",'data-host-tab="payments"')}</section>`:""}
+          </aside>
         </div>`;
       const nextRefresh = target.querySelector("[data-dashboard-refresh]");
       nextRefresh.onclick = () => void load();
       if (restoreFocus && target.ownerDocument.activeElement === target.ownerDocument.body)
         nextRefresh.focus({ preventScroll:true });
       target.querySelectorAll("[data-agenda-id]").forEach((control) => {
-        control.onclick = () => openBooking(control.dataset.agendaId, control, control.dataset.agendaAction === "departure" ? "payments" : "overview");
+        control.onclick = () => openBooking(control.dataset.agendaId, control, manager ? control.dataset.agendaAction === "departure" ? "checkout" : "checkin" : "overview");
       });
     } catch {
       if (!target.isConnected) return;

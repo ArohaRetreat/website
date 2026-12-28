@@ -1,7 +1,7 @@
 import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
-import { hostShell, hostDestinations, hostTabAllowed, mountFrontDesk, openStudioBooking } from "./frontdesk.mjs";
+import { hostShell, studioIcon, hostDestinations, hostTabAllowed, mountFrontDesk, openStudioBooking } from "./frontdesk.mjs";
 import { applyStudioAppearance, chooseStudioGuest, mountStudioAccounts, mountStudioAppearance, mountStudioDashboard, mountStudioGuests, mountStudioMail, studioInitials } from "./studio-views.mjs";
 import { mountBookingDocuments } from "./booking-documents.mjs";
 import {mountHostOperations,openManualBooking} from './host-operations.mjs';
@@ -68,7 +68,7 @@ let state,
   promo = "",
   step = 1,
   bookingFilter = "upcoming",
-  hostTab = "dashboard",
+  hostTab = "agent",
   calendarStart = day(),
   studioMonth = day().slice(0,7) + "-01",
   month = day().slice(0, 7),
@@ -486,6 +486,7 @@ function visitsPage() {
 function bookingCard(b, host = false) {
   return `<article class="visit-card"><div class="visit-date"><strong>${format(b.arrival, { day: "numeric" })}</strong><span>${format(b.arrival, { month: "short" })}</span></div><div class="visit-info"><div class="visit-top">${badge(b.status)}<span class="reference">${esc(b.reference)}</span></div><h3>${esc(b.kind ? kindLabel(b.kind) : b.unitNames?.join(" + ") || b.units.join(", "))}</h3><p>${visitDateLabel(b,format)} · ${b.guests} guests${host ? " · " + esc(b.guestName || state.users.find((u) => u.id === b.owner)?.name.split(" ·")[0] || "Guest") : ""}</p>${b.status === "pending_approval" && b.expiresAt > Date.now() ? `<p class="deadline">Temporary hold until ${new Date(b.expiresAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} IST</p>` : ""}</div><div class="visit-action"><strong>${money(b.total)}</strong><button class="text-button" data-booking="${b.id}">View ${host ? "booking" : "details"} ↗</button></div></article>`;
 }
+let railCollapsed = false;
 const studioModules = { website:false, access:false };
 let hostOptions = {};
 const managesBookings = () => state.actor?.bookingAccess === "manager";
@@ -503,7 +504,7 @@ function switchHostTab(tab, options = {}) {
   render();
   document.querySelector("#main")?.focus({preventScroll:true});
   window.scrollTo(0,0);
-  if (["calendar","settings"].includes(tab) && (state.workspaceOnly || options.refresh))
+  if ((["calendar","settings"].includes(tab) && (state.workspaceOnly || options.refresh)) || (tab === "inventory" && options.refresh))
     void run(async () => { await refresh(); if (hostTab === tab) render(); });
 }
 function studioTabs(items) {
@@ -701,7 +702,7 @@ function studioBookingContext() {
   };
   const call = (operation, input, key) => guard(() => bookingApi("platform", { operation, input }, key));
   const deskApi = (operation, input, key) => guard(() => bookingApi(operation, input, key, { admin: true, start: calendarStart, workspace: operation === "state" }));
-  return { identity, manager: managesBookings(), call, deskApi };
+  return { identity, manager: managesBookings(), call, deskApi, guard };
 }
 async function openLegacyBooking(id, deskApi) {
   try {
@@ -714,13 +715,13 @@ async function openLegacyBooking(id, deskApi) {
   }
 }
 function mountStudioWorkspace() {
-  const { identity, manager, call, deskApi } = studioBookingContext();
+  const { identity, manager, call, deskApi, guard } = studioBookingContext();
   const query = (selector) => app.querySelector(selector);
   const composeEmail = (customerId, bookingId) => switchHostTab("mail",{customerId,bookingId});
-  const openBooking = (id, trigger = document.activeElement, initialSection, onChanged) => openStudioBooking({
+  const openBooking = (id, trigger = document.activeElement, initialSection, onChanged, onDenied) => openStudioBooking({
     id, trigger, api:deskApi, call, manager,
     openLegacy: (bookingId) => openLegacyBooking(bookingId, deskApi), initialSection,
-    guestIdentityEnabled:studioIdentityEnabled(), composeEmail,
+    guestIdentityEnabled:studioIdentityEnabled(), composeEmail, onDenied,
     onChanged:onChanged || (() => {
       if (hostTab === "dashboard") {
         const slot = query("[data-studio-dashboard]");
@@ -743,6 +744,25 @@ function mountStudioWorkspace() {
       },
     });
   };
+  const setRail = () => {
+    query(".studio-surface")?.classList.toggle("rail-collapsed", railCollapsed);
+    app.querySelectorAll("[data-toggle-rail]").forEach(button=>button.setAttribute("aria-expanded", String(!railCollapsed)));
+  };
+  setRail();
+  const agent = query("[data-host-agent]");
+  if (agent) {
+    const { initial } = hostOptions;
+    void import("./host-agent/agent.mjs").then(({mountAgent}) => {
+      if (!agent.isConnected) return;
+      mountAgent(agent, {
+        identity, manager, call, api:deskApi, identityEnabled:studioIdentityEnabled(),
+        openBooking, openManual, initial, navigate:switchHostTab,
+        firstName:hostName().split(/\s+/)[0],
+      });
+    }).catch(() => {
+      if (agent.isConnected) agent.innerHTML = '<p role="alert">Chat could not load.</p><button data-host-tab="dashboard">Back to desk</button>';
+    });
+  }
   const operations = query("[data-host-operations]");
   if (operations) void mountHostOperations(operations,{ tab:hostTab, call, manager, openBooking });
   const desk = query("[data-frontdesk]");
@@ -822,7 +842,13 @@ function mountStudioWorkspace() {
     const control = event.target.closest("button");
     if (!control || control.disabled) return;
     const data = control.dataset;
-    if (data.hostTab) switchHostTab(data.hostTab,data.hostTab === "today" ? {initialView:"arrivals"} : {});
+    if ("toggleRail" in data) {
+      railCollapsed=!railCollapsed;
+      setRail();
+      query(railCollapsed?".topbar [data-toggle-rail]":".rail [data-toggle-rail]")?.focus();
+    }
+    else if (data.hostTab === "agent") switchHostTab("agent",{initial:data.prompt});
+    else if (data.hostTab) switchHostTab(data.hostTab,data.queue || data.hostTab === "today" ? {initialView:data.queue || "arrivals"} : {});
     else if ("newBooking" in data) openManual();
     else if (data.studioModule) activateModule(data.studioModule);
     else if (data.booking || data.detail) void openBooking(data.booking || data.detail,control);
@@ -859,12 +885,16 @@ function mountStudioWorkspace() {
       };
       searchForm.elements.query.focus();
     } else if ("deskMore" in data) {
-      const destinations = hostDestinations(manager).filter(([id])=>!["dashboard","today","calendar","appearance",manager?"guests":"overview"].includes(id));
+      const destinations = [["agent","New chat"],...hostDestinations(manager).filter(([id])=>id!=="appearance")];
       const modules = [["website","Site Studio"],["access","Staff & Access"]].filter(([id])=>studioModules[id]);
-      const panel = modal("More",`<div class="workspace-menu-items">${manager ? '<button type="button" data-quick-book class="primary">＋ New booking</button>' : ""}
-        ${destinations.map(([id,label])=>`<button type="button" data-go="${id}">${esc(label)}</button>`).join("")}
-        ${modules.map(([id,label])=>`<button type="button" data-go-module="${id}">${esc(label)}</button>`).join("")}
-        <button type="button" data-go="appearance">Settings</button></div>`,control);
+      const panel = modal("Aroha",`<div class="workspace-menu-items">${manager ? '<button type="button" data-quick-book class="primary">＋ New booking</button>' : ""}
+        ${destinations.map(([id,label])=>`<button type="button" data-go="${id}">${studioIcon(id)}${esc(label)}</button>`).join("")}
+        ${modules.map(([id,label])=>`<button type="button" data-go-module="${id}">${studioIcon(id)}${esc(label)}</button>`).join("")}
+        <button type="button" data-go="appearance">${studioIcon("appearance")}Settings</button></div>`,control);
+      panel.classList.add("studio-drawer");
+      panel.addEventListener("click", ev=>{
+        if(ev.target===panel && ev.clientX>panel.getBoundingClientRect().right)panel.close();
+      });
       panel.querySelectorAll("[data-go]").forEach((item)=>item.onclick=()=>{panel.close();switchHostTab(item.dataset.go);});
       panel.querySelectorAll("[data-go-module]").forEach((item)=>item.onclick=()=>{panel.close();activateModule(item.dataset.goModule);});
       panel.querySelector("[data-quick-book]")?.addEventListener("click",()=>{panel.close();openManual();});

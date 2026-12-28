@@ -103,7 +103,9 @@ test("current website releases require the account directory API and older suppo
  assert.equal(compatibleBookingApi('0.33.2','0.18.1'),true);
  assert.equal(compatibleBookingApi('0.35.0','0.19.5'),false);
  assert.equal(compatibleBookingApi('0.35.0','0.19.6'),true);
- assert.equal(compatibleBookingApi('0.36.0','0.19.6'),false);
+ assert.equal(compatibleBookingApi('0.36.0','0.19.5'),false);
+ assert.equal(compatibleBookingApi('0.36.0','0.19.6'),true);
+ assert.equal(compatibleBookingApi('0.37.0','0.19.6'),false);
  assert.equal(compatibleBookingApi(pkg.version,'0.17.0'),false);
  assert.equal(compatibleBookingApi('0.32.4','0.18.0'),true);
  assert.equal(compatibleBookingApi(pkg.version,'0.16.0'),false);

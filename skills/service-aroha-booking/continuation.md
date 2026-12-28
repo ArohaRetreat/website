@@ -1,3 +1,9 @@
+## Host Studio 0.36.0 candidate · #250
+
+The four queues use server counts and filtered searches. Maintain the [Agent mode contract](../../docs/host-agent.md) and the executable skills under website/host-agent/skills. The conversation orchestrates reads and reviewed actions through Studio. Preserve the separate pre-prod-only identity gate, manager checks, version validation, same-key recovery and server attendance rules. Run node --test tests/host-agent.test.mjs tests/frontdesk.test.mjs and exercise both roles at phone and desktop widths with synthetic data.
+
+Based on preprod 210df11. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
+
 ## Shared-room check-in recovery · issue #224
 
 Website 0.34.14 names the turnover block and lets booking managers review assigned rooms and confirm readiness in the check-in panel. The API still enforces room readiness, shared sleeping-place capacity, access, and versions. A confirmed check-in uses the mutation response, and an interrupted request keeps its idempotency key. This Hosting change uses one existing workspace-only read when a host opens room review and the existing readiness write for each room they explicitly confirm. No polling or data migration is required.

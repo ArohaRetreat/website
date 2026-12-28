@@ -326,6 +326,7 @@
       "entrypoints": [
         "functions/booking/store.mjs",
         "website/booking.mjs",
+        "website/host-agent/agent.mjs",
         "functions/booking/products.mjs"
       ],
       "owner": "ArohaRetreat",
@@ -337,7 +338,8 @@
         "docs/api/aroha-booking-v1.json",
         "functions/booking/contract.json",
         "firestore.indexes.json",
-        "docs/booking-products-contract.md"
+        "docs/booking-products-contract.md",
+        "docs/host-agent.md"
       ],
       "testCommands": [
         "npm test",
