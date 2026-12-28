@@ -237,6 +237,17 @@ function playMotion(key, element, frames, duration = 180) {
   animation.finished.then(clear, clear);
   return animation;
 }
+// One highlight travels between destinations instead of blinking off and on.
+let railTop;
+function glideRail() {
+  const item = document.querySelector(".rail [aria-current=page]");
+  if (!item) return;
+  const top = item.getBoundingClientRect().top, from = railTop;
+  railTop = top;
+  if (from == null || from === top || !item.animate || motionPreference?.matches || keyboardInteraction) return;
+  item.animate([{ transform: `translateY(${from - top}px)` }, { transform: "none" }],
+    { duration: 300, easing: "cubic-bezier(.3,1.25,.4,1)", pseudoElement: "::before" });
+}
 function closeDialog() {
   if (!dialog.open || closingDialog) return;
   const animation = playMotion(
@@ -749,6 +760,7 @@ function mountStudioWorkspace() {
     app.querySelectorAll("[data-toggle-rail]").forEach(button=>button.setAttribute("aria-expanded", String(!railCollapsed)));
   };
   setRail();
+  glideRail();
   const agent = query("[data-host-agent]");
   if (agent) {
     const { initial } = hostOptions;

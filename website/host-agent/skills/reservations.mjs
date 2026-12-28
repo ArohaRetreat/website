@@ -140,14 +140,14 @@ export async function rooms(ctx) {
   ctx.say(
     "## Room readiness\nCleaning status is separate from availability for specific dates.",
   );
-  ctx.facts(
+  ctx.rooms(
     data.units.map((room) => [
       room.name,
-      !room.active
-        ? "Closed"
+      ...(!room.active
+        ? ["Closed", "closed"]
         : room.ready === false
-          ? "Needs cleaning"
-          : "Ready",
+          ? ["Needs cleaning", "cleaning"]
+          : ["Ready", "ready"]),
     ]),
   );
   if (!ctx.navigate) return;

@@ -326,6 +326,9 @@
       "entrypoints": [
         "functions/booking/store.mjs",
         "website/booking.mjs",
+        "website/studio-views.mjs",
+        "website/studio-living.mjs",
+        "website/studio-living.css",
         "website/host-agent/agent.mjs",
         "website/host-agent/skills/index.mjs",
         "website/host-agent/render.mjs",
@@ -345,6 +348,7 @@
         "docs/host-agent.md"
       ],
       "testCommands": [
+        "node --test tests/studio-living.test.mjs tests/host-agent.test.mjs",
         "node --test tests/sample-studio.test.mjs",
         "npm test",
         "npm run build",

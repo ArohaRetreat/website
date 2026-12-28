@@ -4,6 +4,7 @@ import { mountCreditWallet } from "./host-operations.mjs";
 import { mountBookingDocuments } from "./booking-documents.mjs";
 import { visitDateLabel } from "./booking-visit-label.mjs";
 import { studioTable } from "./studio-table.mjs";
+import { lightStage, rollCounts, stageMarkup, watchVisits } from "./studio-living.mjs";
 
 const money = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value / 100);
 const date = (day, options = {}) => new Date(day + "T12:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", ...options, timeZone: "Asia/Kolkata" });
@@ -29,7 +30,34 @@ const surface = (title, copy, body) => `<section class="workspace-card"><h2>${e(
 const quick = (label, copy, name, action) => `<button type="button" class="workspace-quick" ${action}>${symbol(name)}<span><strong>${e(label)}</strong><small>${e(copy)}</small></span>${icon(paths.arrow)}</button>`;
 const metric = (label, value, copy, name, tone = "") => `<article class="workspace-metric"><span class="metric-label">${symbol(name,tone)}${e(label)}</span><strong>${e(value)}</strong><small>${e(copy)}</small></article>`;
 
-export async function mountStudioDashboard(target, { call, manager, openBooking, sample = false }) {
+// The desk remounts after every booking change. Remember the totals so changed ones
+// roll, and let the sunrise play once a shift rather than after each check-in.
+const deskMemory = new Map();
+const dayInIndia = (at) => new Date(at + 330 * 60_000).toISOString().slice(0, 10);
+export async function mountStudioDashboard(target, { call, manager, openBooking, sample = false, asOf, clock = () => asOf ?? Date.now() }) {
+  const memory = deskMemory.get(sample) ?? { counts: null, arrived: -Infinity };
+  deskMemory.set(sample, memory);
+  // A fresh render replaces the stage, even when the dashboard target survives.
+  // Never poll the API for clock updates. Refresh once at the India day boundary.
+  function startClock(agenda) {
+    if (sample) return;
+    const stage = target.querySelector("[data-day-stage]");
+    const day = dayInIndia(clock());
+    const tick = setInterval(() => {
+      if (!stage.isConnected) {
+        clearInterval(tick);
+        return;
+      }
+      const now = clock();
+      if (dayInIndia(now) !== day) {
+        clearInterval(tick);
+        void load();
+        return;
+      }
+      lightStage(target, now, { agenda });
+    }, 60_000);
+    tick.unref?.();
+  }
   async function load() {
     const refresh = target.querySelector("[data-dashboard-refresh]");
     if (refresh?.disabled) return;
@@ -53,16 +81,17 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
         ${button(manager ? item.action==="arrival"?"Check in":"Check out" : item.action==="arrival"?"Arrival":"Departure",`data-agenda-id="${e(item.id)}" data-agenda-action="${e(item.action)}"`)}
       </article>`).join("");
       const clipped = data.arrivals+data.departures>data.agenda.length;
-      target.innerHTML = `<div class="workspace-page-head desk-heading">
-        ${heading("Front desk","",date(data.today,{weekday:"long",month:"long",year:"numeric"})+" · IST")}
-        <div class="workspace-actions">${button("Refresh","data-dashboard-refresh",{className:"text-button"})}${manager?button("+ New booking","data-new-booking",{className:"primary mobile-new"}):""}</div></div>
-        <p data-dashboard-status role="status">${refresh?"Updated just now.":""}</p>
+      target.innerHTML = `<div class="desk-day">${stageMarkup({
+          data, manager, now:clock(), escape:e, date:date(data.today, globalThis.innerWidth < 380 ? {weekday:"short"} : {weekday:"long",month:"long"}),
+          refresh:`<div class="workspace-actions">${button("Refresh","data-dashboard-refresh",{className:"text-button"})}${manager?button("+ New booking","data-new-booking",{className:"primary mobile-new"}):""}</div>`,
+        })}
         <nav class="workspace-metrics desk-queues" aria-label="Booking queues">
           ${queue("review","To review",data.requests,"requests","amber")}
           ${queue("arrivals","Arrivals",data.arrivals,"calendar")}
           ${queue("in_house","In house",data.inHouse,"rooms","blue")}
           ${queue("departures","Departures",data.departures,"arrow")}
-        </nav>
+        </nav></div>
+        <p data-dashboard-status role="status">${refresh?"Updated just now.":""}</p>
         <div class="workspace-columns desk-columns">
           <section class="workspace-card desk-agenda">
             <h2>Today’s schedule</h2><p class="workspace-muted">${clipped?"Selected visits · Open each queue for the full list.":"Scheduled arrivals and departures · IST"}</p>
@@ -80,6 +109,12 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
           </aside>
         </div>`;
       if (sample) target.querySelectorAll('[data-new-booking],[data-host-tab="calendar"],[data-host-tab="payments"]').forEach(button=>button.remove());
+      startClock(data.agenda);
+      const arrive = performance.now() - memory.arrived > 4 * 3_600_000;
+      if (arrive) memory.arrived = performance.now();
+      lightStage(target, clock(), { arrive, agenda: data.agenda });
+      watchVisits(target, () => lightStage(target, clock(), { agenda: data.agenda }));
+      memory.counts = rollCounts(target, memory.counts);
       const nextRefresh = target.querySelector("[data-dashboard-refresh]");
       nextRefresh.onclick = () => void load();
       if (restoreFocus && target.ownerDocument.activeElement === target.ownerDocument.body)

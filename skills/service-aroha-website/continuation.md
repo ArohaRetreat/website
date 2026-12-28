@@ -1,5 +1,7 @@
 ## Host Studio 0.36.0 candidate · #250
 
+Verify the [farm and tree](../../docs/host-agent.md) with slow or blocked artwork, short phone screens, reduced motion, light and dark themes. Keep the next action and the schedule usable without the illustration. Use the existing media manifest and shell budget.
+
 The booking module lazy-loads [Agent mode](../../docs/host-agent.md) as the initial Bookings view. Check the centred desktop composer and bottom phone composer, navigation drawer, Tasks menu, and direct Front desk button. Keep the guest booking site, Studio login, website drafts, consent copy and pinned Natura integration independent. Review the [host guide](../../docs/website-host-guide.md) against the served build.
 
 Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion.
@@ -8,7 +10,7 @@ Keep Forest aligned with the public site’s forest, ivory, leaf and bronze colo
 
 Verify the compact composer and sidebar, reduced motion and touch targets on phone and desktop. Check sample-module exclusion with node scripts/testing/verify-build.mjs production after the production build.
 
-Based on preprod 83f2d1b. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
+Based on preprod b440308. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
 
 ## Hrudhi Day Visit planning source
 

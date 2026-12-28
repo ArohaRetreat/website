@@ -4,6 +4,7 @@ import { guests } from "./skills/guests.mjs";
 import { reservations, selectBooking } from "./skills/reservations.mjs";
 import { dispatch, instrument, instruction } from "./skills/index.mjs";
 import { studioStatus } from "../studio-feedback.mjs";
+import { agentRoots, growRoots, rootsMarkup } from "../studio-living.mjs";
 
 const prompts = [
   "Arrivals today",
@@ -35,7 +36,7 @@ export function mountAgent(target, options) {
     '<path d="M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-7M10 14l1-4 8-8 3 3-8 8z"/>',
   );
   target.innerHTML = `<div class="agent-scroll"><div role="log" aria-label="Chat" aria-live="polite" aria-relevant="additions"></div></div>
-  <div class="agent-welcome"><h1></h1><div class="agent-starters"><button type="button" data-ask="Daily report">Daily report</button></div></div>
+  <div class="agent-welcome"><h1></h1><i class="tree-crown" data-art aria-hidden="true"></i></div>
   <div class="agent-compose">
     <div role="status"></div>
     <form data-search autocomplete="off">
@@ -53,6 +54,7 @@ export function mountAgent(target, options) {
       ${buttons.map((label) => `<button type="button" data-ask="${label}">${label}</button>`).join("")}
     </div>
   </div>
+  ${rootsMarkup(agentRoots(options))}
   <small class="agent-note">${manager ? "Review changes before confirming." : "Read-only access."} Keep ID details out of chat.</small>`;
   const find = (s) => target.querySelector(s);
   const log = find('[role="log"]'),
@@ -74,6 +76,7 @@ export function mountAgent(target, options) {
       find(".agent-starters").append(button);
     }
   }
+  const roots = growRoots(target);
   const tools = find(".agent-tool-list");
   function showTools(open, shortcuts = false) {
     tools.hidden = !open;
@@ -139,6 +142,8 @@ export function mountAgent(target, options) {
     form
       .querySelector("[type=submit]")
       .setAttribute("aria-label", hasText ? "Send message" : "Show tasks");
+    if (!target.classList.contains("has-chat"))
+      roots.foresee(hasText ? plan(input.value) : []);
   };
   input.oninput();
   let session = {},
@@ -148,11 +153,13 @@ export function mountAgent(target, options) {
   // Keep the composer anchored through the welcome ↔ thread change. Never
   // animate keyboard navigation, user scrolling or individual keystrokes.
   const composer = find(".agent-compose");
-  function showThread(active) {
+  function showThread(active, tasks = []) {
     if (target.classList.contains("has-chat") === active) return;
+    if (active) roots.leave(tasks);
     const previous = composer.getBoundingClientRect().top;
     target.classList.toggle("has-chat", active);
-    find(".agent-welcome").hidden = active;
+    find(".agent-welcome").hidden = find(".agent-roots").hidden = active;
+    if (!active) roots.draw();
     const offset = previous - composer.getBoundingClientRect().top;
     if (Math.abs(offset) > 1)
       options.playMotion?.(
@@ -205,7 +212,7 @@ export function mountAgent(target, options) {
     busy = true;
     const g = ++generation;
     showTools(false);
-    showThread(true);
+    showThread(true, tasks);
     form.querySelector("[type=submit]").disabled = true;
     const previous = log.querySelectorAll("button:enabled");
     previous.forEach((b) => (b.disabled = true));

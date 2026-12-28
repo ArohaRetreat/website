@@ -3,6 +3,8 @@ name: service-aroha-booking
 description: Maintain Aroha's authenticated overnight reservations and host inventory.
 ---
 
+Check the [desk and Agent](../../docs/host-agent.md) with a viewer and manager, concurrent arrivals, a day change in India and a fixed sample clock. Verify that every booking action still uses the existing confirmation panel.
+
 Exercise guest → loyalty → visits → selection and ID upload → confirmed check-in using isolated fixtures. Verify the activity list, role gates, interrupted plans and that only the matching saved action enables continuation. See the [Host Studio contract](../../docs/host-agent.md). Run node --test tests/sample-studio.test.mjs for the synthetic clock, role gates, attendance agreement with the booking domain, reset and UI isolation. Never pass the signed-in booking client into the practice session.
 
 Current state and test workflow: read the first section of [continuation](continuation.md) and [preprod acceptance contract](../../docs/preprod-booking-e2e-v1.md). Earlier version/disabled-email statements below describe historical releases.

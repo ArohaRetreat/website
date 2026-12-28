@@ -229,6 +229,19 @@ export function response(target, run) {
       }
       append(chart);
     },
+    // Name, state and wording come from the caller; the drawing only repeats the state.
+    rooms(rows) {
+      const list = node("ul", null, "agent-rooms");
+      for (const [name, label, state] of rows) {
+        const item = node("li");
+        item.dataset.state = state;
+        const cottage = node("i");
+        cottage.setAttribute("aria-hidden", "true");
+        item.append(cottage, node("span", name), node("strong", label));
+        list.append(item);
+      }
+      append(list);
+    },
     line(rows, format) {
       append(chartLine(rows, format));
     },

@@ -225,6 +225,7 @@ await copyFile(new URL('website/booking.css',root),new URL('booking.css',assets)
 await copyFile(new URL('website/frontdesk.css',root),new URL('frontdesk.css',assets));
 await copyFile(new URL('website/host-operations.css',root),new URL('host-operations.css',assets));
 await copyFile(new URL('website/stay-panel.css',root),new URL('stay-panel.css',assets));
+await copyFile(new URL('website/studio-living.css',root),new URL('studio-living.css',assets));
 {
  await copyFile(new URL('website/booking-concierge.css',root),new URL('booking-concierge.css',assets));
  const path=new URL('book/index.html',dist);let html=await readFile(path,'utf8');
