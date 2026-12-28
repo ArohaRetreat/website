@@ -759,22 +759,7 @@
 .frontdesk-v2 .desk-tools .workspace-quick:hover{background:var(--md-container)}
 .frontdesk-v2 .desk-balance{background:var(--md-container);border-color:transparent}
 .frontdesk-v2 .desk-balance strong{display:block;font:550 22px var(--md-display-font)}
-.frontdesk-v2 .agent-question{margin:20px 0 16px auto;background:var(--md-primary-container);color:var(--md-on-container);width:fit-content;max-width:88%;padding:10px 18px;border-radius:18px 18px 4px 18px;white-space:pre-wrap}
-.frontdesk-v2 .agent-answer{max-width:600px;overflow-wrap:anywhere}
-.frontdesk-v2 .agent-copy :is(p,h2,h3,h4){margin:6px 0}
-.frontdesk-v2 .agent-answer .agent-choice{display:block;text-align:left;width:100%;border-color:var(--md-line);border-radius:16px;padding:14px 18px;margin:7px 0;background:var(--md-paper);color:var(--md-ink);font-weight:600}
-.frontdesk-v2 .agent-choice small{display:block;font:400 14px var(--md-body-font);color:var(--md-muted);margin-top:4px}
-.frontdesk-v2 .agent-answer button:disabled{opacity:.78;cursor:default}
-.frontdesk-v2 .agent-answer .agent-chip:disabled{display:none}
-.frontdesk-v2 .agent-chip{margin:8px 6px 0 0}
-.frontdesk-v2 .agent-answer .agent-chip:first-of-type{background:var(--md-primary);color:var(--md-on-primary)}
-.frontdesk-v2 .agent-data{width:100%;table-layout:fixed;background:var(--md-paper);border-radius:16px;margin:12px 0;border-spacing:0;font-variant-numeric:tabular-nums}
-.frontdesk-v2 .agent-data :is(th,td){padding:9px 14px;position:relative;isolation:isolate}
-.frontdesk-v2 .agent-data th{font-weight:500;color:var(--md-muted);text-align:left;width:44%}
-.frontdesk-v2 .agent-data td{text-align:right;font-weight:600}
-.frontdesk-v2 .agent-bar{position:absolute;left:0;inset-block:6px;border-radius:5px;background:var(--md-primary-container);z-index:-1}
-.frontdesk-v2 .agent-line{margin:12px 0;text-align:center;color:var(--md-muted)}
-.frontdesk-v2 .agent-line svg{display:block;width:100%;height:auto;max-height:175px;fill:none;stroke:var(--md-primary);stroke-width:2;stroke-linejoin:round}
+.frontdesk-v2 .agent-question{margin:20px 0 16px auto;background:color-mix(in srgb,var(--wash) 56%,var(--md-paper));color:var(--md-ink);width:fit-content;max-width:88%;padding:10px 18px;border-radius:18px 18px 4px 18px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:900px){
   .frontdesk-v2 .desk-columns{grid-template-columns:minmax(0,1fr)}
 }
@@ -897,11 +882,6 @@
 .frontdesk-v2 .studio-surface .agent-tool-list button{padding:10px 12px;border:none;color:var(--md-ink);justify-content:start;text-align:left;border-radius:14px}
 .frontdesk-v2 .agent-tool-list button[hidden]{display:none}
 .frontdesk-v2 .studio-surface .agent-compose button:hover,.frontdesk-v2 .agent-starters button:hover{background:var(--md-high)}
-.frontdesk-v2 .agent-answer{font:400 16px/1.6 var(--md-body-font);max-width:100%}
-.frontdesk-v2 .agent-answer .agent-chip{padding:10px 14px;border:0;background:var(--md-high);color:var(--md-ink)}
-.frontdesk-v2 .agent-answer .agent-chip:first-of-type,.frontdesk-v2 .agent-question{background:color-mix(in srgb,var(--wash) 56%,var(--md-paper));color:var(--md-ink)}
-.frontdesk-v2 .agent-answer .agent-choice{border:0;border-radius:18px}
-.frontdesk-v2 .agent-answer:before{content:"";display:block;width:20px;height:20px;background:linear-gradient(135deg,#309ee2,#18ae94 55%,#8dbd41);border-radius:16px 0 16px 0;margin:12px 0}
 @media(max-width:1000px){
   .frontdesk-v2 .workspace.studio-surface,.frontdesk-v2 .workspace.studio-surface.rail-collapsed{grid-template-columns:minmax(0,1fr)}
   .frontdesk-v2 .workspace.studio-surface .rail,.frontdesk-v2 .workspace.studio-surface .topbar [data-toggle-rail]{display:none}
@@ -934,7 +914,6 @@
   .frontdesk-v2 .agent-switch{margin-block:4px}
 }
 
-.frontdesk-v2 .studio-surface .agent-answer .agent-choice{font-weight:550}
 .frontdesk-v2 .workspace.studio-surface.agent-shell.rail-collapsed:not(:has(.has-chat)){background:radial-gradient(ellipse 48% 46% at 50% 51%,var(--wash),transparent 94%),var(--canvas)}
 :root.frontdesk-v2.material-app dialog.studio-drawer{
   position:fixed;inset:0 auto 0 0;margin:0;max-width:90vw;width:318px;height:100dvh;max-height:100dvh;
@@ -952,4 +931,125 @@
   .frontdesk-v2 dialog.studio-drawer[open]{animation:studio-drawer-enter .2s ease-out}
   @keyframes agent-arrive{from{opacity:0;transform:translateY(5px)}}
   @keyframes studio-drawer-enter{from{opacity:.5;transform:translateX(-32px)}}
+}
+
+/* Host conversation results */
+.frontdesk-v2 .agent-answer {
+  font:400 16px/1.55 var(--md-body-font);
+  overflow-wrap:anywhere;
+  container-type:inline-size;
+  display:grid;
+  gap:12px;
+  grid-template-columns:minmax(0,1fr);
+}
+.frontdesk-v2 .agent-answer + .agent-answer{margin-top:24px}
+.frontdesk-v2 .agent-result{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.frontdesk-v2 .agent-result + .agent-result{border-top:1px solid var(--md-line);margin-top:8px;padding-top:20px}
+.frontdesk-v2 .agent-copy{display:grid;gap:6px;min-width:0}
+.frontdesk-v2 .agent-copy :is(p,h2,h3,h4,blockquote,ul,ol){margin:0}
+.frontdesk-v2 .agent-copy :is(h2,h3,h4){font:550 20px/1.25 var(--md-display-font);letter-spacing:-.35px}
+.frontdesk-v2 .agent-copy h2{font-size:24px}
+.frontdesk-v2 .agent-copy h4{font-size:18px}
+.frontdesk-v2 .agent-copy * + :is(h2,h3,h4,blockquote){margin-top:10px}
+.frontdesk-v2 .agent-copy :is(h2,h3,h4) + p{color:var(--md-muted);font-size:15px}
+.frontdesk-v2 .agent-copy :is(ul,ol){padding-left:24px}
+.frontdesk-v2 .agent-copy li{padding:3px 0 3px 4px}
+.frontdesk-v2 .agent-copy li::marker{color:var(--md-primary);font-weight:600}
+.frontdesk-v2 .agent-copy code{padding:2px 6px;border-radius:6px;background:var(--md-high);font-size:.9em}
+.frontdesk-v2 .agent-copy blockquote{border-left:3px solid var(--md-primary);padding:2px 12px;font-size:15px;color:var(--md-muted)}
+.frontdesk-v2 .agent-answer summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;font:550 14px/1.4 var(--md-display-font);color:var(--md-muted);width:fit-content;border-radius:10px;padding-right:8px}
+.frontdesk-v2 .agent-answer summary::-webkit-details-marker{display:none}
+.frontdesk-v2 .agent-answer summary::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.7px 1.7px 0;transform:translateY(-2px) rotate(45deg)}
+.frontdesk-v2 .agent-answer details[open] summary::after{transform:translateY(2px) rotate(225deg)}
+.frontdesk-v2 .agent-activity summary::before{content:"";width:21px;height:21px;background:linear-gradient(135deg,#309ee2,#18ae94 55%,#8dbd41);border-radius:16px 0 16px 0}
+.frontdesk-v2 .agent-activity ol{list-style:none;margin:4px 0 8px 10px;padding:0;border-left:1px solid var(--md-line)}
+.frontdesk-v2 .agent-activity li{position:relative;display:grid;gap:2px;padding:5px 0 8px 21px;font:500 15px/1.4 var(--md-body-font)}
+.frontdesk-v2 .agent-activity li::before{position:absolute;content:"";left:-8px;top:7px;width:15px;height:15px;border-radius:50%;background:var(--md-primary-container)}
+.frontdesk-v2 .agent-activity [data-state=done]::after{content:"";position:absolute;top:10px;left:-3px;width:4px;height:7px;transform:rotate(45deg);border:solid var(--md-on-container);border-width:0 1.5px 1.5px 0}
+.frontdesk-v2 .agent-activity [data-state=failed]::before{background:var(--md-error,#a32f26)}
+.frontdesk-v2 .agent-activity [data-state=working]::before{border:2px solid var(--md-primary);border-top-color:transparent}
+.frontdesk-v2 .agent-activity small,.frontdesk-v2 .agent-activity p{font:400 14px/1.45 var(--md-body-font);color:var(--md-muted);margin:0}
+.frontdesk-v2 .agent-activity p{padding:0 0 6px 32px}
+.frontdesk-v2 .agent-activity p:empty{display:none}
+.frontdesk-v2 .agent-actions,.frontdesk-v2 .agent-options{display:flex;flex-wrap:wrap;gap:8px}
+.frontdesk-v2 .agent-actions:not(:has(button:enabled)){display:none}
+.frontdesk-v2 .agent-answer .agent-choice,.frontdesk-v2 .agent-answer .agent-chip{
+  margin:0;min-height:46px;max-width:100%;padding:11px 18px;font:550 15px/1.35 var(--md-display-font);background:var(--md-paper);color:var(--md-ink);white-space:normal;border:1px solid var(--md-line);border-radius:28px;
+}
+.frontdesk-v2 .agent-answer .agent-choice{display:block;position:relative;text-align:left;width:100%;padding:15px 36px 15px 16px;border-radius:18px;font-size:16px}
+.frontdesk-v2 .agent-choice:enabled::after{content:"";position:absolute;right:20px;top:calc(50% - 4px);border:solid var(--md-muted);border-width:2px 2px 0 0;width:8px;height:8px;transform:rotate(45deg)}
+.frontdesk-v2 .agent-choice small{display:block;font:400 14px/1.5 var(--md-body-font);color:var(--md-muted);margin-top:4px}
+.frontdesk-v2 .agent-answer .agent-chip:first-child{background:var(--md-primary);color:var(--md-on-primary);border-color:transparent}
+.frontdesk-v2 .agent-answer .agent-chip:disabled{display:none}
+.frontdesk-v2 .agent-answer .agent-choice:disabled{opacity:.8;cursor:default}
+.frontdesk-v2 .agent-answer :is(button:enabled,summary):hover{box-shadow:inset 0 0 0 80px #80908b18}
+.frontdesk-v2 .agent-answer :is(button,summary):focus-visible{outline:3px solid var(--md-primary);outline-offset:3px}
+.frontdesk-v2 .agent-data{width:100%;table-layout:fixed;border-collapse:separate;background:var(--md-paper);border-radius:20px;margin:0;border-spacing:0;padding:6px 18px;font-size:15px;font-variant-numeric:tabular-nums}
+.frontdesk-v2 .agent-data :is(th,td){padding:10px 0;vertical-align:middle;line-height:1.45}
+.frontdesk-v2 .agent-data th{font-weight:450;color:var(--md-muted);text-align:left;width:37%;padding-right:8px}
+.frontdesk-v2 .agent-data td{text-align:right;font-weight:550}
+.frontdesk-v2 .agent-data:not(.agent-bars) tr+tr :is(th,td){border-top:1px solid color-mix(in srgb,var(--md-line) 65%,transparent)}
+.frontdesk-v2 .agent-bars th{width:33%}
+.frontdesk-v2 .agent-bars td{display:flex;gap:12px;align-items:center;justify-content:flex-end}
+.frontdesk-v2 .agent-track{flex:1;height:10px;border-radius:8px;background:var(--md-high)}
+.frontdesk-v2 .agent-bar{display:block;height:100%;border-radius:inherit;background:var(--md-primary)}
+.frontdesk-v2 .agent-line{margin:0;background:var(--md-paper);padding:18px 18px 2px;border-radius:20px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;color:var(--md-muted);font:450 13px/1.35 var(--md-body-font);font-variant-numeric:tabular-nums}
+.frontdesk-v2 .agent-scale,.frontdesk-v2 .agent-line figcaption{display:flex;justify-content:space-between}
+.frontdesk-v2 .agent-scale{flex-direction:column;align-items:end;padding:4px 0}
+.frontdesk-v2 .agent-line figcaption{grid-column:2}
+.frontdesk-v2 .agent-line svg{display:block;width:100%;height:clamp(116px,19vw,190px);fill:none;stroke:var(--md-primary);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.frontdesk-v2 .agent-line svg *{vector-effect:non-scaling-stroke}
+.frontdesk-v2 .agent-line .baseline{stroke:var(--md-muted);stroke-opacity:.6;stroke-dasharray:4 5;stroke-width:1}
+.frontdesk-v2 .agent-line polygon{stroke:none;fill:var(--md-primary);fill-opacity:.1}
+.frontdesk-v2 .agent-plot{position:relative;align-self:start}
+.frontdesk-v2 .agent-plot span{position:absolute;width:10px;height:10px;transform:translate(-50%,-50%);border:2px solid var(--md-primary);border-radius:50%;background:var(--md-paper)}
+.frontdesk-v2 .agent-plot .negative{border-color:var(--md-error,#af3327)}
+.frontdesk-v2 .agent-line details{grid-column:1/-1;margin-top:8px;border-top:1px solid var(--md-line)}
+.frontdesk-v2 .agent-line summary{color:var(--md-primary)}
+.frontdesk-v2 .agent-line .agent-data{padding:0 0 8px}
+@media(max-width:580px){
+  .frontdesk-v2 .agent-answer .agent-chip{flex:1 1 calc(50% - 5px);padding:10px 8px;font-size:14px}
+  .frontdesk-v2 .agent-actions:has(:nth-child(odd):last-child) .agent-chip:first-child{flex-basis:100%}
+  .frontdesk-v2 .agent-bars th{width:40%}
+  .frontdesk-v2 .agent-data{padding:5px 14px}
+  .frontdesk-v2 .agent-line{padding-inline:14px}
+  .frontdesk-v2 .agent-copy :is(h2,h3){font-size:21px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .frontdesk-v2 .agent-activity [data-state=working]::before{animation:agent-work .8s linear infinite}
+  @keyframes agent-work{to{transform:rotate(360deg)}}
+}
+
+/* Make the decision and its context one scrollable dialog at every width. */
+:root.frontdesk-v2.material-app dialog.booking-panel[data-confirming][open]{
+  display:block;position:fixed;inset:0;margin:auto;width:min(480px,calc(100% - 32px));height:fit-content;
+  max-height:calc(100dvh - 32px);overflow:auto;border-radius:28px;padding:0;background:var(--md-paper)
+}
+.frontdesk-v2 .booking-panel[data-confirming] :is(.panel-body,.panel-tabs,[data-action-hint],.eyebrow,.action-row){display:none}
+.frontdesk-v2 .booking-panel[data-confirming] .dialog-head{padding:22px 22px 16px;background:var(--md-paper)}
+.frontdesk-v2 .booking-panel[data-confirming] .booking-heading h2{font-size:20px}
+.frontdesk-v2 .booking-panel[data-confirming] .panel-footer{padding:0 22px 22px;max-height:none;overflow:visible;border:0}
+.frontdesk-v2 .booking-panel[data-confirming] [data-action-status]{margin:0;gap:16px;font:400 15px/1.5 var(--md-body-font)}
+.frontdesk-v2 .booking-panel[data-confirming] [data-action-status]>strong{font:550 23px/1.25 var(--md-display-font);letter-spacing:-.4px}
+.frontdesk-v2 .booking-panel[data-confirming] :is(p,.date-pair,.review-warning){margin:0}
+.frontdesk-v2 .booking-panel[data-confirming] [data-checkout-balance]{font-weight:550;font-variant-numeric:tabular-nums;color:var(--md-primary)}
+.frontdesk-v2 .booking-panel[data-confirming] .confirmation-actions{gap:8px;margin-top:6px}
+.frontdesk-v2 .booking-panel[data-confirming] .confirmation-actions button{flex:1 1 140px;padding:10px;font-size:14px}
+@media(max-width:370px){
+  .frontdesk-v2 .booking-panel[data-confirming] .confirmation-actions button{flex-basis:100%}
+}
+
+.frontdesk-v2 .booking-panel[data-confirming] [data-checkout-balance] span{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-weight:450}
+.frontdesk-v2 .booking-panel[data-confirming] [data-action-status]>strong{color:var(--md-ink)}
+.frontdesk-v2 .agent-data:has(tr:only-child) th{width:55%}
+.frontdesk-v2 .agent-result:has(.agent-line) .agent-copy:nth-child(4){margin-top:8px}
+@container (min-width:640px){
+  .frontdesk-v2 .agent-result:has(.agent-line){grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:14px 18px;align-items:start}
+  .frontdesk-v2 .agent-result:has(.agent-line) .agent-copy:nth-child(4){grid-area:1/2;margin:0}
+  .frontdesk-v2 .agent-result:has(.agent-line) .agent-bars{grid-area:2/1}
+  .frontdesk-v2 .agent-result:has(.agent-line) .agent-bars th{width:40%}
+  .frontdesk-v2 .agent-result:has(.agent-line) .agent-data:not(.agent-bars):nth-child(3){grid-area:3/1}
+  .frontdesk-v2 .agent-result:has(.agent-line) .agent-line{grid-area:2/2/4}
+  .frontdesk-v2 .agent-result:has(.agent-line) .agent-line svg{height:151px}
+  .frontdesk-v2 .agent-result:has(.agent-line) .agent-actions{grid-column:1/-1}
 }

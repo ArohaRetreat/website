@@ -8,9 +8,12 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 Enter a request in **Ask Aroha** or open **Tasks** to choose a guided action. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
 
-- Try “Find guest”, enter the name, then select the correct email to check loyalty credits and visit history.
+Expand the line above an answer to see the checks performed, which skill ran and what still needs your input. Connect up to four steps with **then**. Lookups run in sequence. When the agent asks you to choose, tap the correct row or enter its number. A new request replaces a pending plan.
+
+- Try “Loyalty points for Mira then show their bookings”. Select the correct email to see the guest’s credits and bookings together.
+- Try “Show departures then check out”. Choose the booking and select **Review checkout**. Verify the guest, dates and outstanding balance. **Keep reviewing** returns to details. **Confirm checkout** records departure. Any unpaid amount remains due.
 - Ask “Room status” to see cleaning readiness. Use Calendar to check availability on specific dates.
-- Try “Daily report” for today’s counts and, for managers, verified net payments over seven days. “Booking summary by status” covers all dates. **Download CSV** saves aggregate numbers. Payment values in the file use paise.
+- Try “Daily report” for today’s counts and, for managers, verified net payments over seven days. “Booking summary by status” covers all dates. Expand **Daily amounts** to check individual days, including reversals. **Download CSV** saves aggregate numbers. Payment values in the file use paise.
 - In pre-production, managers can ask “Upload ID” and supply the booking reference. Use only a synthetic test image in the private consent form. Keep ID numbers, documents and payment details out of chat.
 
 Agent mode supports guided English requests. Use **New chat** to clear the conversation or **Front desk** to see the schedule. Viewers can inspect bookings and operational totals. Guest profiles and changes require booking manager access.

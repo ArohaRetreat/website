@@ -18,7 +18,7 @@ function offerDownload(ctx, rows) {
     )
   )
     return;
-  ctx.choose("Download CSV", () => {
+  ctx.download("Download CSV", () => {
     const csv = [
       "Metric,Value",
       ...rows.map(([name, value]) => name + "," + value),
@@ -53,7 +53,7 @@ export async function report(ctx, kind) {
     return;
   }
   const data = await ctx.call("getStudioDashboard", {});
-  ctx.say("## Daily report\n" + data.today + " · India Standard Time");
+  ctx.say("## Daily report\n" + date(data.today) + " · India Standard Time");
   const counts = [
     ["To review", data.requests],
     ["Arriving", data.arrivals],
@@ -66,19 +66,21 @@ export async function report(ctx, kind) {
     value,
   ]);
   if (ctx.manager) {
-    ctx.say(
-      "**On-site balance due** · " +
-        (data.balanceDuePaise == null
+    ctx.facts([
+      [
+        "On-site balance due",
+        data.balanceDuePaise == null
           ? "See ledger"
-          : cash(data.balanceDuePaise)),
-    );
+          : cash(data.balanceDuePaise),
+      ],
+    ]);
     if (data.paymentTrend?.length) {
       const rows = data.paymentTrend.map((day) => [
         date(day.date),
         day.netPaise,
       ]);
       ctx.say(
-        "### Verified payments\nSeven days, net of reversals · **" +
+        "### Verified payments\n7 days net · **" +
           cash(rows.reduce((total, [, n]) => total + n, 0)) +
           "**",
       );

@@ -256,6 +256,8 @@ export async function openStudioBooking({
     async function fetchBooking(){const name=b?.guestName;b=await api('reservation-detail',{id});if(!b.guestName&&name)b.guestName=name;}
     function render(){
       if(!d.isConnected)return;
+      delete d.dataset.confirming;
+      d.setAttribute("aria-label", "Booking details");
       const review=b.status==='pending_approval',change=b.status==='confirmed'&&b.changeRequest;
       const now = Date.now();
       const starts=b.startsAt||Date.parse(b.arrival+'T00:00:00+05:30'), checkinOpen=now>=starts;
@@ -280,15 +282,17 @@ export async function openStudioBooking({
       if (section === "identity" && guestIdentityEnabled && manager) {
         const target = document.createElement("div");
         body.append(target);
-        void mountGuestIdentity(target, { call: api, bookingId: id });
+        void mountGuestIdentity(target, { call: api, bookingId: id, onUploaded: () => onChanged("identity") });
       }
-      if(section==='payments')void mountStayPanel(body,{booking:b,manager,staff:true,call,onMutation:async()=>{await fetchBooking();await onChanged();}});
+      if(section==='payments')void mountStayPanel(body,{booking:b,manager,staff:true,call,onMutation:async()=>{await fetchBooking();await onChanged("payments");}});
       if(section==='activity')body.innerHTML=bookingTimeline(b.history);
       if(section==='messages'){body.innerHTML='<p role="status" data-studio-progress>Loading email updates…</p>';void api('communications',{id}).then(p=>{if(!body.isConnected)return;const rows = (p.notifications || []).map((item) => `<article class="note-card"><strong>${e(item.channel === "host_review_reminder" ? "Host review reminder" : item.channel.replace(/^guest_/,"").replaceAll("_"," "))}</strong><p>${e(item.status.replaceAll("_"," "))}</p></article>`).join("");
         body.innerHTML = '<h3>Email updates</h3>' + (rows || '<p>No email updates yet.</p>') + (manager && composeEmail && b.owner ? '<button type="button" class="outline-button" data-compose-booking>Compose email</button>' : '');
         body.querySelector('[data-compose-booking]')?.addEventListener('click', () => { d.close(); composeEmail(b.owner, b.id); });}).catch(()=>{if(body.isConnected)body.textContent='Email updates could not load. Reopen Messages to retry.';});}
     }
     function denyBookingAccess() {
+      delete d.dataset.confirming;
+      d.setAttribute("aria-label", "Booking access changed");
       onDenied?.();
       pending = null;
       working = false;
@@ -388,20 +392,33 @@ export async function openStudioBooking({
         checkin: ["Has the guest arrived?", "Verify their identity and actual arrival. This does not record a payment.", "Confirm check-in"],
         complete: ["Check out this guest now?", "Confirm the guest has left. Checkout records the actual departure, even before the scheduled time. Any outstanding balance remains due.", "Confirm checkout"],
       }[action];
-      status.innerHTML = `<strong>${title}</strong><p>${description}</p>
+      d.dataset.confirming = action;
+      d.setAttribute("aria-label", title);
+      const dates = action.endsWith("_change") && b.changeRequest
+        ? `<div class="review-warning"><p>Original · ${format(b.arrival)} → ${format(b.departure)} · ${money(b.total)}</p><p>Requested · ${format(b.changeRequest.arrival)} → ${format(b.changeRequest.departure)} · ${money(b.changeRequest.total)}</p></div>`
+        : visitDates(b);
+      status.innerHTML = `<strong>${title}</strong>${dates}<p>${description}</p>
         ${checkout ? '<p data-checkout-balance>Loading recorded balance…</p>' : ""}
         <div class="confirmation-actions"><button class="ghost" data-keep>Keep reviewing</button><button class="${action === "decline" ? "danger" : "primary"}" data-confirm>${label}</button></div>`;
       status.querySelector("[data-keep]").onclick = () => {
         render();
-        if (checkout) d.querySelector('[data-action="complete"]')?.focus();
+        d.querySelector(`[data-action="${action}"]`)?.focus();
       };
+      status.querySelector("[data-keep]").focus({preventScroll:true});
+      d.scrollTop = 0;
       if (checkout) {
-        status.querySelector("[data-keep]").focus();
         const balance = status.querySelector("[data-checkout-balance]");
         if (b.total == null) balance.textContent = "This booking has no agreed total yet.";
         else void call("getFinancialSummary", { id }).then(summary => {
-          if (balance.isConnected && !working)
-            balance.textContent = `Recorded payments ${money(summary.paidPaise, 2)} · Balance due ${money(summary.balanceDuePaise, 2)}`;
+          if (!balance.isConnected || working) return;
+          balance.replaceChildren();
+          for (const [name, amount] of [["Recorded payments", summary.paidPaise], ["Balance due", summary.balanceDuePaise]]) {
+            const row = document.createElement("span");
+            const value = document.createElement("strong");
+            value.textContent = money(amount, 2);
+            row.append(name + " ", value);
+            balance.append(row);
+          }
         }).catch(() => {
           if (balance.isConnected && !working)
             balance.textContent = "Balance preview unavailable. You can still confirm checkout.";
@@ -433,7 +450,7 @@ export async function openStudioBooking({
           ? "Guest checked out. Payments and documents are available in Payments."
           : checkin ? "Guest checked in. Check Messages for delivery status."
           : "Booking updated. Check Messages for delivery status.";
-        void Promise.resolve().then(onChanged).catch(() => {});
+        void Promise.resolve().then(() => onChanged(checkout ? "checkout" : checkin ? "checkin" : "overview")).catch(() => {});
       }
       catch (err) {
         working = false;

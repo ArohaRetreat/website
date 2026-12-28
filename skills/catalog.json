@@ -327,6 +327,8 @@
         "functions/booking/store.mjs",
         "website/booking.mjs",
         "website/host-agent/agent.mjs",
+        "website/host-agent/skills/index.mjs",
+        "website/host-agent/render.mjs",
         "functions/booking/products.mjs"
       ],
       "owner": "ArohaRetreat",

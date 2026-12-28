@@ -2,7 +2,8 @@
 
 - Open review, arrival, in-house and departure queues from the front desk and start check-in or checkout directly from the schedule.
 - Start Bookings in Agent mode with Chat and Tasks, phone navigation and a collapsible desktop sidebar. Ask guided questions about bookings, rooms and loyalty. Review changes in the existing booking panel. Private ID upload remains limited to pre-production.
-- Read daily and historical booking reports with accessible charts and download aggregate CSV files.
+- Follow live checks in the expandable activity list. Related reads run together. Choose the correct guest or booking and review changes in a focused confirmation dialog.
+- Compare daily counts and net payments, expand exact daily amounts and download aggregate CSV files. Read formatted instructions and use grouped action buttons on phones and desktops.
 
 ## Website 0.35.1 — Clearer analytics and privacy wording
 

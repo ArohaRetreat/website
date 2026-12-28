@@ -130,7 +130,7 @@ test("review a numbered match and continue a plan through the existing booking c
   ]);
   await ask("1");
   assert.equal(root.querySelector("img"), null);
-  await click("Continue");
+  assert.match(root.textContent, /Review needed/);
   assert.equal(panels.length, 0);
   await click("Review checkout");
   assert.equal(panels[0][0], "b");
@@ -334,4 +334,125 @@ test("the chat home exposes tasks on demand and clears the thread on New chat", 
   root.querySelector("[data-reset]").click();
   assert.equal(root.classList.contains("has-chat"), false);
   assert.equal(root.querySelector("[role=log]").childNodes.length, 0);
+});
+
+test("independent reads run in order with named skills, safe outcomes and no Continue click", async () => {
+  const { ask, logs, root } = setup();
+  await ask("Room status and daily report");
+  assert.deepEqual(
+    logs.map(([op]) => op),
+    ["state", "getStudioDashboard"],
+  );
+  const activity = root.querySelector(".agent-activity");
+  assert.ok(activity.open);
+  assert.equal(activity.querySelectorAll('[data-state="done"]').length, 2);
+  assert.match(activity.textContent, /Reservations · 0 of 2 ready/);
+  assert.match(activity.textContent, /Reports · Today in India/);
+  assert.doesNotMatch(
+    activity.textContent,
+    /AR-EXAMPLE|Test Two|state|getStudioDashboard/,
+  );
+  assert.equal(root.querySelectorAll(".agent-result").length, 2);
+  assert.equal(root.querySelectorAll(".agent-line details tr").length, 2);
+  assert.equal(root.querySelectorAll(".negative").length, 1);
+});
+test("selection resumes the right guest's history, then prepares only the chosen booking", async () => {
+  const { ask, logs, root, panels, click } = setup();
+  await ask("Loyalty points for Test then show their bookings then check out");
+  assert.equal(logs.length, 1);
+  assert.match(
+    root.querySelector(".agent-activity").textContent,
+    /Next · Find this guest’s bookings → Review checkout/,
+  );
+  await click("2.");
+  assert.deepEqual(logs.slice(1), [
+    ["getStudioGuest", { id: "d" }],
+    ["listCustomerReservations", { id: "d", limit: 8 }],
+  ]);
+  assert.equal(root.querySelectorAll(".agent-choice:enabled").length, 1);
+  assert.equal(root.querySelectorAll(".agent-chip:enabled").length, 0);
+  await ask("1");
+  assert.deepEqual(logs.at(-1), ["reservation-detail", { id: "b" }]);
+  assert.equal(logs.length, 4);
+  assert.equal(panels.length, 0);
+  await click("Review checkout");
+  assert.equal(panels[0][2], "checkout");
+});
+test("review pauses the remaining plan and opening the panel does not imply success", async () => {
+  const { ask, click, logs, panels, root } = setup();
+  await ask("Check out AR-example then room status");
+  await click("Review checkout");
+  assert.equal(logs.length, 2);
+  assert.doesNotMatch(root.textContent, /Booking updated/);
+  panels[0][3]("payments");
+  assert.doesNotMatch(root.textContent, /Continue ·/);
+  panels[0][3]("checkout");
+  assert.match(root.textContent, /Guest checked out/);
+  assert.equal(logs.length, 2);
+  await click("Continue · Check room readiness");
+  assert.equal(logs.at(-1)[0], "state");
+});
+test("activity shows real pending reads, and a reset prevents the next step", async () => {
+  const request = Promise.withResolvers();
+  const { ask, root, logs } = setup({ api: () => request.promise });
+  await ask("room status then daily report");
+  assert.match(
+    root.querySelector(".agent-activity [data-state=working]").textContent,
+    /Check room readiness/,
+  );
+  assert.equal(logs.length, 0);
+  root.querySelector("[data-reset]").click();
+  request.resolve({ actor: { role: "host", id: "h" }, units: [] });
+  await pause();
+  assert.equal(logs.length, 0);
+  assert.equal(root.querySelector("[role=log]").childNodes.length, 0);
+});
+test("an interrupted second step stops later reads and exposes no error payload", async () => {
+  const { ask, root, logs } = setup({
+    call: async () => {
+      throw Error("sensitive");
+    },
+  });
+  await ask("Room status then daily report then room status");
+  assert.equal(logs.length, 1);
+  assert.equal(
+    root.querySelectorAll(".agent-activity [data-state=failed]").length,
+    1,
+  );
+  assert.match(root.textContent, /Stopped/);
+  assert.doesNotMatch(root.textContent, /sensitive/);
+});
+test("a new request discards an unfinished guest selection and role or feature gates halt a chain", async () => {
+  const { ask, root, logs } = setup({ identityEnabled: false });
+  await ask("Find guest Test then daily report");
+  await ask("Room status then upload ID then daily report");
+  assert.deepEqual(
+    logs.map(([op]) => op),
+    ["lookupCustomers", "state"],
+  );
+  assert.match(root.textContent, /unavailable in this environment/);
+  assert.equal(root.querySelectorAll(".agent-choice:enabled").length, 0);
+});
+test("authored Markdown separates lists, quotes and code without executing markup", () => {
+  setup();
+  const rendered = markdown(
+    "## Example\n1. **One**\n2. Two\n\n- Next\n> `safe` <script>bad()</script>",
+  );
+  assert.equal(rendered.querySelectorAll("ol > li").length, 2);
+  assert.equal(rendered.querySelectorAll("ul > li").length, 1);
+  assert.equal(rendered.querySelector("blockquote code").textContent, "safe");
+  assert.equal(rendered.querySelector("script"), null);
+});
+
+test("an operational queue can stay selectable across an independent read before checkout", async () => {
+  const { ask, logs, root, panels } = setup();
+  await ask("Departures then room status then check out");
+  assert.deepEqual(
+    logs.map(([name]) => name),
+    ["searchHostReservations", "state"],
+  );
+  await ask("1");
+  assert.equal(logs.at(-1)[0], "reservation-detail");
+  assert.match(root.textContent, /Review checkout in Studio/);
+  assert.equal(panels.length, 0);
 });

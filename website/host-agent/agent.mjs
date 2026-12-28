@@ -1,8 +1,8 @@
-import { plan, privateSkills } from "./planner.mjs";
+import { plan } from "./planner.mjs";
 import { response } from "./render.mjs";
-import { guests, profile } from "./skills/guests.mjs";
-import { reservations, rooms, selectBooking } from "./skills/reservations.mjs";
-import { report } from "./skills/reports.mjs";
+import { guests } from "./skills/guests.mjs";
+import { reservations, selectBooking } from "./skills/reservations.mjs";
+import { dispatch, instrument, instruction } from "./skills/index.mjs";
 import { studioStatus } from "../studio-feedback.mjs";
 
 const prompts = [
@@ -13,8 +13,6 @@ const prompts = [
   "Room status",
   "Daily report",
 ];
-const help =
-  "**Try these requests**\n- Show arrivals then check in\n- Find booking AR-…\n- Room status\n- Booking summary by status\n- Daily report";
 export function mountAgent(target, options) {
   const { manager, identityEnabled, openBooking, openManual, initial } =
     options;
@@ -158,94 +156,6 @@ export function mountAgent(target, options) {
   }
   find("[data-reset]").onclick = reset;
 
-  function next(task, ctx) {
-    if (
-      (privateSkills.has(task.kind) ||
-        (task.action && task.action !== "overview")) &&
-      !manager
-    ) {
-      session.plan = [];
-      return ctx.say(
-        "Only booking managers can do that. You can read bookings, room status and reports.",
-      );
-    }
-    if (task.action === "identity" && !identityEnabled) {
-      session.plan = [];
-      return ctx.say(
-        "Private ID upload is unavailable in this environment. Keep documents out of chat.",
-      );
-    }
-    if (
-      task.reference ||
-      task.query ||
-      task.kind === "guest" ||
-      task.kind === "new" ||
-      task.kind === "visits"
-    ) {
-      delete session.booking;
-      delete session.customer;
-    }
-    switch (task.kind) {
-      case "rooms":
-        return rooms(ctx);
-      case "summary":
-      case "report":
-      case "payments":
-        return report(ctx, task.kind);
-      case "guest":
-      case "credits":
-      case "visits":
-        if (!task.query && task.kind === "credits") {
-          if (session.customer) return profile(ctx);
-          if (session.booking) task.query = session.booking.reference;
-        }
-        return ctx.guest(task);
-      case "new":
-        ctx.say(
-          "Choose a guest and review the quote before confirming the walk-in.",
-        );
-        return ctx.choose("Start booking", () => openManual());
-      case "action":
-        if (session.booking)
-          return selectBooking(ctx, session.booking, task.action);
-        if (session.customer)
-          return ctx.list({ ...task, customer: session.customer });
-        if (["checkin", "checkout"].includes(task.action))
-          return ctx.list({
-            ...task,
-            view: task.action === "checkin" ? "arrivals" : "in_house",
-          });
-        session.awaiting = { kind: "visits", action: task.action };
-        return ctx.say(
-          "Which booking? Enter an exact AR- reference or a guest name.",
-        );
-      case "list":
-        if (task.related && session.booking && !session.customer)
-          return ctx.guest({
-            kind: "visits",
-            query: session.booking.reference,
-          });
-        if (task.related && session.customer)
-          return ctx.list({ ...task, customer: session.customer });
-        if (task.related) return ctx.say("Find and select a guest first.");
-        delete session.booking;
-        delete session.customer;
-        return ctx.list(task);
-      case "period":
-        return ctx.say(
-          "Reports cover today in India, seven days of verified payments or all booking statuses. Use the calendar for other dates.",
-        );
-      case "clarify":
-        return ctx.say(
-          "Choose one booking and one action at a time. Separate steps with **then**.",
-        );
-      default:
-        return ctx.say(
-          help +
-            (manager ? "\n- Loyalty points for a guest\n- Check out AR-…" : ""),
-        );
-    }
-  }
   function message(text) {
     const el = document.createElement("p");
     el.className = "agent-question";
@@ -262,10 +172,10 @@ export function mountAgent(target, options) {
       ),
     );
   }
-  async function run(work, label) {
+  async function run(work, label, tasks = []) {
     if (busy || !target.isConnected) return;
     busy = true;
-    const g = generation;
+    const g = ++generation;
     showTools(false);
     target.classList.add("has-chat");
     find(".agent-welcome").hidden = true;
@@ -277,10 +187,25 @@ export function mountAgent(target, options) {
     scroll();
     const view = response(log, run),
       block = log.lastElementChild;
+    const state = session;
+    const { activity } = view;
+    let stopped = false;
     const ctx = {
       ...options,
       ...view,
-      session,
+      session: state,
+      choose(...args) {
+        // Keep controls with their own step. Earlier shortcuts must not consume a pending choice.
+        if (!state.plan?.length || state.choices.length || state.review)
+          return view.choose(...args);
+      },
+      download: view.download.bind(view),
+      ...instrument(options, activity, () => current(g)),
+      stop(text) {
+        state.plan = [];
+        stopped = true;
+        view.say(text);
+      },
 
       guest: (task) => guests(ctx, task),
       list: (task) => reservations(ctx, task),
@@ -289,22 +214,35 @@ export function mountAgent(target, options) {
           b.id,
           trigger,
           section,
-          () => {
+          (saved) => {
             if (!current(g)) return;
-            previous.forEach((b) => (b.disabled = true));
+            log.querySelectorAll("button").forEach((button) => {
+              button.disabled = true;
+              button.onclick = null;
+            });
             const update = response(log, run);
-            update.say(
-              "**Booking updated.** Check the latest status before continuing.",
-            );
+            const outcome =
+              {
+                identity: "ID photo saved for review",
+                checkout: "Guest checked out",
+                checkin: "Guest checked in",
+                payments: "Payments updated",
+              }[saved] || "Booking updated";
+            update.say("**" + outcome + ".**");
+            if (
+              session.plan?.length &&
+              section === session.review &&
+              saved === section
+            ) {
+              const remaining = session.plan;
+              update.choose(
+                "Continue · " + instruction(remaining[0]),
+                (fresh) => begin(remaining, fresh),
+              );
+            }
             update.choose("Refresh " + b.reference, (fresh) =>
               selectBooking(fresh, b),
             );
-            if (session.plan?.length) {
-              const remaining = session.plan;
-              update.choose("Continue · " + remaining[0].label, (fresh) =>
-                execute(remaining, fresh),
-              );
-            }
             scroll();
           },
           () => {
@@ -314,24 +252,56 @@ export function mountAgent(target, options) {
     };
 
     try {
-      session.choices = [];
-      await work(ctx);
+      if (tasks.length) activity.plan(tasks.map(instruction));
+      state.choices = [];
+      state.queueChoices = false;
+      if (!tasks.length && state.review) {
+        // Review controls may open panels but must never start queued reads themselves.
+        const pending = state.plan;
+        state.plan = [];
+        await work(ctx);
+        if (current(g) && !block.childNodes.length) state.plan = pending;
+        else if (state.review && !state.plan?.length && state.choices.length)
+          state.review = null;
+      } else {
+        await work(ctx);
+      }
+      while (
+        current(g) &&
+        state.plan?.length &&
+        !state.awaiting &&
+        !state.review &&
+        block.childNodes.length
+      ) {
+        // A queue can stay selectable while unrelated operational totals load.
+        // Never carry a guest match through a different task.
+        const choices = state.choices;
+        if (
+          choices.length &&
+          (!state.queueChoices ||
+            !["rooms", "summary", "report"].includes(state.plan[0].kind))
+        )
+          break;
+        view.separate();
+        await begin(state.plan, ctx);
+        if (choices.length) state.choices = choices;
+      }
       if (!current(g)) return;
+      const waiting = state.awaiting || state.choices.length;
+      activity.finish(
+        stopped
+          ? "Stopped"
+          : waiting
+            ? "Your choice"
+            : state.review
+              ? "Review needed"
+              : "Complete",
+        (state.plan || []).map(instruction),
+      );
       if (!block.childNodes.length) {
         previous.forEach((b) => (b.disabled = false));
       } else {
         previous.forEach((b) => (b.onclick = null));
-      }
-      if (
-        session.plan?.length &&
-        !session.awaiting &&
-        !session.choices?.length &&
-        block.childNodes.length
-      ) {
-        const remaining = session.plan;
-        view.choose("Continue · " + remaining[0].label, (fresh) =>
-          execute(remaining, fresh),
-        );
       }
     } catch (error) {
       if (!current(g)) return;
@@ -343,6 +313,11 @@ export function mountAgent(target, options) {
         return;
       }
       session = {};
+      activity.finish("Stopped", []);
+      block.querySelectorAll("button").forEach((b) => {
+        b.disabled = true;
+        b.onclick = null;
+      });
       view.say(
         error.status === 429
           ? "Too many requests. Wait before trying again."
@@ -359,20 +334,13 @@ export function mountAgent(target, options) {
       }
     }
   }
-  function execute(tasks, ctx) {
-    const [task, ...rest] = tasks;
-    session.plan = ["help", "period", "clarify", "new"].includes(task.kind)
-      ? []
-      : rest;
-    session.choices = [];
-    session.awaiting = null;
-    if (tasks.length > 1)
-      ctx.say(
-        "**" +
-          tasks.length +
-          " steps** · Review each result before continuing.",
-      );
-    return next(task, ctx);
+  function begin([task, ...rest], ctx) {
+    const state = ctx.session;
+    state.plan = rest;
+    state.choices = [];
+    state.awaiting = null;
+    state.review = null;
+    return dispatch(task, ctx);
   }
 
   function ask(text) {
@@ -407,7 +375,7 @@ export function mountAgent(target, options) {
       if (tasks.length === 1) tasks.push(...(session.plan || []));
     }
 
-    return run((ctx) => execute(tasks, ctx), text);
+    return run((ctx) => begin(tasks, ctx), text, tasks);
   }
   form.onsubmit = (event) => {
     event.preventDefault();

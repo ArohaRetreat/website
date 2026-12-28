@@ -126,7 +126,9 @@ export function parse(text) {
   return { kind: "help" };
 }
 export function plan(text) {
-  const parts = text.split(/\s+(?:and )?then\s+/i);
+  const parts = text.split(
+    /\s+(?:(?:and )?then|and(?=\s+(?:(?:show|check|get)\s+)?(?:room status|daily report|booking summary|their bookings|loyalty points)\b))\s+/i,
+  );
   if (parts.length > 4) return [{ kind: "clarify" }];
   return parts.map((part) => ({ ...parse(part), label: part }));
 }
