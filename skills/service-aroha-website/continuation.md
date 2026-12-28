@@ -4,6 +4,8 @@ The booking module lazy-loads [Agent mode](../../docs/host-agent.md) as the init
 
 Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion.
 
+Keep Forest aligned with the public site’s forest, ivory, leaf and bronze colours. Use the existing Aroha wordmark and icon. Verify saved Clay and River slate settings on the desk and in chat.
+
 Verify the compact composer and sidebar, reduced motion and touch targets on phone and desktop. Check sample-module exclusion with node scripts/testing/verify-build.mjs production after the production build.
 
 Based on preprod 83f2d1b. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.

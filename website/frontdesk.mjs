@@ -103,7 +103,7 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
     overview:["Requests & Quotes","Review new requests, date changes and exclusive retreat offers."],
     reservations:["Bookings & Calendar","Search reservations and filter the archive."],
   }[tab];
-  const brand = '<a class="studio-wordmark" href="/" aria-label="Aroha Retreat"><svg viewBox="0 0 28 28" aria-hidden="true"><defs><linearGradient id="leaf" x2=".85" y2="1"><stop stop-color="#309ee2"/><stop offset=".48" stop-color="#18ae94"/><stop offset="1" stop-color="#8dbd41"/></linearGradient></defs><path fill="url(#leaf)" d="M14 2Q22 11 14 20Q6 11 14 2M2 10Q12 11 13 23Q3 21 2 10M26 10Q25 21 15 23Q16 11 26 10"/></svg>Aroha</a>';
+  const brand = '<a class="studio-wordmark" href="/" aria-label="Aroha Retreat"></a>';
   const toggle = `<button type="button" data-toggle-rail aria-label="Toggle navigation" aria-expanded="true">${studioIcon("panel")}</button>`;
   const search = `<form class="global-search" data-desk-search><label class="sr-only" for="desk-reference">${manager?"Find a booking or guest":"Find a booking reference"}</label><input id="desk-reference" name="reference" maxlength="254" minlength="2" autocomplete="off" placeholder="${manager?"Find a booking or guest":"Find booking reference"}" required><button aria-label="Search Studio" type="submit">${studioIcon("search")}</button></form>`;
   return `<div class="workspace studio-surface ${chatting?"agent-shell":""}">
@@ -120,7 +120,7 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
       </div></nav>
     </aside>
     <header class="topbar">
-      <div class="studio-mobile-title"><button type="button" data-desk-more aria-label="Navigation">${studioIcon("menu")}</button>${toggle}<strong>Aroha</strong><span>${chatting?"Host":"Studio"}</span></div>
+      <div class="studio-mobile-title"><button type="button" data-desk-more aria-label="Navigation">${studioIcon("menu")}</button>${toggle}${brand}</div>
       ${chatting?"":search}
       <div class="workspace-top-actions">
         ${chatting?`<button type="button" class="desk-link" data-return data-host-tab="dashboard">${studioIcon("dashboard")}Front desk</button>`:`<button type="button" class="agent-entry" data-host-tab="agent" aria-label="Agent mode">${studioIcon("agent")}Agent</button><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button>`}

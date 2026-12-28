@@ -6,6 +6,8 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 **Bookings** opens in Agent mode. Choose **Front desk** at the top to see today’s schedule in India time. Choose **To review**, **Arrivals**, **In house** or **Departures** to see the full queue. Choose **In house** for an early checkout. The schedule can show fewer visits than the queue.
 
+The default **Forest** palette matches the public website. Your chosen palette and light or dark appearance apply to both Agent mode and the front desk.
+
 Enter a request in **Ask Aroha** or open **Tasks** to choose a guided action. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
 
 Expand the line above an answer to see the checks performed, which skill ran and what still needs your input. Connect up to four steps with **then**. Lookups run in sequence. When the agent asks you to choose, tap the correct row or enter its number. A new request replaces a pending plan.
