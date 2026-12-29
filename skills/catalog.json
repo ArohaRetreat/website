@@ -337,6 +337,7 @@
         "website/host-agent/skills/index.mjs",
         "website/host-agent/render.mjs",
         "website/testing/sample-studio.mjs",
+        "website/testing/sample-data.mjs",
         "functions/booking/products.mjs"
       ],
       "owner": "ArohaRetreat",

@@ -275,3 +275,13 @@
 @media(max-width:380px){
   .frontdesk-v2 #promo-form .two-fields {grid-template-columns:minmax(0,1fr)}
 }
+
+.frontdesk-v2 .sample-studio .sample-picker {
+  display:flex;align-items:center;gap:12px;justify-content:space-between;
+  font:500 14px var(--md-display-font);margin:0 0 12px;color:var(--md-ink)
+}
+.frontdesk-v2 .sample-studio .sample-picker select {
+  width:auto;max-width:62%;min-width:0;min-height:44px;padding:8px 12px;border-radius:18px;
+  color:var(--md-ink);background:var(--md-paper);border:1px solid var(--md-line);
+  font:500 15px var(--md-display-font)
+}
