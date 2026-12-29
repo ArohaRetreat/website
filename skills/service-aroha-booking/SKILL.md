@@ -3,6 +3,8 @@ name: service-aroha-booking
 description: Maintain Aroha's authenticated overnight reservations and host inventory.
 ---
 
+For [Host Studio](../../docs/website-host-guide.md), maintain the shared artwork and responsive controls in website/studio-pages.css. Check one page heading above the task tabs, manager-only actions, room status text and readable ledger amounts at 320 and 1440 px. Keep Front desk and Agent separate from these compact headers. Use synthetic visits only. Run node --test tests/studio-pages.test.mjs.
+
 Check the [desk and Agent](../../docs/host-agent.md) with a viewer and manager, concurrent arrivals, a day change in India and a fixed sample clock. Verify that every booking action still uses the existing confirmation panel.
 
 Exercise guest → loyalty → visits → selection and ID upload → confirmed check-in using isolated fixtures. Verify the activity list, role gates, interrupted plans and that only the matching saved action enables continuation. See the [Host Studio contract](../../docs/host-agent.md). Run node --test tests/sample-studio.test.mjs for the synthetic clock, role gates, attendance agreement with the booking domain, reset and UI isolation. Never pass the signed-in booking client into the practice session.

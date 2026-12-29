@@ -1,5 +1,7 @@
 ## Host Studio 0.36.0 candidate · #250
 
+The [remaining Studio pages](../../docs/website-host-guide.md) use website/studio-pages.css and existing retreat media. Check one page heading above the task tabs, manager-only actions, room status text and readable ledger amounts at 320 and 1440 px. Keep Front desk and Agent separate from these compact headers. Use synthetic visits only. Verify the hosted assets separately from local fixture screenshots.
+
 Check the [desk and Agent](../../docs/host-agent.md) with a viewer and manager, concurrent arrivals, a day change in India and a fixed sample clock. Verify that every booking action still uses the existing confirmation panel.
 
 The four queues use server counts and filtered searches. Maintain the [Agent mode contract](../../docs/host-agent.md) and the executable skills under website/host-agent/skills. The conversation orchestrates reads and reviewed actions through Studio. Preserve the separate pre-prod-only identity gate, manager checks, version validation, same-key recovery and server attendance rules. Run node --test tests/host-agent.test.mjs tests/frontdesk.test.mjs and exercise both roles at phone and desktop widths with synthetic data.

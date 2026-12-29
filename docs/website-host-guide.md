@@ -4,6 +4,10 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 ## Front desk and Agent mode
 
+Each booking page shows its title and a short guide above the controls. On phones, use the menu at the top left to change tasks. The tabs below the illustration stay visible together. For example, open **Cottages & spaces** and choose **Booking rules**. Check the text next to each cottage for its current status. In **Payments & credits**, each phone entry shows the booking, date, payment method and amount together.
+
+Staff with website access can choose **Section** on phones and tablets to move between website drafts, page layout, media and published history. Switching sections keeps your edits in the current draft. Choose **Save draft** to save changes. Publishing still needs a separate confirmation.
+
 **Bookings** opens in Agent mode. Choose **Front desk** at the top to see today’s schedule in India time. Choose **To review**, **Arrivals**, **In house** or **Departures** to see the full queue. Choose **In house** for an early checkout. The schedule can show fewer visits than the queue.
 
 The default **Forest** palette matches the public website. Your chosen palette and light or dark appearance apply to both Agent mode and the front desk.

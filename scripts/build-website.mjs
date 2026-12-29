@@ -84,6 +84,7 @@ for (const file of [
   "material.css",
   "site.css",
   "admin.css",
+  "studio-pages.css",
   "field.css",
   "hrudhi-gate.css",
   "guest-experience.css",

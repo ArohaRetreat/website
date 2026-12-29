@@ -57,10 +57,10 @@ const ledgerTable = (items) => studioTable("Payment ledger", [
   ["Booking"], ["Recorded (IST)"], ["Entry"], ["Method"], ["Amount", "table-number"],
 ], items.map((item) => `<tr>
   <th scope="row"><button type="button" class="text-button table-key" data-open="${esc(item.bookingId)}" aria-label="Open booking ${esc(item.bookingReference || "")}">${esc(item.bookingReference || "Historical booking")}</button></th>
-  <td>${Number.isFinite(item.createdAt) ? esc(ledgerDate.format(item.createdAt)) : "—"}</td>
-  <td><span class="table-status">${esc(label(item.kind))}</span></td>
-  <td>${esc(item.method ? label(item.method) : "—")}</td>
-  <td class="table-number">${cash(item.amountPaise)}</td>
+  <td><span class="ledger-key" aria-hidden="true">Recorded (IST)</span>${Number.isFinite(item.createdAt) ? esc(ledgerDate.format(item.createdAt)) : "—"}</td>
+  <td><span class="ledger-key" aria-hidden="true">Entry</span><span class="table-status">${esc(label(item.kind))}</span></td>
+  <td><span class="ledger-key" aria-hidden="true">Method</span>${esc(item.method ? label(item.method) : "—")}</td>
+  <td class="table-number"><span class="ledger-key" aria-hidden="true">Amount</span>${cash(item.amountPaise)}</td>
 </tr>`).join(""));
 const visitKind = kind => ({individual:'Individual stay',private:'Private room',day:'Day visit',event:'Exclusive retreat'})[kind] || 'Stay';
 const shortDate = date => new Date(date+'T12:00:00Z').toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Kolkata'});
@@ -331,7 +331,7 @@ export async function mountHostOperations(
     ],
   };
   target.innerHTML =
-    (review ? heading(...titles[tab]).replaceAll("h1>","h2>") : heading(...titles[tab])) +
+    (target.closest("[data-studio-page]") ? "" : review ? heading(...titles[tab]).replaceAll("h1>","h2>") : heading(...titles[tab])) +
     (review ? '<form data-search class="ops-review-refresh"><button class="outline-button">Refresh requests</button></form>' : tab === "reservations"
       ? `<form data-search class="ops-filters"><label>Booking reference<input name="reference" maxlength="32" placeholder="AR-…"></label><label>Status<select name="status"><option value="">All statuses</option>${statuses.map((s) => `<option value="${s}">${esc(label(s))}</option>`).join("")}</select></label><button class="button">Apply filters</button></form><div class="ops-status-shortcuts" role="group" aria-label="Quick booking filters"><button type="button" data-status="">All bookings</button><button type="button" data-status="pending_approval">Needs review</button><button type="button" data-status="confirmed">Confirmed</button><button type="button" data-status="checked_in">Checked in</button></div>`
       : tab === "payments" ? `<div class="ledger-filters">${referenceForm()}</div>` : referenceForm()) +
@@ -351,7 +351,7 @@ export async function mountHostOperations(
             )
             .join("") || empty("No entries match these filters.");
     openRows();
-    target.querySelector('[data-pagination]').innerHTML = `<div class="ops-pagination"><button class="outline-button" data-previous ${pageIndex===0?'disabled':''}>← Previous</button><span>Page ${pageIndex+1} · ${page.items.length} ${review?'requests':'records'}</span><button class="outline-button" data-more ${page.nextCursor?'':'disabled'}>Next →</button></div>`;
+    target.querySelector('[data-pagination]').innerHTML = `<div class="ops-pagination" ${pageIndex || page.nextCursor ? "" : "hidden"}><button class="outline-button" data-previous ${pageIndex===0?'disabled':''}>← Previous</button><span>Page ${pageIndex+1} · ${page.items.length} ${review?'requests':'records'}</span><button class="outline-button" data-more ${page.nextCursor?'':'disabled'}>Next →</button></div>`;
     target.querySelector('[data-more]').onclick=()=>load(true);
     target.querySelector('[data-previous]').onclick=()=>load('previous');
     target.querySelectorAll('[data-status]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.status===(filter.status||''))));
