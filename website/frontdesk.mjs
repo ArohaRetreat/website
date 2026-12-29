@@ -117,7 +117,7 @@ const studioPages = {
   appearance: ["Settings", "Appearance on this browser.", "garden"],
 };
 
-function pageHeader(tab, allowNew) {
+export function studioPageHeader(tab, allowNew = false) {
   if (!Object.hasOwn(studioPages, tab)) return "";
   const [title, copy, scene] = studioPages[tab];
   const saveData = globalThis.navigator?.connection?.saveData;
@@ -159,7 +159,7 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
     </header>
     ${chatting ? '<main id="main" data-host-agent data-dt-mask tabindex="-1"></main>' : `
     <div class="page"${Object.hasOwn(studioPages,tab) ? ` data-studio-page="${e(tab)}"` : ""}><main id="main" tabindex="-1">
-      ${pageHeader(tab, manager && queue)}${content}${queue ? '<div data-frontdesk></div>' : ""}
+      ${studioPageHeader(tab, manager && queue)}${content}${queue ? '<div data-frontdesk></div>' : ""}
     </main>
       <footer class="studio-footer"><span>© ${new Date().getFullYear()} Aroha Retreat</span><nav aria-label="Legal">
         <button type="button" class="text-button" data-studio-privacy>Privacy policy</button>
@@ -169,9 +169,9 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
   </div>`;
 }
 const memories=new Map();
-export async function mountFrontDesk(target, { tab, call, identity, openBooking, initialView, manager = false }) {
+export async function mountFrontDesk(target, { tab, call, identity, openBooking, initialView, manager = false, sample = false }) {
   const key=identity+':'+tab;
-  const s=memories.get(key)||{view:tab==='overview'?'review':tab==='today'?'arrivals':'all',filter:{},cursor:undefined,stack:[],page:null}; memories.set(key,s);
+  const s=(!sample && memories.get(key))||{view:tab==='overview'?'review':tab==='today'?'arrivals':'all',filter:{},cursor:undefined,stack:[],page:null}; if (!sample) memories.set(key,s);
   if (initialView) {
     s.view = initialView;
     s.filter = {};

@@ -26,11 +26,13 @@ export function sampleData(manager, now = Date.now()) {
     "Mira Shah",
     "Kiran Dev",
     "Riya Sen",
+    "Anika Paul",
+    "Dev Malik",
   ].map((name, i) => ({
     id: "person-" + i,
     name,
     email: "sample-" + (i + 1) + "@example.invalid",
-    creditsAvailable: [2, 0, 1, 0, 0, 1][i],
+    creditsAvailable: [2, 0, 1, 0, 0, 1, 1, 0][i],
     nightsComplete: true,
   }));
   // Guest, status, arrival, departure, assigned space, balance (paise).
@@ -43,32 +45,74 @@ export function sampleData(manager, now = Date.now()) {
     [0, "completed", -12, -10, 1, 0],
     [5, "completed", -8, -6, 0, 0],
     [2, "cancelled", -7, -6, 2, 0],
+    [6, "confirmed", 3, 5, 2, 520000],
+    [7, "confirmed", 7, 8, null, 0],
+    [6, "completed", -6, -5, 2, 0],
+    [7, "expired", -16, -15, 0, 0],
   ].map(([person, status, start, end, room, balance], i) => {
     const guest = people[person],
       unit = units[room];
-    const startsAt = Date.parse(day(start) + "T14:00:00+05:30");
+    const startsAt = Date.parse(
+      day(start) + (unit ? "T14:00:00+05:30" : "T06:00:00+05:30"),
+    );
+    const total = unit ? 520000 * (end - start) : 240000;
     return {
       id: "sample-" + i,
       reference: "AR-DEMO" + (i + 1),
       customerId: guest.id,
       guestName: guest.name,
-      kind: "private",
+      kind: unit ? "private" : "day",
       status,
       arrival: day(start),
       departure: day(end),
       startsAt,
-      endsAt: Date.parse(day(end) + "T11:00:00+05:30"),
-      expiresAt: asOf + 3600000,
+      endsAt: Date.parse(
+        unit ? day(end) + "T11:00:00+05:30" : day(start) + "T18:00:00+05:30",
+      ),
+      ...(status === "pending_approval" && {
+        attention: "new",
+        expiresAt: asOf + 3600000,
+      }),
       adults: 2,
       children: 0,
-      units: [unit.id],
-      unitNames: [unit.name],
-      total: 520000 * (end - start),
-      balance,
+      units: unit ? [unit.id] : [],
+      unitNames: unit ? [unit.name] : [],
+      total,
+      balance: status === "pending_approval" ? total : balance,
       version: 1,
       history: [{ status, at: Math.min(asOf, startsAt) }],
     };
   });
+  // One ledger powers both the sample report and the per-booking totals.
+  const entries = [
+    [0, 0, 9200, "upi"],
+    [9, -1, 2400, "card"],
+    [1, -2, 9800, "upi"],
+    [2, -2, 10400, "card"],
+    [6, -4, -500, "upi"],
+    [10, -5, 5200, "cash"],
+    [8, -6, 5200, "upi"],
+    [6, -8, 10900, "upi"],
+    [5, -12, 10400, "card"],
+  ].map(([index, offset, amount, method]) => ({
+    bookingId: visits[index].id,
+    bookingReference: visits[index].reference,
+    method,
+    kind: amount < 0 ? "reversal" : "payment",
+    amountPaise: amount * 100,
+    createdAt: asOf + offset * 86400000 - 3600000,
+  }));
+  const feedback = [
+    [10, 5, "Breakfast on the verandah was our favourite part."],
+    [6, 4, "We enjoyed the farm walk. A little more shade would help."],
+    [5, 5, "The tree house was quiet and the sunrise was beautiful."],
+  ].map(([index, rating, comment]) => ({
+    bookingId: visits[index].id,
+    bookingReference: visits[index].reference,
+    createdAt: visits[index].endsAt + 3600000,
+    rating,
+    comment,
+  }));
   const queue = (view) =>
     visits.filter(
       (b) =>
@@ -111,9 +155,18 @@ export function sampleData(manager, now = Date.now()) {
                 (sum, b) => sum + b.balance,
                 0,
               ),
-              paymentTrend: [4500, 8200, -500, 10600, 7200, 0, 4000].map(
-                (n, i) => ({ date: day(i - 6), netPaise: n * 100 }),
-              ),
+              paymentTrend: Array.from({ length: 7 }, (_, i) => {
+                const date = day(i - 6);
+                const netPaise = entries
+                  .filter(
+                    (row) =>
+                      new Date(row.createdAt + 19800000)
+                        .toISOString()
+                        .slice(0, 10) === date,
+                  )
+                  .reduce((sum, row) => sum + row.amountPaise, 0);
+                return { date, netPaise };
+              }),
             }
           : {}),
       };
@@ -127,25 +180,51 @@ export function sampleData(manager, now = Date.now()) {
         completed: count("completed"),
         cancelled: count("cancelled"),
         declined: 0,
-        expired: 0,
+        expired: count("expired"),
         noShow: 0,
       };
     }
-    if (op === "searchHostReservations")
+    if (op === "searchHostReservations") {
+      const rows = queue(view)
+        .filter(
+          (b) =>
+            (!reference || b.reference === reference) &&
+            (!status || b.status === status) &&
+            (!input.attention || b.attention === input.attention) &&
+            (!input.kind || b.kind === input.kind) &&
+            (!input.arrivalFrom || b.arrival >= input.arrivalFrom) &&
+            (!input.arrivalThrough || b.arrival <= input.arrivalThrough),
+        )
+        .sort((a, b) =>
+          view === "review"
+            ? a.expiresAt - b.expiresAt
+            : a.startsAt - b.startsAt,
+        )
+        .map((b) => ({ ...b, totalPaise: b.total }));
+      const start = Number(input.cursor || 0);
+      const end = start + (input.limit ?? rows.length);
       return {
-        items: queue(view)
-          .filter(
-            (b) =>
-              (!reference || b.reference === reference) &&
-              (!status || b.status === status),
-          )
-          .slice(0, input.limit ?? 8),
+        asOf,
+        items: rows.slice(start, end),
+        ...(end < rows.length && { nextCursor: String(end) }),
       };
+    }
     if (op === "reservation-detail") return booking(id);
     if (!manager) return deny();
+    if (op === "listPaymentLedger" || op === "reviewPrivateFeedback") {
+      const rows = op === "listPaymentLedger" ? entries : feedback;
+      return {
+        items: rows.filter(
+          (row) => !reference || row.bookingReference === reference,
+        ),
+      };
+    }
     if (op === "getFinancialSummary") {
       const b = booking(id);
-      return { paidPaise: b.total - b.balance, balanceDuePaise: b.balance };
+      const paidPaise = entries
+        .filter((row) => row.bookingId === id)
+        .reduce((sum, row) => sum + row.amountPaise, 0);
+      return { paidPaise, balanceDuePaise: b.balance };
     }
     if (op === "lookupCustomers") {
       const query = input.search.toLowerCase();
@@ -205,5 +284,13 @@ export function sampleData(manager, now = Date.now()) {
     b.history.push({ status: b.status, at: asOf });
     return structuredClone(b);
   }
-  return { identity: actor.id, manager, asOf, call: request, api: request };
+  return {
+    identity: actor.id,
+    manager,
+    asOf,
+    call: request,
+    api: request,
+    rooms: () => structuredClone(units),
+    ...(manager && { guests: () => structuredClone(people) }),
+  };
 }

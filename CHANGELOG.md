@@ -4,7 +4,7 @@
 - See the day over the farm on the front desk. The sun follows India time, arrivals and departures sit at their scheduled times, and the heading names the next visit or one that is overdue.
 - Ask from the tree in Agent mode. Its roots show what the assistant can read and light up as you type. Steps grow a leaf when they finish, and room status shows each cottage as ready, needing cleaning or closed.
 - Carry Aroha’s forest green, ivory and retreat logo from the website into Agent mode and the front desk. Saved colour preferences still apply.
-- Practise check-in, checkout, guest lookup and reporting with resettable sample visits in pre-production.
+- Choose **Try sample data** in pre-production to explore 12 bookings, eight guests, rooms and promotions. Managers can practise attendance and compare sample feedback, loyalty credits and ledger entries with Agent reports.
 - Fit more of the Agent conversation on phones and desktops. Keep the composer in view and respect reduced motion when switching tasks, opening results and reviewing changes.
 - Open review, arrival, in-house and departure queues from the front desk and start check-in or checkout directly from the schedule.
 - Start Bookings in Agent mode with Chat and Tasks, phone navigation and a collapsible desktop sidebar. Ask guided questions about bookings, rooms and loyalty. Review changes in the existing booking panel. Private ID upload remains limited to pre-production.

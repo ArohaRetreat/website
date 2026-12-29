@@ -107,6 +107,17 @@ test("sample navigation stays separate from live controls and can reset and exit
   await new Promise((resolve) => setImmediate(resolve));
   assert.ok(find('[data-queue="review"]'));
   assert.equal(find("[data-new-booking]"), null);
+  const picker = find("[data-sample-page]");
+  assert.ok(picker);
+  for (const key of ["payments", "guests", "feedback"])
+    assert.equal(picker.querySelector('[value="' + key + '"]'), null);
+  picker.value = "reservations";
+  picker.onchange();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(document.querySelectorAll(".name-button").length, 12);
+  assert.equal(find("[data-desk-checkout]"), null);
+  find("[data-restart]").click();
+  await new Promise((resolve) => setImmediate(resolve));
   find('[data-queue="departures"]').click();
   await new Promise((resolve) => setImmediate(resolve));
   assert.ok(find(".agent-choice"));
@@ -117,4 +128,64 @@ test("sample navigation stays separate from live controls and can reset and exit
   find("[data-exit]").click();
   assert.equal(exit, 1);
   assert.equal(live, 0);
+});
+
+test("sample browsing pages, sorts and filters the same visits as Agent", async () => {
+  const { call, asOf } = sampleData(true, now);
+  const search = (input) => call("searchHostReservations", input);
+  const first = await search({ limit: 8 });
+  const last = await search({ limit: 8, cursor: first.nextCursor });
+  assert.equal(first.asOf, asOf);
+  assert.equal(first.items.length, 8);
+  assert.equal(last.items.length, 4);
+  assert.equal(last.nextCursor, undefined);
+  const visits = [...first.items, ...last.items];
+  assert.equal(new Set(visits.map((b) => b.id)).size, 12);
+  assert.ok(visits.every((b, i) => !i || b.arrival >= visits[i - 1].arrival));
+  const dayVisit = (await search({ kind: "day" })).items;
+  assert.equal(dayVisit.length, 1);
+  assert.deepEqual(dayVisit[0].units, []);
+  assert.equal((await search({ status: "expired" })).items.length, 1);
+  assert.equal(
+    (await search({ view: "review", attention: "new" })).items.length,
+    2,
+  );
+  assert.equal(
+    (await search({ arrivalFrom: "2027-01-01", arrivalThrough: "2027-01-01" }))
+      .items.length,
+    1,
+  );
+});
+
+test("sample ledger reconciles with financial summaries and daily chart across the year boundary", async () => {
+  const { call, guests, rooms } = sampleData(true, now);
+  assert.equal(guests().length, 8);
+  assert.equal(rooms().length, 5);
+  const { items: entries } = await call("listPaymentLedger");
+  assert.equal(entries.length, 9);
+  const { items: visits } = await call("searchHostReservations");
+  for (const b of visits) {
+    const rows = await call("listPaymentLedger", { reference: b.reference });
+    const net = rows.items.reduce((sum, row) => sum + row.amountPaise, 0);
+    const summary = await call("getFinancialSummary", { id: b.id });
+    assert.equal(summary.paidPaise, net);
+    if (!["cancelled", "expired"].includes(b.status))
+      assert.equal(net + summary.balanceDuePaise, b.totalPaise);
+  }
+  const { paymentTrend } = await call("getStudioDashboard");
+  assert.deepEqual(
+    paymentTrend.map((d) => d.netPaise),
+    [520000, 520000, -50000, 0, 2020000, 240000, 920000],
+  );
+  const { items: feedback } = await call("reviewPrivateFeedback");
+  assert.equal(feedback.length, 3);
+  assert.ok(
+    feedback.every((row) =>
+      visits.some((b) => b.id === row.bookingId && b.status === "completed"),
+    ),
+  );
+  const viewer = sampleData(false, now);
+  assert.equal(viewer.guests, undefined);
+  for (const op of ["listPaymentLedger", "reviewPrivateFeedback"])
+    await assert.rejects(viewer.call(op), { status: 403 });
 });

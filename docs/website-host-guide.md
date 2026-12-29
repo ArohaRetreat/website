@@ -30,11 +30,13 @@ Agent mode supports guided English requests. Use **New chat** to clear the conve
 
 Open [Bookings in pre-production](https://aroha-retreat-preprod.web.app/admin/#bookings), sign in and choose **Try sample data** on the New chat screen. The **Sample data** header stays visible. The practice day uses today’s date in India with a simulated time of 3 pm. Choose **Agent** for chat, or tap a queue on the sample front desk. Try the following tasks.
 
+- Open **Browse samples** above the farm illustration to see today’s visits, requests, all bookings, cottage readiness and example promotions. Use **All bookings** to filter by visit type or date. Managers can also open guest histories and loyalty balances, filter the ledger by booking reference and read sample feedback.
+- Search the sample ledger for **AR-DEMO7** to see the original payment and a reversal. The same reversal appears in the daily report.
 - Ask “Loyalty points for Mira then show their bookings”. Choose Mira Rao to see more than one visit.
 - Ask “Departures then check out”. Choose Arun Das and review the balance. After confirming, check **Room status** for the cleaning change.
 - Choose **Daily report** and expand **Daily amounts** to inspect a sample reversal.
 
-Managers can rehearse attendance. Request approval, new bookings, real documents, ID uploads, email and payment entry are outside this exercise. **Reset** restores all eight sample bookings. **Exit** returns to the signed-in workspace. Reloading also discards practice changes. Sample data does not occupy inventory or contact anyone.
+Managers can rehearse attendance. Request approval, new bookings, real documents, ID uploads, email and payment entry are outside this exercise. **Reset** restores all 12 sample bookings for eight fictional guests. **Exit** returns to the signed-in workspace. Reloading also discards practice changes. Sample data does not occupy inventory or contact anyone.
 
 ## Website editing
 
