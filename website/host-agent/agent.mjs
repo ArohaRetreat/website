@@ -35,13 +35,13 @@ export function mountAgent(target, options) {
   const resetIcon = icon(
     '<path d="M13 4H6a3 3 0 0 0-3 3v11a3 3 0 0 0 3 3h11a3 3 0 0 0 3-3v-7M10 14l1-4 8-8 3 3-8 8z"/>',
   );
-  target.innerHTML = `<div class="agent-scroll"><div role="log" aria-label="Chat" aria-live="polite" aria-relevant="additions"></div></div>
-  <div class="agent-welcome"><h1></h1><i class="tree-crown" data-art aria-hidden="true"></i></div>
+  target.innerHTML = `<div class="agent-scroll"><div role="log" aria-label="Chat with Hrudhi" aria-live="polite" aria-relevant="additions"></div></div>
+  <div class="agent-welcome"><h1></h1><p>I’m Hrudhi, your host guide.</p><i class="tree-crown" data-art aria-hidden="true"><i class="hrudhi-guide"></i></i></div>
   <div class="agent-compose">
     <div role="status"></div>
     <form data-search autocomplete="off">
       <button type="button" data-add aria-label="More actions" aria-expanded="false">${plus}</button>
-      <textarea rows="1" maxlength="320" aria-label="Ask about bookings" placeholder="Ask Aroha"></textarea>
+      <textarea rows="1" maxlength="320" aria-label="Ask Hrudhi about bookings" placeholder="Ask Hrudhi"></textarea>
       <button type="button" data-tools aria-expanded="false">Tools ${icon('<path d="M6 9l6 6 6-6"/>')}</button>
       <button class="agent-send" aria-label="Send message" type="submit">${arrow}</button>
     </form>
@@ -217,12 +217,20 @@ export function mountAgent(target, options) {
     const previous = log.querySelectorAll("button:enabled");
     previous.forEach((b) => (b.disabled = true));
     if (label) message(label);
-    studioStatus(status, "Checking Studio…", true);
-    scroll();
+    studioStatus(status, "Hrudhi is checking Studio…", true);
     const view = response(log, run),
       block = log.lastElementChild;
     const state = session;
     const { activity } = view;
+    // Show the live lookup below the question. Respect a host who scrolls
+    // back through earlier answers while a longer request is running.
+    const scroller = find(".agent-scroll");
+    let anchor;
+    queueMicrotask(() => {
+      if (!current(g) || !busy) return;
+      scroll();
+      anchor = scroller.scrollTop;
+    });
     let stopped = false;
     const ctx = {
       ...options,
@@ -364,7 +372,7 @@ export function mountAgent(target, options) {
         busy = false;
         form.querySelector("[type=submit]").disabled = false;
         studioStatus(status, "");
-        scroll();
+        if (anchor == null || scroller.scrollTop >= anchor - 8) scroll();
       }
     }
   }

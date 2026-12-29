@@ -201,8 +201,8 @@ export async function mountHostOperations(
     target
       .querySelectorAll("[data-open]")
       .forEach((b) => (b.onclick = () => openBooking(b.dataset.open)));
-  const message = (text, pending = false) => {
-    if (alive()) studioStatus(target.querySelector("[data-message]"), text, pending);
+  const message = (text, pending = false, shape) => {
+    if (alive()) studioStatus(target.querySelector("[data-message]"), text, pending, shape);
   };
   if (["guests", "loyalty"].includes(tab)) {
     target.innerHTML =
@@ -216,7 +216,7 @@ export async function mountHostOperations(
       const form = e.currentTarget,
         d = new FormData(form);
       form.querySelector("button").disabled = true;
-      message("Searching…");
+      message("Searching…", true);
       target.querySelector("[data-customer]").replaceChildren();
       try {
         const p = await call("lookupCustomers", {
@@ -363,7 +363,7 @@ export async function mountHostOperations(
     if(nextIndex<0)return;
     const cursor=direction===true?page.nextCursor:direction==='previous'?cursors[nextIndex]:undefined;
     if(direction===true&&!cursor)return;
-    message('Loading results…', true);
+    message('Loading results…', true, page.items.length ? null : 'list');
     const results=target.querySelector('[data-results]');results.setAttribute('aria-busy','true');
     target.querySelectorAll('form button,[data-more],[data-previous],[data-open]').forEach(b=>b.disabled=true);
     try {

@@ -3,6 +3,8 @@ name: service-aroha-booking
 description: Maintain Aroha's authenticated overnight reservations and host inventory.
 ---
 
+Keep website/studio-motion.css after website/studio-controls.css in host documents only. Use website/studio-feedback.mjs for accessible pending states. Verify Hrudhi’s activity against real skill events, including interrupted reads, and preserve reduced motion. See [Agent mode](../../docs/host-agent.md).
+
 Test **Browse samples** in [pre-production practice mode](../../docs/website-host-guide.md) with node --test tests/sample-studio.test.mjs. Keep the 12 visits in memory, separate from the signed-in desk cache. Reconcile the ledger, guest balances and Agent chart. Verify viewer restrictions, Reset, Exit, zero live calls from sample tasks and production bundle exclusion.
 
 Load website/studio-controls.css after material.css in the host documents only. Check the account preferences in website/studio-appearance.mjs across module changes and sign-out. Verify popovers, validation messages, date grids, keyboard focus and dialog actions at phone and desktop sizes. Run node --test tests/studio.test.mjs tests/material-controls.test.mjs.

@@ -100,9 +100,15 @@ async function showModule() {
     frames.set(selected, frame);
   }
 }
+function pendingSubmit(form, pending) {
+  const button = form.querySelector("button");
+  button.disabled = pending;
+  button.toggleAttribute("data-studio-working", pending);
+}
 async function renderAccess() {
   const target = document.querySelector("#studio-access");
-  target.innerHTML = '<p role="status" data-studio-progress>Loading access settings…</p>';
+  target.innerHTML = '<p role="status"></p>';
+  studioStatus(target.firstElementChild, "Loading access settings…", true, "list");
   try {
     const { members, nextCursor } = await api(
       "/members" +
@@ -123,7 +129,10 @@ async function renderAccess() {
     await renderInvitations();
     document.querySelector("#studio-invite").onsubmit = async (e) => {
       e.preventDefault();
-      const f = new FormData(e.currentTarget);
+      const form = e.currentTarget;
+      if (form.querySelector("button").disabled) return;
+      const f = new FormData(form);
+      pendingSubmit(form, true);
       try {
         const r = await api("/invitations", "POST", {
           email: f.get("email"),
@@ -139,13 +148,17 @@ async function renderAccess() {
           " — share it with the invited person. No email was sent.";
       } catch {
         message("Invitation could not be saved. Check your access and retry.");
+      } finally {
+        pendingSubmit(form, false);
       }
     };
     target.querySelectorAll("[data-member]").forEach(
       (form) =>
         (form.onsubmit = async (e) => {
           e.preventDefault();
+          if (form.querySelector("button").disabled) return;
           const f = new FormData(form);
+          pendingSubmit(form, true);
           try {
             await api("/members/" + form.dataset.member, "POST", {
               expectedVersion: Number(form.dataset.version),
@@ -160,6 +173,8 @@ async function renderAccess() {
             message(
               "Access could not be updated. Refresh and check your permission.",
             );
+          } finally {
+            pendingSubmit(form, false);
           }
         }),
     );
@@ -176,6 +191,7 @@ async function renderAccess() {
 let accessCursor = "", inviteCursor = "";
 async function renderInvitations() {
   const target = document.querySelector("#studio-invitations");
+  target.innerHTML = '<p role="status" data-studio-progress>Loading invitations…</p>';
   try {
     const {invitations, nextCursor} = await api("/invitations" + (inviteCursor ? "?cursor=" + encodeURIComponent(inviteCursor) : ""));
     target.innerHTML = invitations.map(i => `<article class="studio-invitation"><strong data-dt-mask>${esc(i.email)}</strong><p>${esc(i.role)} · ${esc(i.status === "pending" && i.expiresAt < Date.now() ? "expired" : i.status)}</p>${i.status === "pending" ? `<button data-revoke-invite="${esc(i.id)}">Revoke invitation</button>` : ""}</article>`).join("") || "<p>No invitations yet.</p>";

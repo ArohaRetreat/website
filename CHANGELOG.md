@@ -1,5 +1,7 @@
 ## Website 0.36.0 — Host Studio front desk and Agent mode
 
+- Meet Hrudhi in Agent mode. Follow live booking checks beside each answer. Loading screens now outline the incoming dashboard, calendar, guest details and lists. Turn on reduced motion on your device to keep these indicators still.
+
 - Filter visits, search for a guest and review a booking with larger tap targets on phones. Read validation messages below the field. Saved colours and fonts now carry through to People & access and the website editor.
 - Follow the same farm illustrations through bookings, guests, cottages, payments, email, settings, staff access and website editing. On phones, see all booking tabs, read payment details together and switch website sections from one menu.
 - See the day over the farm on the front desk. The sun follows India time, arrivals and departures sit at their scheduled times, and the heading names the next visit or one that is overdue.

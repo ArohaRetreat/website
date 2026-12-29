@@ -1,4 +1,4 @@
-import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
+import { openStudioDialog, studioStatus, studioSkeleton } from "./studio-feedback.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
 import { hostShell, studioIcon, hostDestinations, hostTabAllowed, mountFrontDesk, openStudioBooking } from "./frontdesk.mjs";
@@ -572,7 +572,7 @@ function hostContent() {
   if (hostTab === "blocks")
     return spaceTabs() + `<section class="workspace-card"><button class="outline-button" data-host-tab="calendar">Open room calendar</button>${state.blocks.map((b)=>`<div class="block-row"><span>${esc(state.units.find((u)=>u.id===b.unitId)?.name || "Entire retreat")} · ${visitDateLabel(b,format)} · ${esc(b.reason)}</span>${managesBookings() ? `<button class="text-button" data-unblock="${esc(b.id)}">Release block</button>` : ""}</div>`).join("") || "<p>No date blocks are active.</p>"}</section>`;
   if (hostTab === "calendar" && (state.workspaceOnly || (state.calendarDays?.length && state.calendarDays[0].date !== calendarStart)))
-    return calendarTabs() + '<p role="status">Loading availability for the selected dates…</p><button type="button" class="outline-button" data-host-refresh>Refresh calendar</button>';
+    return calendarTabs() + '<p role="status" data-studio-progress>Loading availability for the selected dates…</p>' + studioSkeleton("calendar") + '<button type="button" class="outline-button" data-host-refresh>Refresh calendar</button>';
   if (hostTab === "calendar")
     return `${calendarTabs()}${
       (state.calendarDays || []).length
@@ -765,6 +765,7 @@ function mountStudioWorkspace() {
   const agent = query("[data-host-agent]");
   if (agent) {
     const { initial } = hostOptions;
+    agent.innerHTML = '<p role="status" data-studio-progress>Opening Hrudhi…</p>' + studioSkeleton("detail");
     void import("./host-agent/agent.mjs").then(({mountAgent}) => {
       if (!agent.isConnected) return;
       mountAgent(agent, {
@@ -790,7 +791,7 @@ function mountStudioWorkspace() {
         agent.querySelector(".agent-starters").append(samples);
       }
     }).catch(() => {
-      if (agent.isConnected) agent.innerHTML = '<p role="alert">Chat could not load.</p><button data-host-tab="dashboard">Back to desk</button>';
+      if (agent.isConnected) agent.innerHTML = '<p role="alert">Hrudhi could not load.</p><button data-host-tab="dashboard">Back to desk</button>';
     });
   }
   const operations = query("[data-host-operations]");
@@ -811,7 +812,7 @@ function mountStudioWorkspace() {
   const mail = query("[data-studio-mail]");
   if (mail) {
     if (hostOptions.customerId) {
-      mail.textContent = "Opening guest email…";
+      mail.innerHTML = '<p role="status" data-studio-progress>Opening guest email…</p>' + studioSkeleton("detail");
       const {customerId,bookingId} = hostOptions;
       void call("getStudioGuest",{id:customerId}).then((customer) => {
         if (mail.isConnected) mountStudioMail(mail,{call,customer,bookingId,startCompose:true});
@@ -1942,7 +1943,7 @@ window.addEventListener("focus", () => {
         render();
     });
 });
-if (hostRoute()) app.innerHTML = '<main class="empty"><p role="status" data-studio-progress>Opening booking workspace…</p></main>';
+if (hostRoute()) app.innerHTML = '<main class="empty"><p role="status" class="studio-boot" data-studio-progress>Opening booking workspace…</p></main>';
 try {
   await refresh();
   render();

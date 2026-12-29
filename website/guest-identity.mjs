@@ -110,8 +110,9 @@ export async function mountGuestIdentity(root, { call, bookingId, onNumber = () 
     });
   }
 
-  function announce(message) {
+  function announce(message, pending = false) {
     const status = root.querySelector("[data-id-status]");
+    if (staff) status?.toggleAttribute("data-studio-progress", pending);
     if (status) status.textContent = message;
   }
   async function run(task) {
@@ -119,7 +120,7 @@ export async function mountGuestIdentity(root, { call, bookingId, onNumber = () 
     busy = true;
     const controls = Array.from(root.querySelectorAll("button,input"));
     controls.forEach((control) => { control.disabled = true; });
-    announce("Working…");
+    announce("Working…", true);
     try {
       const message = await task();
       draw();
