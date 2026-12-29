@@ -416,7 +416,7 @@
   .frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools {justify-content:space-between;gap:6px}
   .frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools strong {flex-basis:100%;margin-bottom:8px}
   :root.material-app #app [data-studio-page=calendar] .calendar-tools button {padding-inline:8px;font-size:13px}
-  .frontdesk-v2 #app .timeline th:first-child {width:112px;padding-inline:10px}
+  .frontdesk-v2 #app .timeline th:first-child {width:126px;padding-inline:10px}
   .frontdesk-v2 #app .month-panel {padding:14px 10px}
   .frontdesk-v2 #app .studio-month-grid button {min-height:44px;border-radius:10px}
   .frontdesk-v2 #app .studio-month-grid {gap:3px}
@@ -615,7 +615,8 @@
   :root.material-app #admin .studio-toolbar {display:grid;padding-block:6px;gap:10px;grid-template-columns:1fr}
   :root.material-app #admin .studio-toolbar .toolbar-buttons {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
   :root.material-app #admin .studio-toolbar .toolbar-buttons>button:is(#reload,#export,#preview,#save,#publish) {align-self:stretch;grid-column:span 2;padding:6px 4px;line-height:1.2;font-size:13px}
-  :root.material-app #admin .studio-toolbar .toolbar-buttons :is(#save,#publish) {grid-column:span 3}
+  :root.material-app #admin .studio-toolbar .toolbar-buttons>button:is(#save,#publish) {grid-column:span 3}
+  :root.material-app #admin .studio-toolbar .toolbar-buttons>button#save:last-child {grid-column:1/-1}
   :root.material-app #admin #editor .array-tools strong {flex-basis:100%}
 }
 @media(max-width:620px){
