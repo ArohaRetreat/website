@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { JSDOM } from "jsdom";
 import { mountAgent } from "../website/host-agent/agent.mjs";
 import { parse, plan } from "../website/host-agent/planner.mjs";
-import { markdown } from "../website/host-agent/render.mjs";
+import { markdown, response } from "../website/host-agent/render.mjs";
 import { mountStudioDashboard } from "../website/studio-views.mjs";
 
 const pause = () => new Promise((resolve) => setTimeout(resolve, 0));
@@ -397,6 +397,7 @@ test("activity shows real pending reads, and a reset prevents the next step", as
   const request = Promise.withResolvers();
   const { ask, root, logs } = setup({ api: () => request.promise });
   await ask("room status then daily report");
+  assert.equal(root.querySelector('[aria-busy=true] .hrudhi-byline strong').textContent, "Hrudhi");
   assert.match(
     root.querySelector(".agent-activity [data-state=working]").textContent,
     /Check room readiness/,
@@ -546,4 +547,45 @@ test("root highlights are local, respect access and clear with the prompt", () =
   type("");
   assert.equal(root.querySelector("[data-root][data-lit]"), null);
   assert.equal(logs.length, 0);
+});
+
+test("Hrudhi identifies instant replies and slow results without stale busy states", async () => {
+  const request = Promise.withResolvers();
+  const { root, ask } = setup({ call: () => request.promise });
+  await ask("help");
+  assert.equal(root.querySelector(".hrudhi-byline strong").textContent, "Hrudhi");
+  assert.equal(root.querySelector("[aria-busy=true]"), null);
+  await ask("daily report");
+  const pending = root.querySelector(".agent-answer[aria-busy=true]");
+  assert.ok(pending.querySelector(".hrudhi-pulse"));
+  request.resolve(metrics);
+  await pause();
+  assert.equal(pending.querySelectorAll(".hrudhi-byline").length, 1);
+  assert.equal(pending.hasAttribute("aria-busy"), false);
+  assert.ok(pending.querySelector(".agent-result"));
+});
+
+test("Hrudhi follows outstanding parallel reads and marks an unfinished step on failure", () => {
+  const { root } = setup();
+  const { activity } = response(root.querySelector("[role=log]"));
+  activity.start("Guests", "Read history");
+  const done = activity.start("Reservations", "Find visits");
+  done("Complete");
+  assert.match(root.querySelector("summary").textContent, /Read history/);
+  activity.finish("Stopped", []);
+  assert.equal(root.querySelectorAll("li[data-state=done]").length, 1);
+  assert.equal(root.querySelectorAll("li[data-state=failed]").length, 1);
+  assert.equal(root.querySelector("[aria-busy=true],li[data-state=working]"), null);
+});
+
+test("dashboard reserves space on initial load and clears feedback on failure", async () => {
+  const { root } = setup();
+  const request = Promise.withResolvers();
+  const load = mountStudioDashboard(root, { call: () => request.promise, manager: true });
+  assert.ok(root.querySelector('[role=status][data-studio-progress] [aria-hidden=true][data-layout=desk]'));
+  request.reject(Error("private"));
+  await load;
+  assert.equal(root.querySelector(".studio-skeleton,[data-studio-progress]"), null);
+  assert.match(root.textContent, /could not load/);
+  assert.doesNotMatch(root.textContent, /private/);
 });

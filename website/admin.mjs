@@ -438,6 +438,7 @@ function renderEditor() {
 async function task(fn) {
   if (busy) return;
   busy = true;
+  root.setAttribute("data-studio-working", "");
   document
     .querySelectorAll(".studio-toolbar button")
     .forEach((b) => (b.disabled = true));
@@ -447,6 +448,7 @@ async function task(fn) {
     notice(message(e.message), true);
   } finally {
     busy = false;
+    root.removeAttribute("data-studio-working");
     reportStudioDirty();
     document
       .querySelectorAll(".studio-toolbar button")
@@ -493,7 +495,7 @@ async function load() {
 }
 async function access() {
   const editor = document.getElementById("editor");
-  editor.innerHTML = "<p>Loading people and invitations…</p>";
+  editor.innerHTML = "<p role='status' data-studio-progress>Loading people and invitations…</p>";
   try {
     const [m, i] = await Promise.all([api("/members"), api("/invitations")]);
     if (tab !== "access") return;
@@ -601,7 +603,7 @@ function bindAccess() {
 }
 async function history(cursor = "", append = false) {
   const editor = document.getElementById("editor");
-  if (!append) editor.innerHTML = "<p>Loading published history…</p>";
+  if (!append) editor.innerHTML = "<p role='status' data-studio-progress>Loading published history…</p>";
   try {
     const result = await api(
       "/revisions" + (cursor ? "?cursor=" + cursor : ""),
@@ -663,7 +665,7 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 function openingStudio(text) {
-  root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><p class="eyebrow">THE HOST STUDIO</p><h1>Opening your studio.</h1><p role="status" aria-live="polite">${esc(text)}</p><a href="/">Return to the retreat</a></main>`;
+  root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><p class="eyebrow">THE HOST STUDIO</p><h1>Opening your studio.</h1><p role="status" data-studio-progress aria-live="polite">${esc(text)}</p><a href="/">Return to the retreat</a></main>`;
 }
 const setStudioUser = watchStudioAppearance();
 observeAuth(async (user) => {

@@ -222,6 +222,8 @@
         "website/studio.mjs",
         "website/studio-pages.css",
         "website/studio-controls.css",
+        "website/studio-motion.css",
+        "website/studio-feedback.mjs",
         "website/studio-appearance.mjs",
         "scripts/build-website.mjs",
         "website/map.mjs"
@@ -337,6 +339,8 @@
         "website/studio-living.css",
         "website/studio-pages.css",
         "website/studio-controls.css",
+        "website/studio-motion.css",
+        "website/studio-feedback.mjs",
         "website/studio-appearance.mjs",
         "website/host-agent/agent.mjs",
         "website/host-agent/skills/index.mjs",

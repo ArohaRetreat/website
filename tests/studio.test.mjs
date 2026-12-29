@@ -28,7 +28,8 @@ async function mount(modules, handler) {
     "const {api,login,logout,observeAuth}=window;",
   );
   const appearance = await readFile(new URL("../website/studio-appearance.mjs", import.meta.url), "utf8");
-  w.eval(appearance.replaceAll("export ", "") + "\n" + source);
+  const feedback = await readFile(new URL("../website/studio-feedback.mjs", import.meta.url), "utf8");
+  w.eval(feedback.replaceAll("export ", "") + "\n" + appearance.replaceAll("export ", "") + "\n" + source);
   await w.start({ uid: "staff" });
   return {
     w,

@@ -67,11 +67,11 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
     const restoreFocus = refresh && target.ownerDocument.activeElement === refresh;
     if (refresh) refresh.disabled = true;
     if (!target.querySelector("[data-dashboard-status]")) {
-      target.innerHTML = heading("Front desk", "Preparing today’s visits…") +
+      target.innerHTML = heading("Front desk", "") +
         '<p data-dashboard-status role="status"></p>';
     }
     const status = target.querySelector("[data-dashboard-status]");
-    studioStatus(status, hasResults ? "Refreshing dashboard…" : "Loading your dashboard…", true);
+    studioStatus(status, hasResults ? "Refreshing dashboard…" : "Loading your dashboard…", true, hasResults ? null : "desk");
     try {
       const data = await call("getStudioDashboard", {});
       if (!target.isConnected) return;
@@ -178,8 +178,9 @@ export function mountStudioGuestLookup(target, { call, onSelect, action = "Open 
       return;
     }
     submit.disabled = true;
+    submit.setAttribute("data-studio-working", "");
     matches.replaceChildren();
-    studioStatus(status, "Searching for guests…", true);
+    studioStatus(status, "Searching for guests…", true, "list");
     try {
       const result = await call("lookupCustomers", { mode, search, limit: 10 });
       if (!target.isConnected) return;
@@ -195,6 +196,7 @@ export function mountStudioGuestLookup(target, { call, onSelect, action = "Open 
     } catch {
       if (target.isConnected) studioStatus(status, "Guest search could not complete. Check the search and try again.");
     } finally {
+      submit.removeAttribute("data-studio-working");
       submit.disabled = false;
     }
   };
@@ -229,7 +231,7 @@ function mountStudioList(target, { fetchPage, renderRow, table, empty, onRows = 
   const pagination = target.querySelector("[data-studio-pagination]");
   const cursors = [undefined];
   async function load(position, cursor = cursors[position]) {
-    studioStatus(status, "Loading records…", true);
+    studioStatus(status, "Loading records…", true, list.childElementCount ? null : "list");
     pagination.querySelectorAll("button").forEach((control) => control.disabled = true);
     try {
       const page = await fetchPage({ limit:15, ...(cursor ? { cursor } : {}) });
@@ -354,14 +356,15 @@ export function mountStudioGuests(target, { call, openBooking, openManual, initi
     });
   }
   async function profile(id) {
-    target.innerHTML = button("← Back to guest search","data-back-guests",{className:"text-button"}) + '<p role="status">Opening guest profile…</p>';
+    target.innerHTML = button("← Back to guest search","data-back-guests",{className:"text-button"}) + '<p role="status"></p>';
     target.querySelector("[data-back-guests]").onclick = directory;
     const status = target.querySelector("[role=status]");
+    studioStatus(status, "Opening guest profile…", true, "detail");
     let guest;
     try {
       guest = await call("getStudioGuest",{id});
     } catch {
-      if (status.isConnected) status.textContent = "This guest profile could not load. Return to search and try again.";
+      if (status.isConnected) studioStatus(status, "This guest profile could not load. Return to search and try again.");
       return;
     }
     if (!status.isConnected) return;

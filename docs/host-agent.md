@@ -1,5 +1,7 @@
 # Host Studio Agent mode
 
+Hrudhi is the host guide in Agent mode. Each reply has a name and portrait. During a lookup, open the activity list to see which Studio skills ran and whether each read completed. Starting a new chat discards pending replies. The guide uses the existing English planner and permission checks. No external model receives guest information.
+
 Website 0.36.0 candidate, issue #250. Bookings opens in Agent mode. The conversation has a shared collapsible Studio sidebar, phone drawer and task shortcuts. Chat and Tasks appear after the first turn. The composer moves below the conversation on the first turn. This is a guided English assistant for authenticated hosts. It uses the Studio session and local intent matching. There is no third-party chat provider, cloud transcript, background poller, automatic write, or new permission. The guest portal and public Hrudhi pilot have separate purposes.
 
 ## Conversation

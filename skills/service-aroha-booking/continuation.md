@@ -1,5 +1,7 @@
 ## Host Studio 0.36.0 candidate · #250
 
+Delay a Studio lookup and check Hrudhi’s name, activity, completion, error and New chat. Check dashboard and list placeholders on phones and desktop, keyboard focus, reduced motion and the portrait fallback. The same host stylesheet covers People & access and website editing. Keep the guest booking route independent.
+
 Review the actual controls in bookings, People & access and the editor with synthetic data. Check the guest picker inside New booking, booking tabs, filters, invite-code validation and toolbar wrapping at 320 and 390 px. Confirm palette and typography changes follow the signed-in account across frames. scripts/testing/verify-build.mjs checks the final host stylesheet order and guest exclusion. Keep visual acceptance separate from deployment.
 
 Test **Browse samples** in [pre-production practice mode](../../docs/website-host-guide.md) with node --test tests/sample-studio.test.mjs. Keep the 12 visits in memory, separate from the signed-in desk cache. Reconcile the ledger, guest balances and Agent chart. Verify viewer restrictions, Reset, Exit, zero live calls from sample tasks and production bundle exclusion.

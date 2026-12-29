@@ -4,6 +4,8 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 ## Front desk and Agent mode
 
+Ask Hrudhi “Room status then daily report” in Agent mode. Expand the line under Hrudhi’s name to see the checks in progress. Review any proposed changes before confirming. While pages load, shaded shapes show where results will appear. For still indicators, enable reduced motion on your device.
+
 Each booking page shows its title and a short guide above the controls. On phones, use the menu at the top left to change tasks. The tabs below the illustration stay visible together. For example, open **Cottages & spaces** and choose **Booking rules**. Check the text next to each cottage for its current status. In **Payments & credits**, each phone entry shows the booking, date, payment method and amount together.
 
 Staff with website access can choose **Section** on phones and tablets to move between website drafts, page layout, media and published history. Switching sections keeps your edits in the current draft. Choose **Save draft** to save changes. Publishing still needs a separate confirmation.

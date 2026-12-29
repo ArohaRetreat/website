@@ -31,6 +31,9 @@ export function applyStudioAppearance(identity, settings = readAppearance(identi
 // The outer Studio and editor are separate documents. Only use the current
 // authenticated account's preferences, including changes in a sibling frame.
 export function watchStudioAppearance() {
+  const root = document.documentElement;
+  window.addEventListener("pointerdown", () => root.setAttribute("data-studio-pointer", ""), true);
+  window.addEventListener("keydown", () => root.removeAttribute("data-studio-pointer"), true);
   let current;
   window.addEventListener("storage", (event) => {
     if (current && (event.key === null || event.key === appearanceKey(current)))

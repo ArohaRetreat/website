@@ -57,48 +57,80 @@ export function markdown(text) {
   return block;
 }
 
+function speaker(block, working = false) {
+  if (!block.querySelector(".hrudhi-byline")) {
+    const byline = node("div", null, "hrudhi-byline");
+    const portrait = node("span", "H", "hrudhi-portrait");
+    portrait.setAttribute("aria-hidden", "true");
+    const pulse = node("span", null, "hrudhi-pulse");
+    pulse.setAttribute("aria-hidden", "true");
+    pulse.append(node("i"), node("i"), node("i"));
+    byline.append(portrait, node("strong", "Hrudhi"), pulse);
+    block.prepend(byline);
+  }
+  if (working) block.setAttribute("aria-busy", "true");
+}
+
 function activity(block) {
   const detail = node("details", null, "agent-activity");
   const summary = node("summary"),
     list = node("ol"),
     queue = node("p");
   detail.append(summary, list, queue);
-  let running, last;
+  const running = new Map();
+  let last;
+  const attach = () => {
+    speaker(block, true);
+    if (!detail.parentElement) block.append(detail);
+  };
   const skills = new Set();
+  let taskCount = 0;
+  function describe() {
+    if (!block.hasAttribute("aria-busy") || !running.size) return;
+    const current = [...running.values()].at(-1).instruction;
+    summary.textContent = detail.open
+      ? taskCount > 1 ? `Working on ${taskCount} tasks` : "Work in progress"
+      : current + "…";
+  }
+  detail.ontoggle = describe;
   return {
     plan(labels) {
       if (!labels.length) return;
-      block.prepend(detail);
+      attach();
       detail.open = labels.length > 1;
       summary.textContent = "Working on " + labels[0].toLowerCase() + "…";
-      queue.textContent = labels.join(" → ");
+      taskCount = labels.length;
     },
     start(skill, instruction) {
-      if (!detail.parentElement) block.prepend(detail);
+      attach();
       skills.add(skill);
-      summary.textContent = instruction + "…";
       const row = node("li");
       row.dataset.state = "working";
       const result = node("small", skill + " · Working");
       row.append(node("span", instruction), result);
       list.append(row);
-      running = row;
+      running.set(row, { instruction, skill });
       last = skill;
+      describe();
       return (outcome) => {
+        if (!running.delete(row)) return;
         row.dataset.state = "done";
         result.textContent = skill + " · " + outcome;
-        running = null;
+        describe();
       };
     },
     finish(state, next) {
+      block.removeAttribute("aria-busy");
       if (!list.childElementCount) {
         detail.remove();
+        if (!block.querySelector(".agent-result")) block.replaceChildren();
         return;
       }
-      if (running) {
-        running.dataset.state = "failed";
-        running.lastElementChild.textContent = last + " · Could not finish";
+      for (const [row, step] of running) {
+        row.dataset.state = "failed";
+        row.lastElementChild.textContent = step.skill + " · Could not finish";
       }
+      running.clear();
       const count = list.childElementCount;
       detail.dataset.state = state;
       summary.textContent =
@@ -182,6 +214,7 @@ export function response(target, run) {
   let group, result;
   function append(el) {
     if (!result) {
+      speaker(block);
       result = node("div", null, "agent-result");
       block.append(result);
     }
