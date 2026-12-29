@@ -10,7 +10,9 @@ Staff with website access can choose **Section** on phones and tablets to move b
 
 **Bookings** opens in Agent mode. Choose **Front desk** at the top to see today’s schedule in India time. Choose **To review**, **Arrivals**, **In house** or **Departures** to see the full queue. Choose **In house** for an early checkout. The schedule can show fewer visits than the queue.
 
-The default **Forest** palette matches the public website. Your chosen palette and light or dark appearance apply to both Agent mode and the front desk.
+The default **Forest** palette matches the public website. Open **Settings** to change the palette, light or dark mode and fonts. This browser remembers them for your account across Agent mode, the front desk, People & access and the website editor. These choices leave the public website unchanged.
+
+On a booking list, use **Visit type** or **Arrival date** to narrow the results. The line below the filters shows the last update and sort order. On a phone, open a booking from its card to move between the details and the actions available for your role. When a text field shows a validation message, edit the field and submit again.
 
 The front desk highlights the first timed visit in the loaded schedule. Its button opens the booking for review. A time that has passed does not change the booking. Use the full queues when more visits are scheduled. The sky follows India time. The illustration does not show live room occupancy.
 

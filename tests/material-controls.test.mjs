@@ -81,3 +81,30 @@ test('reset restores a default timestamp even when its native value did not chan
  try{await settle();m.d.querySelector('form').reset();await settle();const text=m.d.querySelectorAll('input[type=text]');assert.equal(text[0].value,'22/11/2026');assert.equal(text[1].value,'14:30');assert.equal(new m.w.FormData(m.d.querySelector('form')).get('receivedAt'),'2026-11-22T14:30');}
  finally{m.close();}
 });
+
+test("Studio shows native errors inline and preserves help, focus and public validation", async () => {
+  const form = '<form><label>Guest<input name="guest" required aria-describedby="hint"></label><label>Discount<input type="number" value="110" max="100"></label></form>';
+  const ui = mount('<link rel="stylesheet" href="/assets/studio-controls.css">' + form);
+  const guest = mount(form);
+  try {
+    const { d, w } = ui;
+    const [name, discount] = d.querySelectorAll("input");
+    assert.equal(d.querySelector("form").reportValidity(), false);
+    await settle();
+    assert.equal(d.activeElement, name);
+    assert.equal(d.querySelectorAll(".studio-error").length, 2);
+    assert.equal(discount.nextElementSibling.textContent, discount.validationMessage);
+    assert.equal(name.getAttribute("aria-describedby"), "hint " + name.nextElementSibling.id);
+    name.value = "Arun";
+    name.dispatchEvent(new w.Event("input", { bubbles:true }));
+    assert.equal(name.getAttribute("aria-describedby"), "hint");
+    assert.equal(name.hasAttribute("aria-invalid"), false);
+    d.querySelector("form").reset();
+    assert.equal(d.querySelectorAll(".studio-error").length, 0);
+    assert.equal(guest.d.querySelector("form").reportValidity(), false);
+    assert.equal(guest.d.querySelector(".studio-error"), null);
+  } finally {
+    ui.close();
+    guest.close();
+  }
+});

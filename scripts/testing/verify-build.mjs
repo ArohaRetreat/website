@@ -10,6 +10,14 @@ if(preprod){
     await assertShellBudget(root);
   }
 }
+await access(root + "/assets/studio-controls.css");
+for (const route of ["admin", "admin/modules/bookings", "admin/modules/website", "book"]) {
+  const html = await readFile(root + "/" + route + "/index.html", "utf8");
+  const controls = html.indexOf("/assets/studio-controls.css");
+  const base = html.indexOf("/assets/material.css");
+  if (route === "book" ? controls !== -1 : base === -1 || controls <= base)
+    throw Error("STUDIO_CONTROL_SCOPE " + route);
+}
 const sampleChunks=(await readdir(root+'/assets/chunks')).filter(name=>/^sample-studio-.*\.js$/.test(name));
 if(sampleChunks.length!==Number(preprod))throw Error("SAMPLE_STUDIO_BUILD_SCOPE");
 if(!preprod){

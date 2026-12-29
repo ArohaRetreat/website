@@ -3,6 +3,8 @@ name: service-aroha-website
 description: Maintain Aroha Retreat's photographic film tour and host content studio.
 ---
 
+Load website/studio-controls.css after material.css in the host documents only. Check the account preferences in website/studio-appearance.mjs across module changes and sign-out. Verify popovers, validation messages, date grids, keyboard focus and dialog actions at phone and desktop sizes. Run node --test tests/studio.test.mjs tests/material-controls.test.mjs.
+
 For [Host Studio](../../docs/website-host-guide.md), maintain the shared artwork and responsive controls in website/studio-pages.css. Check sign-in, People & access and all ten Site Studio sections with synthetic accounts. At 320 px confirm the Section picker retains unsaved edits and nested Farm tour media fits. Check desktop navigation separately. Run node --test tests/studio-pages.test.mjs.
 
 Verify the [farm and tree](../../docs/host-agent.md) with slow or blocked artwork, short phone screens, reduced motion, light and dark themes. Keep the next action and the schedule usable without the illustration. Use the existing media manifest and shell budget.

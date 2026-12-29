@@ -1,5 +1,7 @@
+import { appearanceChoices, defaultAppearance, appearanceKey, validAppearance, readAppearance, applyStudioAppearance } from "./studio-appearance.mjs";
+export {applyStudioAppearance};
 import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
-import { escape as e } from "./frontdesk.mjs";
+import { escape as e, studioIcon } from "./frontdesk.mjs";
 import { mountCreditWallet } from "./host-operations.mjs";
 import { mountBookingDocuments } from "./booking-documents.mjs";
 import { visitDateLabel } from "./booking-visit-label.mjs";
@@ -144,7 +146,7 @@ export function mountStudioGuestLookup(target, { call, onSelect, action = "Open 
   target.innerHTML = `<form class="studio-lookup" data-search>
     <label>Find by<select name="mode"><option value="name">Name</option><option value="email">Email</option><option value="phone">Phone</option><option value="reference">Booking ref.</option></select></label>
     <label>Search term<input name="search" type="search" minlength="2" maxlength="254" required autocomplete="off" aria-describedby="guest-lookup-hint"></label>
-    <button class="primary" type="submit">Search guests</button><p id="guest-lookup-hint" class="lookup-hint"></p>
+    <button class="primary" type="submit">${studioIcon("search")}Search guests</button><p id="guest-lookup-hint" class="lookup-hint"></p>
     </form><p data-lookup-status role="status"></p><div class="guest-matches" data-matches></div>`;
   const form = target.querySelector("form");
   const status = target.querySelector("[data-lookup-status]");
@@ -611,35 +613,6 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
   else history();
 }
 
-const appearanceChoices = {
-  theme: { light:"Light", dark:"Dark", system:"Match device" },
-  heading: { google:"Google Sans", source:"Source Sans 3", system:"System sans", serif:"Georgia" },
-  body: { source:"Source Sans 3", google:"Google Sans", system:"System sans" },
-  palette: { forest:"Forest", clay:"Clay", slate:"River slate" },
-};
-const defaultAppearance = { theme:"light", heading:"google", body:"source", palette:"forest" };
-const appearanceKey = (identity) => "aroha-studio-appearance:" + identity;
-const validAppearance = (raw) => Object.fromEntries(
-  Object.entries(defaultAppearance).map(([key, value]) => [key, Object.hasOwn(appearanceChoices[key], raw?.[key]) ? raw[key] : value]),
-);
-function readAppearance(identity) {
-  try {
-    return validAppearance(JSON.parse(localStorage.getItem(appearanceKey(identity))));
-  } catch {
-    return defaultAppearance;
-  }
-}
-export function applyStudioAppearance(identity, settings = readAppearance(identity)) {
-  const data = document.documentElement.dataset;
-  if (!identity) {
-    for (const key of ["studioTheme", "studioHeading", "studioBody", "studioPalette"]) delete data[key];
-    return;
-  }
-  data.studioTheme = settings.theme;
-  data.studioHeading = settings.heading;
-  data.studioBody = settings.body;
-  data.studioPalette = settings.palette;
-}
 export function mountStudioAppearance(target, identity) {
   const settings = readAppearance(identity);
   const options = (key) => Object.entries(appearanceChoices[key]).map(([value, label]) =>
@@ -648,7 +621,7 @@ export function mountStudioAppearance(target, identity) {
     <form class="workspace-card appearance-settings">
       <h2>Appearance</h2>
       <fieldset><legend>Colour mode</legend><div class="appearance-modes">
-        ${Object.entries(appearanceChoices.theme).map(([value,label]) => `<label><input type="radio" name="theme" value="${value}" ${settings.theme === value ? "checked" : ""}><span>${label}</span></label>`).join("")}
+        ${Object.entries(appearanceChoices.theme).map(([value,label]) => `<label><input type="radio" name="theme" value="${value}" ${settings.theme === value ? "checked" : ""}>${studioIcon(value)}<span>${label}</span></label>`).join("")}
       </div></fieldset>
       <fieldset><legend>Colour palette</legend><div class="appearance-palettes">
         ${Object.entries(appearanceChoices.palette).map(([value,label]) => `<label class="palette-choice ${value}"><input type="radio" name="palette" value="${value}" ${settings.palette === value ? "checked" : ""}><span class="palette-sample" aria-hidden="true"></span><span>${label}</span></label>`).join("")}
@@ -657,7 +630,7 @@ export function mountStudioAppearance(target, identity) {
         <label>Heading font<select name="heading">${options("heading")}</select></label>
         <label>Body font<select name="body">${options("body")}</select></label></div>
       </fieldset>
-      <aside class="appearance-preview"><p class="eyebrow">Preview</p><h3>Welcome to Aroha</h3><p>Review requests, welcome arrivals and plan the next visit.</p><div aria-hidden="true" class="preview-leaves"><i></i><i></i><i></i></div><span class="table-status current">Confirmed</span></aside>
+      <aside class="appearance-preview"><p class="eyebrow">Preview</p><h3>Welcome to Aroha</h3><p>See today’s arrivals and plan the next visit.</p><div aria-hidden="true" class="preview-leaves"><i></i><i></i><i></i></div><span class="table-status current">Confirmed</span></aside>
       <div class="appearance-actions">${button("Restore defaults","data-restore",{className:"text-button"})}<p role="status" data-appearance-status></p></div>
     </form>`;
   const form = target.querySelector("form");

@@ -1,3 +1,4 @@
+import { watchStudioAppearance } from "./studio-appearance.mjs";
 import { studioStatus } from "./studio-feedback.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
@@ -212,7 +213,9 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+const setStudioUser = watchStudioAppearance();
 observeAuth(async (user) => {
+  setStudioUser(null);
   const current = ++generation;
   if (!user) {
     session = null;
@@ -226,6 +229,7 @@ observeAuth(async (user) => {
     const r = await api("/session", "POST", {});
     if (current !== generation) return;
     session = r.session;
+    setStudioUser(session.uid);
     frames.clear();
     shell();
   } catch {

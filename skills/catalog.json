@@ -221,6 +221,8 @@
         "website/admin.mjs",
         "website/studio.mjs",
         "website/studio-pages.css",
+        "website/studio-controls.css",
+        "website/studio-appearance.mjs",
         "scripts/build-website.mjs",
         "website/map.mjs"
       ],
@@ -235,6 +237,7 @@
       "testCommands": [
         "npm run test:website",
         "node --test tests/studio-pages.test.mjs",
+        "node --test tests/studio.test.mjs tests/material-controls.test.mjs",
         "npm run build:website"
       ],
       "continuation": "skills/service-aroha-website/continuation.md",
@@ -333,6 +336,8 @@
         "website/studio-living.mjs",
         "website/studio-living.css",
         "website/studio-pages.css",
+        "website/studio-controls.css",
+        "website/studio-appearance.mjs",
         "website/host-agent/agent.mjs",
         "website/host-agent/skills/index.mjs",
         "website/host-agent/render.mjs",
@@ -355,6 +360,7 @@
       "testCommands": [
         "node --test tests/studio-living.test.mjs tests/host-agent.test.mjs",
         "node --test tests/studio-pages.test.mjs",
+        "node --test tests/studio.test.mjs tests/material-controls.test.mjs",
         "node --test tests/sample-studio.test.mjs",
         "npm test",
         "npm run build",
