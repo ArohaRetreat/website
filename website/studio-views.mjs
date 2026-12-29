@@ -254,7 +254,7 @@ function mountStudioList(target, { fetchPage, renderRow, table, empty, onRows = 
 export function mountStudioAccounts(target, { call, testersOnly }) {
   const copy = testersOnly ? "Accounts on the pre-production tester list."
     : "Accounts registered through Firebase Authentication.";
-  target.innerHTML = heading("Sign-in accounts", copy) + `
+  target.innerHTML = `<p class="workspace-muted">${e(copy)}</p>` + `
     <section class="workspace-card account-directory" aria-label="Authentication accounts">
       <div class="account-directory-controls">
         <form data-account-search>
@@ -346,8 +346,7 @@ const visitRow = (visit) => `<tr>
 export function mountStudioGuests(target, { call, openBooking, openManual, initial = "", initialCustomerId, tab = "Overview" }) {
   let query = initial;
   function directory() {
-    target.innerHTML = heading("Guests","Search for a guest to see their visits, payments and credits.") +
-      surface("Find a guest","Search by name or use an exact email, phone or booking reference.",'<div data-guest-lookup></div>');
+    target.innerHTML = surface("Find a guest","Search by name or use an exact email, phone or booking reference.",'<div data-guest-lookup></div>');
     mountStudioGuestLookup(target.querySelector("[data-guest-lookup]"), {
       call, initial:query, onSearch:(value) => query = value, onSelect:(person) => void profile(person.id),
     });
@@ -368,7 +367,7 @@ export function mountStudioGuests(target, { call, openBooking, openManual, initi
     function draw(selected, startCompose = false) {
       target.innerHTML = button("← Back to guest search","data-back-guests",{className:"text-button"}) + `<header class="workspace-profile">
         <div class="profile-identity"><span class="workspace-icon profile-avatar" aria-hidden="true">${e(studioInitials(guest.name))}</span>
-          <div><p class="eyebrow">GUEST PROFILE</p><h1>${e(guest.name)}</h1><div class="profile-badges"><span class="table-status">${guest.accountConnected ? "Linked guest account" : "Host-recorded guest"}</span>${guest.guestNumber ? `<span class="table-status current">Guest #${Number(guest.guestNumber)}</span>` : ""}</div></div>
+          <div><p class="eyebrow">GUEST PROFILE</p><h2>${e(guest.name)}</h2><div class="profile-badges"><span class="table-status">${guest.accountConnected ? "Linked guest account" : "Host-recorded guest"}</span>${guest.guestNumber ? `<span class="table-status current">Guest #${Number(guest.guestNumber)}</span>` : ""}</div></div>
         </div>
         <div class="workspace-actions">${button("Email guest","data-profile-email",{extra:guest.email ? "" : "disabled"})}${button("+ New booking","data-profile-book",{className:"primary"})}</div>
         <dl class="studio-profile-contact"><div><dt>Email</dt><dd>${e(guest.email || "Unavailable")}</dd></div><div><dt>Phone</dt><dd>${e(guest.phone || "Unavailable")}</dd></div>${guest.guestNumber ? "" : "<div><dt>Guest number</dt><dd>Assigned at first check-in</dd></div>"}</dl>
@@ -442,7 +441,7 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
   let guestFilter = customer;
 
   function history() {
-    target.innerHTML = `<div data-mail-history><div class="workspace-page-head">${heading("Guest email","Send an email or check its delivery status.")}
+    target.innerHTML = `<div data-mail-history><div class="workspace-page-head">
       <div class="workspace-actions">${button("Compose email","data-compose",{className:"primary"})}${button("Refresh","data-refresh-mail",{className:"text-button"})}</div></div>
       <section class="workspace-card sent-mail"><h2>Sent history</h2><p class="workspace-muted">Staff messages and automatic booking updates.</p>
       ${customer ? "" : `<div class="table-filter">${button("Filter by guest","data-filter-mail-guest")}<span>${e(guestFilter?.name || "All guests")}</span>${guestFilter ? button("Clear filter","data-clear-mail-guest",{className:"text-button"}) : ""}</div>`}
@@ -498,7 +497,7 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
         const events = [["Queued",job.createdAt],["Accepted for sending",job.acceptedAt],["Delivered to mail server",job.deliveredAt]];
         if (!["queued","accepted","delivered"].includes(job.status) && job.statusAt)
           events.push([mailStatuses[job.status] || words(job.status),job.statusAt]);
-        slot.innerHTML = `<article class="workspace-card"><p class="eyebrow">SENT EMAIL</p><h1>${e(job.subject)}</h1>
+        slot.innerHTML = `<article class="workspace-card"><p class="eyebrow">SENT EMAIL</p><h2>${e(job.subject)}</h2>
           <dl class="workspace-facts"><div><dt>To</dt><dd>${e(job.recipient)}</dd></div>
             <div><dt>Reply-to</dt><dd>${e(job.replyTo)}</dd></div>
             ${job.reference ? `<div><dt>Booking</dt><dd>${e(job.reference)}</dd></div>` : ""}
@@ -519,7 +518,7 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
     let recipient = guestFilter, pending, working = false;
     target.innerHTML = `<div class="mail-reader">
       ${button("← Back to email history","data-mail-back",{className:"text-button",extra:'form="studio-compose-form"'})}
-      ${heading("Compose email","Send a message from Aroha Retreat.")}
+      <h2>Compose email</h2>
       <form id="studio-compose-form" class="studio-composer" data-search>
         <div class="mail-envelope">
           <div><span>From</span><strong>Aroha Retreat</strong></div>
@@ -645,7 +644,7 @@ export function mountStudioAppearance(target, identity) {
   const settings = readAppearance(identity);
   const options = (key) => Object.entries(appearanceChoices[key]).map(([value, label]) =>
     `<option value="${value}" ${settings[key] === value ? "selected" : ""}>${label}</option>`).join("");
-  target.innerHTML = `${heading("Settings","Personalise the way Host Studio looks on this browser.")}
+  target.innerHTML = `
     <form class="workspace-card appearance-settings">
       <h2>Appearance</h2>
       <fieldset><legend>Colour mode</legend><div class="appearance-modes">
@@ -658,7 +657,7 @@ export function mountStudioAppearance(target, identity) {
         <label>Heading font<select name="heading">${options("heading")}</select></label>
         <label>Body font<select name="body">${options("body")}</select></label></div>
       </fieldset>
-      <aside class="appearance-preview"><p class="eyebrow">PREVIEW</p><h3>Welcome to Aroha</h3><p>Review requests, welcome arrivals and plan the next visit.</p><span class="table-status current">Confirmed</span></aside>
+      <aside class="appearance-preview"><p class="eyebrow">Preview</p><h3>Welcome to Aroha</h3><p>Review requests, welcome arrivals and plan the next visit.</p><div aria-hidden="true" class="preview-leaves"><i></i><i></i><i></i></div><span class="table-status current">Confirmed</span></aside>
       <div class="appearance-actions">${button("Restore defaults","data-restore",{className:"text-button"})}<p role="status" data-appearance-status></p></div>
     </form>`;
   const form = target.querySelector("form");

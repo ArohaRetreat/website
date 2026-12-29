@@ -1,5 +1,6 @@
 ## Website 0.36.0 — Host Studio front desk and Agent mode
 
+- Follow the same farm illustrations through bookings, guests, cottages, payments, email, settings, staff access and website editing. On phones, see all booking tabs, read payment details together and switch website sections from one menu.
 - See the day over the farm on the front desk. The sun follows India time, arrivals and departures sit at their scheduled times, and the heading names the next visit or one that is overdue.
 - Ask from the tree in Agent mode. Its roots show what the assistant can read and light up as you type. Steps grow a leaf when they finish, and room status shows each cottage as ready, needing cleaning or closed.
 - Carry Aroha’s forest green, ivory and retreat logo from the website into Agent mode and the front desk. Saved colour preferences still apply.

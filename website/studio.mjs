@@ -31,7 +31,7 @@ function message(text) {
 function loginScreen(error = "") {
   frames.clear();
   document.body.classList.remove("booking-workspace","booking-navigation-ready");
-  root.innerHTML = `<main class="studio-login"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190"><h1>Host Studio</h1><p>One workspace for your website and bookings. Your access determines which modules you can use.</p><p role="status" data-studio-session-status>${esc(error)}</p><button id="studio-login">Sign in with Google</button><a href="/">Return to Aroha</a></main>`;
+  root.innerHTML = `<main class="studio-login studio-entry"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190"><header class="studio-scene" data-scene="${globalThis.navigator?.connection?.saveData ? "plain" : "farm"}"><div><h1>Host Studio</h1><p>Bookings and website updates</p></div><i class="horizon" aria-hidden="true"></i></header><p>Sign in with the Google account you use for Aroha.</p><p role="status" data-studio-session-status>${esc(error)}</p><button id="studio-login">Sign in with Google</button><a href="/">Return to Aroha</a></main>`;
   const signIn = document.querySelector("#studio-login");
   signIn.onclick = () => {
     signIn.disabled = true;
@@ -107,7 +107,7 @@ async function renderAccess() {
       "/members" +
         (accessCursor ? "?cursor=" + encodeURIComponent(accessCursor) : ""),
     );
-    target.innerHTML = `<h1>People & access</h1><p>Website permission is independent of booking access. Existing roles still govern website editing, publishing and who can manage access.</p><form id="studio-invite"><h2>Invite a staff member</h2><label>Email<input name="email" type="email" maxlength="254" required></label><label>Website role<select name="role">${(session.role === "superadmin" ? ["admin", "editor", "viewer"] : ["editor", "viewer"]).map((r) => `<option>${r}</option>`).join("")}</select></label><label><input type="checkbox" name="websiteAccess" checked>Website access</label><label>Bookings<select name="bookingAccess"><option value="none">No access</option><option value="viewer">View bookings</option><option value="manager">Manage bookings</option></select></label><button>Generate invitation</button><p id="invite-status" role="status"></p></form><div id="studio-members">${members
+    target.innerHTML = `<header class="studio-scene" data-scene="${globalThis.navigator?.connection?.saveData ? "plain" : "tree"}"><div><h1>People &amp; access</h1><p>Staff accounts and invitations.</p></div><i class="horizon" aria-hidden="true"></i></header><p>Website and booking permissions are separate. Roles control editing, publishing and staff access.</p><form id="studio-invite"><h2>Invite a staff member</h2><label>Email<input name="email" type="email" maxlength="254" required></label><label>Website role<select name="role">${(session.role === "superadmin" ? ["admin", "editor", "viewer"] : ["editor", "viewer"]).map((r) => `<option>${r}</option>`).join("")}</select></label><label><input type="checkbox" name="websiteAccess" checked>Website access</label><label>Bookings<select name="bookingAccess"><option value="none">No access</option><option value="viewer">View bookings</option><option value="manager">Manage bookings</option></select></label><button>Generate invitation</button><p id="invite-status" role="status"></p></form><div id="studio-members">${members
       .map((m) => {
         const editable =
           m.id !== session.uid &&

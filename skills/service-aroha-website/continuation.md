@@ -1,5 +1,7 @@
 ## Host Studio 0.36.0 candidate · #250
 
+The [remaining Studio pages](../../docs/website-host-guide.md) use website/studio-pages.css and existing retreat media. Check sign-in, People & access and all ten Site Studio sections with synthetic accounts. At 320 px confirm the Section picker retains unsaved edits and nested Farm tour media fits. Check desktop navigation separately. Verify the hosted assets separately from local fixture screenshots.
+
 Verify the [farm and tree](../../docs/host-agent.md) with slow or blocked artwork, short phone screens, reduced motion, light and dark themes. Keep the next action and the schedule usable without the illustration. Use the existing media manifest and shell budget.
 
 The booking module lazy-loads [Agent mode](../../docs/host-agent.md) as the initial Bookings view. Check the centred desktop composer and bottom phone composer, navigation drawer, Tasks menu, and direct Front desk button. Keep the guest booking site, Studio login, website drafts, consent copy and pinned Natura integration independent. Review the [host guide](../../docs/website-host-guide.md) against the served build.
