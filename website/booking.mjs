@@ -531,6 +531,8 @@ function hostPage() {
     return `<div class="host-welcome"><img src="/assets/brand/logo-forest.svg" width="200" alt="Aroha Retreat"><header class="studio-scene" data-scene="${globalThis.navigator?.connection?.saveData ? "plain" : "farm"}"><div><h1>Host Studio</h1><p>Bookings and visits</p></div><i class="horizon" aria-hidden="true"></i></header><p>Explore your reservation desk with a host account.<br>Guest sessions do not have access to host booking controls.</p><button class="button" id="host-login">Sign in to Host Studio ↗</button><a class="text-button" href="/book/">← Back to guest experience</a></div>`;
   return hostShell({ tab:hostTab, manager:managesBookings(), content:hostContent(), modules:studioModules, initials:studioInitials(hostName()) });
 }
+const adultLabel = (count) => `${count} ${count === 1 ? "adult" : "adults"}`;
+
 function hostContent() {
   if (hostTab === "dashboard") return '<div data-studio-dashboard></div>';
   if (hostTab === "appearance") return '<div data-studio-appearance></div>';
@@ -558,14 +560,14 @@ function hostContent() {
     const total = new Date(Date.UTC(monthDate.getUTCFullYear(),monthDate.getUTCMonth()+1,0)).getUTCDate();
     const previous = new Date(Date.UTC(monthDate.getUTCFullYear(),monthDate.getUTCMonth()-1,1)).toISOString().slice(0,10);
     const next = new Date(Date.UTC(monthDate.getUTCFullYear(),monthDate.getUTCMonth()+1,1)).toISOString().slice(0,10);
-    return calendarTabs() + `<section class="workspace-card"><div class="calendar-tools"><button type="button" data-studio-month="${previous}" aria-label="Previous month">‹</button><h2>${esc(label)}</h2><button type="button" data-studio-month="${next}" aria-label="Next month">›</button></div><div class="studio-month-grid">
+    return calendarTabs() + `<section class="workspace-card month-panel"><div class="calendar-tools"><button type="button" data-studio-month="${previous}" aria-label="Previous month">‹</button><h2>${esc(label)}</h2><button type="button" data-studio-month="${next}" aria-label="Next month">›</button></div><div class="studio-month-grid">
       ${["Mon","Tue","Wed","Thu","Fri","Sat","Sun"].map((name)=>`<small>${name}</small>`).join("")}${"<span></span>".repeat(offset)}
       ${Array.from({length:total},(_,index)=>{ const value=add(first,index); return `<button type="button" data-studio-calendar-day="${value}" aria-label="${esc(format(value,{day:"numeric",month:"long",year:"numeric"}))}" ${value === day() ? 'aria-current="date"' : ""} ${value < add(day(),-365) || value > add(day(),396) ? "disabled" : ""}>${index+1}</button>`; }).join("")}
     </div></section>`;
   }
   if (hostTab === "facilities") {
     const facilities = state.settings?.facilities || [];
-    return spaceTabs() + `<div class="inventory-grid">${facilities.map((item)=>`<article class="workspace-card"><h2>${esc(item.name)}</h2><p>${item.available ? "Available" : "Unavailable"}</p></article>`).join("") || '<p>No facilities are configured.</p>'}</div>`;
+    return spaceTabs() + `<div class="inventory-grid">${facilities.map((item)=>`<article class="workspace-card" data-available="${Boolean(item.available)}"><h2>${esc(item.name)}</h2><p>${item.available ? "Available" : "Unavailable"}</p></article>`).join("") || '<p>No facilities are configured.</p>'}</div>`;
   }
   if (hostTab === "blocks")
     return spaceTabs() + `<section class="workspace-card"><button class="outline-button" data-host-tab="calendar">Open room calendar</button>${state.blocks.map((b)=>`<div class="block-row"><span>${esc(state.units.find((u)=>u.id===b.unitId)?.name || "Entire retreat")} · ${visitDateLabel(b,format)} · ${esc(b.reason)}</span>${managesBookings() ? `<button class="text-button" data-unblock="${esc(b.id)}">Release block</button>` : ""}</div>`).join("") || "<p>No date blocks are active.</p>"}</section>`;
@@ -581,13 +583,13 @@ function hostContent() {
                   .filter((b) => ["day", "event"].includes(b.kind))
                   .map(
                     (b) =>
-                      `<button class="text-button" data-detail="${b.id}">${esc(b.reference)} · ${esc(kindLabel(b.kind))} · ${b.adults} adult(s)</button>`,
+                      `<button class="text-button" data-detail="${b.id}">${esc(b.reference)} · ${esc(kindLabel(b.kind))} · ${adultLabel(b.adults)}</button>`,
                   )
                   .join("")}</article>`,
             )
             .join("")}</div>`
         : ""
-    }<button class="outline-button" data-block-unit="site" data-block-date="${day(1)}">Close retreat dates</button><div class="calendar-tools"><button class="outline-button" id="calendar-prev">← Previous week</button><strong>${format(calendarStart)} — ${format(add(calendarStart, 13))}</strong><button class="outline-button" id="calendar-next">Next week →</button><button class="text-button" id="calendar-today">Today</button></div><div class="legend"><span>○ Available</span><span class="legend-pending">◐ Pending</span><span class="legend-confirmed">● Confirmed</span><span>▨ Maintenance</span></div><div class="timeline-scroll" tabindex="0" aria-label="Room availability timeline. Scroll horizontally for more dates."><table class="timeline"><caption class="sr-only">Fourteen-day room availability</caption><thead><tr><th scope="col">Accommodation</th>${Array.from({ length: 14 }, (_, i) => `<th scope="col">${format(add(calendarStart, i), { weekday: "short" })}<strong>${format(add(calendarStart, i), { day: "numeric", month: "short" })}</strong></th>`).join("")}</tr></thead><tbody>${rooms
+    }<button class="outline-button block-dates" data-block-unit="site" data-block-date="${day(1)}">Close retreat dates</button><div class="calendar-tools"><button class="outline-button" id="calendar-prev">← Previous week</button><strong>${format(calendarStart)} — ${format(add(calendarStart, 13))}</strong><button class="outline-button" id="calendar-next">Next week →</button><button class="text-button" id="calendar-today">Today</button></div><div class="legend"><span>○ Available</span><span class="legend-pending">◐ Pending</span><span class="legend-confirmed">● Confirmed</span><span>▨ Maintenance</span></div><div class="timeline-scroll" role="region" tabindex="0" aria-label="Room availability timeline. Scroll horizontally for more dates."><table class="timeline"><caption class="sr-only">Fourteen-day room availability</caption><thead><tr><th scope="col">Accommodation</th>${Array.from({ length: 14 }, (_, i) => `<th scope="col">${format(add(calendarStart, i), { weekday: "short" })}<strong>${format(add(calendarStart, i), { day: "numeric", month: "short" })}</strong></th>`).join("")}</tr></thead><tbody>${rooms
       .map(
         (u) =>
           `<tr><th scope="row">${esc(u.name)}<small>Up to ${u.capacity} guests</small></th>${Array.from(
@@ -612,7 +614,7 @@ function hostContent() {
                     b.departure > d &&
                     (!b.expiresAt || b.expiresAt > Date.now()),
                 );
-              return `<td>${rows.length ? rows.map((b) => `<button class="timeline-cell ${b.status}" data-booking="${b.id}"><span>${esc(b.reference || "Open reservation")}</span><small>${b.kind === "event" ? "Exclusive retreat" : b.kind === "individual" ? "Shared" : "Private"} · ${b.allocations?.find((a) => a.unitId === u.id)?.adults ?? b.adults ?? b.guests} adult(s)</small></button>`).join("") : `<button class="timeline-cell ${block ? "blocked" : ""}" ${block ? `data-unblock="${block.id}"` : `data-block-unit="${u.id}" data-block-date="${d}"`} aria-label="${esc(u.name)}, ${format(d)}: ${block ? "closed; select to release" : "available; select to block"}">${block ? "▨" : "·"}</button>`}</td>`;
+              return `<td>${rows.length ? rows.map((b) => `<button class="timeline-cell ${b.status}" data-booking="${b.id}"><span>${esc(b.reference || "Open reservation")}</span><small>${b.kind === "event" ? "Exclusive retreat" : b.kind === "individual" ? "Shared" : "Private"} · ${adultLabel(b.allocations?.find((a) => a.unitId === u.id)?.adults ?? b.adults ?? b.guests)}</small></button>`).join("") : `<button class="timeline-cell ${block ? "blocked" : ""}" ${block ? `data-unblock="${block.id}"` : `data-block-unit="${u.id}" data-block-date="${d}"`} aria-label="${esc(u.name)}, ${format(d)}: ${block ? "closed; select to release" : "available; select to block"}">${block ? "▨" : "·"}</button>`}</td>`;
             },
           ).join("")}</tr>`,
       )
@@ -1797,7 +1799,7 @@ function bind() {
   );
   document.querySelector("#new-promo")?.addEventListener("click", () => {
     open(
-      `<p class="eyebrow">AN INVITATION TO SLOW DOWN</p><h2>Create an offer.</h2><form id="promo-form"><label>Invitation code<div class="promo-field"><input name="code" id="generated-code" value="AROHA${crypto.randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase()}" pattern="[A-Za-z0-9]{4,24}" maxlength="24" required><button class="outline-button" type="button" id="generate-code">Generate</button></div></label><div class="two-fields"><label>Offer type<select name="kind"><option value="percent">Percentage off</option><option value="fixed">Fixed amount (₹)</option></select></label><label>Discount value<input type="number" name="value" min="1" max="${maxPromoPercent}" value="10" required aria-describedby="promo-value-limit"><small id="promo-value-limit">1–${maxPromoPercent}% off</small></label><label>Valid from<input type="date" name="from" value="${day()}" required></label><label>Valid until<input type="date" name="until" value="${day(90)}" required></label><label>Total redemption limit<input type="number" name="maxUses" value="20" min="1" max="100" required></label></div><button class="button full" type="submit">Create invitation code →</button></form>`,
+      `<p class="eyebrow">PROMOTIONS</p><h2>Create invitation code</h2><form id="promo-form"><label>Invitation code<div class="promo-field"><input name="code" id="generated-code" value="AROHA${crypto.randomUUID().replaceAll("-", "").slice(0, 6).toUpperCase()}" pattern="[A-Za-z0-9]{4,24}" maxlength="24" required><button class="outline-button" type="button" id="generate-code">Generate</button></div></label><div class="two-fields"><label>Offer type<select name="kind"><option value="percent">Percentage off</option><option value="fixed">Fixed amount (₹)</option></select></label><label>Discount value<input type="number" name="value" min="1" max="${maxPromoPercent}" value="10" required aria-describedby="promo-value-limit"><small id="promo-value-limit">1–${maxPromoPercent}% off</small></label><label>Valid from<input type="date" name="from" value="${day()}" required></label><label>Valid until<input type="date" name="until" value="${day(90)}" required></label><label>Total redemption limit<input type="number" name="maxUses" value="20" min="1" max="100" required></label></div><button class="button full" type="submit">Create invitation code</button></form>`,
     );
     dialog.querySelector("#generate-code").onclick = () =>
       (dialog.querySelector("#generated-code").value =

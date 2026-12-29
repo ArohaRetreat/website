@@ -1,3 +1,4 @@
+import { watchStudioAppearance } from "./studio-appearance.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
 import locationDefaults from "./location-content.json";
@@ -664,7 +665,9 @@ window.addEventListener("beforeunload", (e) => {
 function openingStudio(text) {
   root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><p class="eyebrow">THE HOST STUDIO</p><h1>Opening your studio.</h1><p role="status" aria-live="polite">${esc(text)}</p><a href="/">Return to the retreat</a></main>`;
 }
+const setStudioUser = watchStudioAppearance();
 observeAuth(async (user) => {
+  setStudioUser(null);
   const generation = ++authGeneration;
   if (!user) {
     session = null;
@@ -678,6 +681,7 @@ observeAuth(async (user) => {
     const result = await api("/session", "POST", {});
     if (generation !== authGeneration) return;
     session = result.session;
+    setStudioUser(session.uid);
     openingStudio("Loading your latest draft…");
     await load();
     if (generation !== authGeneration) return;

@@ -1,5 +1,7 @@
 ## Host Studio 0.36.0 candidate · #250
 
+Review the actual controls in bookings, People & access and the editor with synthetic data. Check the guest picker inside New booking, booking tabs, filters, invite-code validation and toolbar wrapping at 320 and 390 px. Confirm palette and typography changes follow the signed-in account across frames. scripts/testing/verify-build.mjs checks the final host stylesheet order and guest exclusion. Keep visual acceptance separate from deployment.
+
 Test **Browse samples** in [pre-production practice mode](../../docs/website-host-guide.md) with node --test tests/sample-studio.test.mjs. Keep the 12 visits in memory, separate from the signed-in desk cache. Reconcile the ledger, guest balances and Agent chart. Verify viewer restrictions, Reset, Exit, zero live calls from sample tasks and production bundle exclusion.
 
 The [remaining Studio pages](../../docs/website-host-guide.md) use website/studio-pages.css and existing retreat media. Check one page heading above the task tabs, manager-only actions, room status text and readable ledger amounts at 320 and 1440 px. Keep Front desk and Agent separate from these compact headers. Use synthetic visits only. Verify the hosted assets separately from local fixture screenshots.

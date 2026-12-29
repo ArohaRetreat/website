@@ -1,0 +1,627 @@
+/* Loaded last, only in Host Studio documents. The outer shell, editor and
+   booking workspace share the same account-specific typography and colours. */
+:root.material-app { --forest: #163e2d; color-scheme: light }
+:root.material-app[data-studio-theme=dark]{--md-primary:#aed3b9;--md-on-primary:#153b29;--md-primary-container:#2d4e39;--md-on-container:#d2e8d9;--md-surface:#17201b;--md-container:#222e26;--md-high:#2a382e;--md-paper:#202c24;--md-ink:#e1e9df;--md-muted:#b6c7b7;--md-outline:#8e9f91;--md-line:#46564a;--md-error:#ffb4ab;--md-error-container:#74241f;color-scheme:dark}
+:root.material-app[data-studio-heading=source] { --md-display-font: 'Source Sans 3', Arial, sans-serif; }
+:root.material-app[data-studio-heading=system] { --md-display-font: system-ui, sans-serif; }
+:root.material-app[data-studio-heading=serif] { --md-display-font: Georgia, serif; }
+:root.material-app[data-studio-body=google] { --md-body-font: 'Google Sans', Arial, sans-serif; }
+:root.material-app[data-studio-body=system] { --md-body-font: system-ui, sans-serif; }
+@supports (color: light-dark(white, black)) {
+  :root.material-app[data-studio-theme=system] { color-scheme: light dark; }
+  :root.material-app[data-studio-theme] {
+    --md-primary: light-dark(#285b43, #aed3b9);
+    --md-on-primary: light-dark(#ffffff, #153b29);
+    --md-primary-container: light-dark(#d2e8d9, #2d4e39);
+    --md-on-container: light-dark(#153b29, #d2e8d9);
+    --md-surface: light-dark(#f8faf5, #17201b);
+    --md-container: light-dark(#edf2ea, #222e26);
+    --md-high: light-dark(#e6ede2, #2a382e);
+    --md-paper: light-dark(#ffffff, #202c24);
+    --md-ink: light-dark(#1d2b22, #e1e9df);
+    --md-muted: light-dark(#526257, #b6c7b7);
+    --md-outline: light-dark(#738477, #8e9f91);
+    --md-line: light-dark(#d4ded2, #46564a);
+    --md-error: light-dark(#a63730, #ffb4ab);
+    --md-error-container: light-dark(#ffdad6, #74241f);
+    --studio-topbar: light-dark(#214833, #15281d);
+  }
+  /* Keep Forest aligned with the public site's Natura colours. The other
+     two palettes remain explicit host preferences. */
+  :root.material-app:not([data-studio-palette]),
+  :root.material-app[data-studio-palette=forest] {
+    --md-primary: light-dark(var(--forest), #b7d5a1);
+    --md-on-primary: light-dark(#fffefa, #163e2d);
+    --md-primary-container: light-dark(#e1ebd7, #304b33);
+    --md-on-container: light-dark(var(--forest), #e1ebd7);
+    --md-surface: light-dark(#faf7ef, #151f19);
+    --md-paper: light-dark(#fffefa, #1f2c24);
+    --md-container: light-dark(#f2f2e7, #253428);
+    --md-high: light-dark(#eaecdd, #334333);
+    --md-ink: light-dark(var(--forest), #f3f1e7);
+    --md-muted: light-dark(#596a5e, #bdcbb9);
+    --md-line: light-dark(#d9dfd4, #405345);
+    --studio-leaf: light-dark(#60833d, #99bc7c);
+    --studio-bronze: light-dark(#86613b, #e8bf77);
+  }
+  :root.material-app[data-studio-palette=clay] {
+    --md-primary: light-dark(#814a36, #ffb89d);
+    --md-on-primary: light-dark(#ffffff, #492214);
+    --md-primary-container: light-dark(#f6ded2, #633726);
+    --md-on-container: light-dark(#482414, #ffdbcb);
+    --md-surface: light-dark(#fbf8f4, #241b18);
+    --md-container: light-dark(#f4ebe3, #342621);
+    --md-high: light-dark(#ede2da, #412f28);
+    --md-paper: light-dark(#ffffff, #2e221d);
+    --md-ink: light-dark(#2e221c, #f1e3dc);
+    --md-muted: light-dark(#65534a, #d4beb3);
+    --md-outline: light-dark(#867166, #ae9488);
+    --md-line: light-dark(#e5d6cc, #544238);
+    --studio-topbar: light-dark(#593727, #291d18);
+  }
+  :root.material-app[data-studio-palette=slate] {
+    --md-primary: light-dark(#385d6a, #acd4e2);
+    --md-on-primary: light-dark(#ffffff, #13363f);
+    --md-primary-container: light-dark(#d8ebef, #2c4b55);
+    --md-on-container: light-dark(#173a45, #d5e9ed);
+    --md-surface: light-dark(#f5f8f8, #182127);
+    --md-container: light-dark(#eaf0f2, #232f35);
+    --md-high: light-dark(#e0e9eb, #2a383f);
+    --md-paper: light-dark(#ffffff, #202b31);
+    --md-ink: light-dark(#202b31, #e0e9eb);
+    --md-muted: light-dark(#4c6068, #bbcdd4);
+    --md-outline: light-dark(#6e828a, #8da1aa);
+    --md-line: light-dark(#cedde1, #42545d);
+    --studio-topbar: light-dark(#263f4c, #19272f);
+  }
+}
+
+/* The working parts of Studio. Keep editable text at 16px on touch devices. */
+:root.material-app {
+  --control-height: 40px;
+  --control-font: 15px;
+  --control-radius: 11px;
+  --action-height: 38px;
+  --action-font: 14px;
+  --field-surface: light-dark(#fff, color-mix(in srgb,var(--md-surface) 74%,var(--md-paper)));
+  --focus-wash: color-mix(in srgb,var(--md-primary) 15%,transparent);
+  --rule: 1px solid var(--md-line);
+  --tile-shadow: 0 2px 4px color-mix(in srgb,var(--md-ink) 4%,transparent);
+}
+@media (pointer:coarse),(max-width:900px) {
+  :root.material-app { --control-height:46px; --control-font:16px; --action-height:44px }
+}
+:root.material-app body {font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased}
+:root.material-app :is(#app,#studio,#admin,dialog,.md-option-menu) [hidden] {display:none}
+:root.material-app :is(#app,#studio,#admin,dialog) :where(form,fieldset,.field,.md-select,.md-date-field,.md-time-field,.md-datetime) {min-inline-size:0}
+:root.material-app :is(#app,#studio,#admin,dialog) label:where(:not(.palette-choice,.appearance-modes label)) {
+  font:500 13px/1.4 var(--md-display-font);color:var(--md-ink);gap:6px
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(
+  input:not([type=hidden],[type=checkbox],[type=radio],[type=range],[type=file],[type=color],.md-native,.md-stepper input,.global-search input),
+  textarea:not(.agent-compose textarea),select:not(.md-native),.md-select-button,.md-stepper,.manual-date-field
+) {
+  min-height:var(--control-height); height:auto; min-width:0; width:100%; max-width:100%; margin:0;
+  border:1px solid var(--md-outline); border-radius:var(--control-radius);
+  background:var(--field-surface); color:var(--md-ink);
+  font:400 var(--control-font)/1.35 var(--md-body-font);
+  padding:8px 12px;box-shadow:inset 0 1px 2px #15271c08;
+  transition:border-color .15s,background-color .15s,box-shadow .15s
+}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-select-button {justify-content:space-between;gap:6px;text-align:start}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-select-button svg {width:17px;height:17px;color:var(--md-primary)}
+:root.material-app :is(#studio,#admin,#app,dialog) textarea:not(.agent-compose textarea){min-height:100px;padding:12px;line-height:1.5;resize:vertical}
+:root.material-app :is(#studio,#admin,#app,dialog) :is(.md-date-field,.md-time-field)>input:not(.md-native) {padding-inline:10px 40px;font-variant-numeric:tabular-nums}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-calendar-trigger {top:0;right:0;height:var(--control-height);min-height:0;width:40px;min-width:0;border-radius:10px;padding:0;color:var(--md-primary)}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-calendar-trigger svg {width:18px;height:18px}
+:root.material-app :is(#studio,#admin,#app,dialog) :is(input,textarea)::placeholder {color:var(--md-muted);opacity:1}
+:root.material-app :is(#studio,#admin,#app,dialog) :is(input,textarea)[readonly] {background:var(--md-container);color:var(--md-muted);box-shadow:none}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-stepper {
+  padding:0;grid-template-columns:var(--action-height) minmax(30px,1fr) var(--action-height);align-items:center;gap:0
+}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-stepper>input[type=number] {
+  min-height:0;height:var(--action-height);margin:0;font:550 var(--control-font) var(--md-body-font);
+  color:var(--md-ink);background:none;border:none;padding:0;box-shadow:none;font-variant-numeric:tabular-nums
+}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-stepper>button {
+  width:var(--action-height);height:var(--action-height);min-width:0;min-height:0;
+  padding:0;border-radius:10px;color:var(--md-primary);font:500 20px var(--md-display-font);
+  border:none;background:var(--md-container)
+}
+:root.material-app :is(#studio,#admin,#app,dialog) .md-stepper:focus-within {box-shadow:0 0 0 3px var(--focus-wash);border-color:var(--md-primary)}
+:root.material-app :is(#studio,#admin,#app,dialog) input:is([type=checkbox],[type=radio]) {
+  width:18px;height:18px;min-width:18px;min-height:18px;display:inline-grid;place-items:center;
+  padding:0;border:1.5px solid var(--md-outline);margin:1px 0 0;cursor:pointer;background:var(--field-surface)
+}
+:root.material-app :is(#studio,#admin,#app,dialog) input[type=checkbox] {border-radius:5px}
+:root.material-app :is(#studio,#admin,#app,dialog) input[type=checkbox]:checked {border-color:var(--md-primary);background:var(--md-primary)}
+:root.material-app :is(#studio,#admin,#app,dialog) input[type=checkbox]:checked::after {position:static;width:10px;height:6px;transform:translateY(-1px) rotate(-45deg)}
+:root.material-app :is(#studio,#admin,#app,dialog) input[type=radio]:checked {border:2px solid var(--md-primary)}
+:root.material-app :is(#studio,#admin,#app,dialog) input[type=radio]:checked::after {position:static;transform:none}
+:root.material-app :is(#studio,#admin,#app,dialog) label:has(>input[type=checkbox]) {display:flex;align-items:center;gap:10px;cursor:pointer;min-height:var(--action-height);font:500 14px/1.4 var(--md-body-font)}
+:root.material-app :is(#studio,#admin,#app,dialog) input[type=file] {color:var(--md-muted);font:400 14px var(--md-body-font);width:100%;max-width:100%;border:1px dashed var(--md-outline);background:var(--md-container);border-radius:10px;padding:6px}
+:root.material-app input::file-selector-button {cursor:pointer;min-height:var(--action-height);margin-right:10px;border-radius:8px;border:var(--rule);background:var(--md-paper);color:var(--md-primary);padding:6px 12px;font:500 13px var(--md-display-font)}
+:root.material-app .md-option-menu {border:var(--rule);padding:5px;background:var(--md-paper);border-radius:14px;box-shadow:0 9px 32px #142d2221,0 2px 6px #142d2212}
+:root.material-app .md-option-menu button {min-height:var(--action-height);line-height:1.35;border-radius:9px;font-size:14px;padding:8px 12px;gap:10px}
+:root.material-app :is(#app,#studio,#admin,dialog) input[type=color] {cursor:pointer;background:var(--md-paper);border:1px solid var(--md-outline);border-radius:9px;min-height:var(--action-height);padding:4px}
+
+/* Action hierarchy. Calendar cells, navigation, date fields and chart marks
+   have their own geometry. Never turn them into generic form actions. */
+:root.material-app :is(#app,#studio,#admin,dialog) :is(
+  .primary,.button,.outline-button,.small-button,.text-button,.tonal,.secondary,button.ghost,.row-action,.filter-trigger,
+  .agent-chip,.clear-filters,.filter-chip,.pagination button,.toolbar-buttons button,.array-tools button,
+  .field-heading button,.md-calendar-actions button,.manual-actions button,.ops-actions button,.booking-panel [data-confirm],
+  :where(#studio-login,#host-login,#studio-access form button:not(.md-select-button),#studio-signout),button[type=submit]:not(.agent-compose button,.global-search button)
+):not(.icon-button,[data-close],.md-icon,.workspace-tabs button,.task-tabs button,.table-key,.md-calendar-trigger) {
+  min-height:var(--action-height);padding:8px 15px;
+  border-radius:var(--control-radius);gap:7px;
+  font:500 var(--action-font)/1.3 var(--md-display-font);
+  letter-spacing:0;text-decoration:none;box-shadow:none;
+  text-align:center;white-space:normal;overflow-wrap:normal;
+  transition:background-color .15s,border-color .15s,color .15s,box-shadow .15s,transform .15s
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(.outline-button,.small-button,.filter-trigger,.pagination button,#studio-access form button:not(.md-select-button),#studio-signout) {
+  color:var(--md-primary);background:var(--md-paper);border:1px solid color-mix(in srgb,var(--md-primary) 35%,var(--md-paper))
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(.tonal,.secondary,.row-action,.filter-trigger.filtered,.filter-chip,#save) {
+  background:var(--md-primary-container);color:var(--md-on-container);border:1px solid transparent
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(.text-button,.ghost,.clear-filters):not(.workspace-tabs button,.task-tabs button,.md-icon,[data-close]) {
+  background:transparent;color:var(--md-primary);border:1px solid transparent
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(.primary,.button:not(#save),#publish,#studio-login,#host-login,
+  #studio-access #studio-invite>button,button[data-confirm],.row-action[data-desk-checkout],.ops-filters button[type=submit]) {
+  background:var(--md-primary);color:var(--md-on-primary);border:1px solid transparent
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(button.danger,.danger button,button.remove,[data-delete]) {
+  color:var(--md-error);background:transparent;border-color:var(--md-error)
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(button:disabled,fieldset:disabled button,fieldset:disabled input,input:disabled,textarea:disabled,select:disabled) {
+  cursor:not-allowed;opacity:.64;box-shadow:none;transform:none
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(input,textarea,button,select,summary,a,[tabindex]):focus-visible,
+:root.material-app :is(#app,#studio,#admin,dialog) :is(input:not([type=checkbox],[type=radio],.md-native),textarea,.md-select-button[aria-expanded=true]):focus {
+  outline:2px solid var(--md-primary);outline-offset:2px;box-shadow:0 0 0 5px var(--focus-wash)
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(input,textarea,select,button.md-select-button):is(:user-invalid,[aria-invalid=true]),
+:root.material-app :is(#app,#studio,#admin,dialog) :is(.md-date-field,.md-time-field):has([aria-invalid=true]) input {
+  border-color:var(--md-error);outline-color:var(--md-error);box-shadow:0 0 0 3px color-mix(in srgb,var(--md-error) 12%,transparent)
+}
+:root.material-app :is(#app,#admin,#studio,dialog) label small.studio-error[role=alert] {display:block;margin:0;font:500 14px/1.4 var(--md-body-font);color:var(--md-error)}
+:root.material-app :is(.md-control-error,.field-error,[role=alert]):not(:empty){font:500 14px/1.4 var(--md-body-font);color:var(--md-error);margin-block:6px}
+:root.material-app [data-studio-progress] {display:flex;align-items:center;gap:8px;font:500 14px/1.4 var(--md-body-font);color:var(--md-muted)}
+:root.material-app #toast:not(:empty) {border-radius:14px;padding:12px 18px;line-height:1.45;box-shadow:0 6px 22px #14281922;max-width:min(440px,calc(100vw - 28px))}
+@media (hover:hover) and (pointer:fine) {
+  :root.material-app :is(#app,#studio,#admin,dialog,.md-option-menu) button:not(:disabled):hover {
+    box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 8%,transparent)
+  }
+  :root.material-app :is(#app,#studio,#admin,dialog) :is(input:not(.md-native),textarea,.md-select-button,.md-stepper,select):enabled:hover {border-color:var(--md-primary)}
+}
+@media (prefers-reduced-motion:no-preference){
+  :root.material-app :is(#app,#studio,#admin,dialog) button:enabled:active {transform:scale(.98)}
+}
+@media (prefers-reduced-motion:reduce) {
+  :root.material-app :is(#app,#studio,#admin,dialog) :is(input,button,select,textarea,summary){transition:none!important}
+  :root.material-app button:active:not(:disabled) {transform:none}
+}
+
+
+/* Navigation and daily work */
+.frontdesk-v2 #app .workspace.studio-surface .rail nav button {border-radius:12px;gap:12px;font-size:14px}
+.frontdesk-v2 #app .workspace.studio-surface .rail nav button svg {width:18px;height:18px}
+.frontdesk-v2 #app .workspace.studio-surface .rail-bottom {border-top:var(--rule);padding-top:12px}
+.frontdesk-v2 #app .workspace.studio-surface .rail button.workspace-new {border-radius:12px}
+.frontdesk-v2 #app .workspace.studio-surface .global-search {border-radius:14px;border:var(--rule);background:var(--md-paper)}
+.frontdesk-v2 #app .workspace.studio-surface .global-search:focus-within {border-color:var(--md-primary);box-shadow:0 0 0 3px var(--focus-wash)}
+.frontdesk-v2 #app .workspace.studio-surface .global-search input:focus {outline:none;box-shadow:none}
+.frontdesk-v2 #app .studio-footer {font-size:13px;padding-block:12px;align-items:center}
+:root.material-app #app .studio-footer button.text-button {font:500 13px var(--md-body-font);padding:6px;min-height:36px;color:var(--md-muted)}
+:root.material-app #app .workspace .page main {padding-bottom:22px}
+.frontdesk-v2 #app .workspace [data-studio-page] :is(.workspace-tabs,.task-tabs) {
+  display:flex;flex-wrap:wrap;gap:4px;width:fit-content;max-width:100%;border:var(--rule);
+  background:var(--md-container);padding:4px;border-radius:14px;margin:0 0 16px
+}
+.frontdesk-v2 #app .workspace [data-studio-page] :is(.workspace-tabs,.task-tabs) button {
+  min-height:var(--action-height);padding:8px 16px;border-radius:10px;
+  color:var(--md-muted);text-decoration:none;letter-spacing:0;font:500 14px/1.28 var(--md-display-font)
+}
+.frontdesk-v2 #app .workspace [data-studio-page] :is(.workspace-tabs,.task-tabs) :is([aria-current=page],[aria-pressed=true]) {
+  color:var(--md-ink);background:var(--md-paper);box-shadow:var(--tile-shadow),0 0 0 1px var(--md-line)
+}
+.frontdesk-v2 #app [data-studio-page] :is(.list-surface,.workspace-card,.paper,.offer-card,.studio-composer,[data-host-operations],.settings-form>section) {
+  border:var(--rule);border-radius:18px;box-shadow:var(--tile-shadow);background:var(--md-paper)
+}
+.frontdesk-v2 #app [data-studio-page] :is(.list-surface,.workspace-card,.paper,.settings-form) h2,
+.frontdesk-v2 #app .desk-columns h2 {font:550 18px/1.3 var(--md-display-font);letter-spacing:-.018em;color:var(--md-ink)}
+.frontdesk-v2 #app [data-studio-page] :is(.workspace-card>p,.workspace-muted,.paper>p,.list-top p,.form-note,.lookup-hint) {font:400 14px/1.45 var(--md-body-font);color:var(--md-muted)}
+.frontdesk-v2 #app [data-studio-page] .list-top {align-items:center;gap:8px;padding:18px 20px 8px}
+.frontdesk-v2 #app [data-studio-page] .list-top h2 {display:inline;margin:0;vertical-align:middle}
+.frontdesk-v2 #app [data-studio-page] .list-top p {margin:5px 0 0;max-width:65ch}
+.result-count {display:inline-grid;place-items:center;min-width:24px;min-height:24px;padding:2px 6px;background:var(--md-primary-container);color:var(--md-on-container);border-radius:8px;vertical-align:middle;font:550 13px var(--md-display-font)}
+:root.material-app #app .list-surface .list-top [data-refresh] {padding:6px 8px;flex:none;font-size:13px}
+:root.material-app #app :is(.list-top,.booking-table,.toolbar) button svg {width:16px;height:16px}
+.frontdesk-v2 #app [data-studio-page] .toolbar {padding:6px 20px;gap:8px;align-items:center}
+:root.material-app #app [data-studio-page] .list-surface .toolbar button.filter-trigger {
+  font-size:13px;padding:6px 12px;gap:8px;justify-content:space-between;min-width:0
+}
+.frontdesk-v2 #app [data-studio-page] .sort-trigger {font:500 13px var(--md-body-font);color:var(--md-muted);margin-inline-start:auto}
+.frontdesk-v2 #app [data-studio-page] .chip-line {padding:6px 20px}
+.frontdesk-v2 #app [data-studio-page] .chip-line:empty {display:none}
+.frontdesk-v2 #app [data-studio-page] .list-meta {display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 20px 12px}
+.frontdesk-v2 #app [data-studio-page] [data-desk-status] {margin:0;padding:0;min-height:0;font-size:13px;color:var(--md-muted)}
+.frontdesk-v2 #app :is(.booking-table,.studio-table,.timeline,.money,.agent-data,.date-pair,.desk-queue strong) {font-variant-numeric:tabular-nums}
+.frontdesk-v2 #app .booking-table th {font:500 13px/1.3 var(--md-display-font);padding-block:11px}
+.frontdesk-v2 #app .booking-table td {padding-block:14px}
+.frontdesk-v2 #app .booking-table :is(.name-button,.money) {font:550 15px/1.3 var(--md-display-font);letter-spacing:-.01em}
+.frontdesk-v2 #app .booking-table .name-button {min-height:28px;overflow-wrap:anywhere;white-space:normal}
+.frontdesk-v2 #app .guest-cell {gap:11px;align-items:center}
+.frontdesk-v2 #app .guest-cell .avatar {width:38px;height:38px;display:grid;place-items:center;flex:none;border-radius:13px;color:var(--md-on-container);background:var(--md-primary-container);font:550 14px var(--md-display-font)}
+.frontdesk-v2 #app .booking-table :is(.cell-sub,small) {font:400 13px/1.4 var(--md-body-font);color:var(--md-muted)}
+.frontdesk-v2 #app .booking-table .cell-main {font:500 14px/1.4 var(--md-body-font)}
+:root.material-app #app .booking-table .row-action {white-space:nowrap;padding-inline:12px;font-size:13px;gap:7px}
+:root.material-app :is(#app,dialog) :is(.badge,.table-status,.status-badge) {
+  display:inline-flex;gap:6px;min-height:26px;align-items:center;justify-content:center;max-width:100%;width:fit-content;
+  border-radius:8px;line-height:1.3;font-weight:550;font-size:13px;padding:4px 9px;border:none;
+  background:var(--md-container);color:var(--md-ink)
+}
+:root.material-app :is(#app,dialog) :is(.badge,.table-status,.status-badge)::before {
+  content:"";display:block;width:6px;height:6px;border-radius:50%;background:currentColor;flex:none
+}
+:root.material-app :is(#app,dialog) :is(.badge.green,.badge.confirmed,.badge.checked_in,.table-status.current,[data-status-tone=checked_in]) {background:var(--md-primary-container);color:var(--md-on-container)}
+:root.material-app :is(#app,dialog) :is(.badge.pending_approval,.badge.purple,[data-status-tone=new],[data-status-tone=offer],.cottage-card:has([data-state=cleaning]) .badge) {background:light-dark(#fcf0d4,#4b371a);color:light-dark(#79500c,#ffdb9d)}
+:root.material-app :is(#app,dialog) :is(.badge.cancelled,.badge.declined,.badge.no_show,[data-status-tone=cancelled],[data-status-tone=declined]) {background:var(--md-error-container);color:light-dark(#70221e,#ffded8)}
+.frontdesk-v2 #app [data-studio-page] .empty-state {padding:30px 16px;margin:14px 20px 20px;text-align:center}
+.frontdesk-v2 #app [data-studio-page] .empty-state h3 {font:550 17px/1.3 var(--md-display-font)}
+.frontdesk-v2 #app [data-studio-page] :is(.workspace-empty,.ops-empty) {border:1px dashed var(--md-line);padding:24px 18px;border-radius:14px;margin:14px 0 0;text-align:center;font-size:15px}
+@media(min-width:761px) and (max-width:1200px){
+  .frontdesk-v2 #app .booking-table :is(th,td) {padding-inline:8px}
+  .frontdesk-v2 #app .booking-table :is(th,td):nth-child(5) {display:table-cell;width:11%}
+  .frontdesk-v2 #app .booking-table :is(th,td):first-child {width:23%;padding-left:12px}
+  .frontdesk-v2 #app .booking-table :is(th,td):last-child {width:18%}
+  .frontdesk-v2 #app .booking-table .avatar {display:none}
+}
+@media(max-width:760px){
+  .frontdesk-v2 #app .workspace [data-studio-page] :is(.workspace-tabs,.task-tabs) {display:grid;width:100%;gap:4px;grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}
+  .frontdesk-v2 #app .workspace [data-studio-page] .workspace-tabs:has(:nth-child(4)) {grid-template-columns:repeat(4,minmax(0,1fr))}
+  .frontdesk-v2 #app .workspace [data-studio-page] .workspace-tabs:not(:has(:nth-child(3))) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frontdesk-v2 #app .workspace [data-studio-page] :is(.workspace-tabs,.task-tabs) button {padding:4px;font-size:13px;text-wrap:balance;overflow-wrap:normal}
+  .frontdesk-v2 #app [data-studio-page] .list-surface {background:transparent;border:0;box-shadow:none;overflow:visible}
+  .frontdesk-v2 #app [data-studio-page] .list-top {padding:0 2px}
+  .frontdesk-v2 #app [data-studio-page] .toolbar {padding:6px 0 4px;gap:6px}
+  .frontdesk-v2 #app [data-studio-page] .sort-trigger {flex:0 0 auto;text-align:right}
+  .frontdesk-v2 #app [data-studio-page] .chip-line {padding:4px 0}
+  .frontdesk-v2 #app [data-studio-page] .list-meta {padding:6px 2px 12px}
+  .frontdesk-v2 #app [data-studio-page] .empty-state {margin-inline:0}
+  .frontdesk-v2 #app .booking-table tbody {gap:12px}
+  .frontdesk-v2 #app .booking-table tbody tr {
+    padding:16px;gap:8px 12px;align-items:center;border-radius:16px;box-shadow:var(--tile-shadow);
+    border:var(--rule);background:var(--md-paper);grid-template-columns:minmax(0,1fr) auto
+  }
+  .frontdesk-v2 #app .booking-table tbody tr td {min-width:0;margin:0;padding:0;border:0}
+  .frontdesk-v2 #app .booking-table tbody td:first-child {grid-area:1/1}
+  .frontdesk-v2 #app .booking-table tbody td:nth-child(2) {grid-area:2/1/3/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;padding-top:4px}
+  .frontdesk-v2 #app .booking-table tbody td:nth-child(3) {grid-area:3/1/4/-1;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;padding-bottom:12px;border-bottom:var(--rule)}
+  .frontdesk-v2 #app .booking-table tbody td:nth-child(4) {grid-area:1/2;align-self:center;max-width:115px}
+  .frontdesk-v2 #app .booking-table tbody td:nth-child(5) {grid-area:4/1;padding-top:3px;align-self:center;font-size:17px}
+  .frontdesk-v2 #app .booking-table tbody td:last-child {grid-area:4/2;padding-top:3px;justify-self:end}
+  .frontdesk-v2 #app .booking-table .cell-sub {margin:0}
+  .frontdesk-v2 #app .booking-table td:nth-child(3) .cell-sub::before {content:"";display:none}
+  .frontdesk-v2 #app .booking-table td:nth-child(3) .cell-sub {font-size:14px}
+  .frontdesk-v2 #app .booking-table .name-button {min-height:28px;font-size:16px}
+  .frontdesk-v2 #app .studio-footer {justify-content:center;gap:2px 8px}
+}
+@media(max-width:370px){
+  .frontdesk-v2 #app .workspace [data-studio-page] .workspace-tabs:has(:nth-child(4)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frontdesk-v2 #app .booking-table tbody tr {padding:12px}
+  .frontdesk-v2 #app .booking-table .avatar {display:none}
+  .frontdesk-v2 #app .booking-table tbody td:nth-child(4){max-width:100px}
+}
+
+
+/* Search, guest communications, documents and rooms */
+.frontdesk-v2 #app [data-studio-page] :is(.studio-lookup,.ops-filters,.account-search-row,.ledger-filters form) {gap:12px;align-items:end}
+.frontdesk-v2 #app [data-studio-page] :is(.studio-lookup,.ops-filters,.ledger-filters form) label {display:grid;margin:0;gap:6px;align-content:start}
+.frontdesk-v2 #app [data-studio-page] .studio-lookup {grid-template-columns:minmax(135px,180px) minmax(0,1fr) auto;max-width:850px}
+.frontdesk-v2 #app [data-studio-page] .studio-lookup .md-select {max-width:none}
+.frontdesk-v2 #app [data-studio-page] :is(.studio-lookup,.account-search-row,.ops-filters,.ledger-filters form)>button {min-height:var(--control-height);margin:0}
+.frontdesk-v2 #app [data-studio-page] :is(.workspace-actions,.manual-actions) {gap:8px}
+.frontdesk-v2 #app [data-studio-page] :is([role=status],.workspace-actions,.form-note):empty {display:none}
+.frontdesk-v2 #app [data-studio-page] .studio-table-region {border:var(--rule);border-radius:13px;background:var(--md-paper);margin-top:16px}
+.frontdesk-v2 #app [data-studio-page] .studio-table :is(th,td) {color:var(--md-ink);font-size:14px}
+.frontdesk-v2 #app [data-studio-page] .studio-table thead th {background:var(--md-container);font:500 13px var(--md-display-font);color:var(--md-muted)}
+.frontdesk-v2 #app [data-studio-page] .studio-table .table-key {color:var(--md-primary);font:550 14px var(--md-display-font);min-height:34px;text-decoration:underline;text-underline-offset:4px}
+.frontdesk-v2 #app [data-studio-page] .ops-row {margin-top:14px;gap:16px;background:var(--md-container);border:0;padding:16px;color:var(--md-ink)}
+.frontdesk-v2 #app [data-studio-page] .ops-row :is(small,p) {color:var(--md-muted);margin:4px 0 0}
+.frontdesk-v2 #app [data-studio-page] .ops-row button {margin:0;min-width:0}
+.frontdesk-v2 #app [data-studio-page] .studio-composer {overflow:hidden}
+.frontdesk-v2 #app [data-studio-page] .mail-writing {padding:18px}
+.frontdesk-v2 #app [data-studio-page] .mail-writing textarea {min-height:180px}
+.frontdesk-v2 #app [data-studio-page] .mail-send-bar {background:var(--md-container)}
+.frontdesk-v2 #app [data-studio-page] :is(.notice-strip,.turnover-notice) {margin-block:0 16px;padding:12px 16px;gap:6px 14px;align-items:center;border-left:3px solid var(--studio-leaf,var(--md-primary));border-radius:4px 12px 12px 4px}
+.frontdesk-v2 #app [data-studio-page] .turnover-notice .text-button {margin-left:auto}
+.frontdesk-v2 #app [data-studio-page] .cottage-card {gap:8px;overflow:hidden;padding:18px}
+.frontdesk-v2 #app [data-studio-page] .cottage-card>.workspace-actions:first-child {
+  padding:16px 18px 12px;margin:-18px -18px 6px;align-items:center;
+  background:radial-gradient(70% 90% at 17% 150%,var(--md-primary-container) 0 72%,transparent 74%),linear-gradient(120deg,var(--md-container),var(--md-paper))
+}
+.frontdesk-v2 #app [data-studio-page] .cottage-card .cottage-door {width:50px;height:44px}
+.frontdesk-v2 #app [data-studio-page] .cottage-card :is(h2,p) {margin:0}
+.frontdesk-v2 #app [data-studio-page] .cottage-card .workspace-muted {margin:-4px 0 6px}
+.frontdesk-v2 #app [data-studio-page] .cottage-card details {margin-top:6px;padding:4px 0 0}
+.frontdesk-v2 #app [data-studio-page] .cottage-card details form {padding-top:10px}
+:root.material-app :is(#app,#admin,dialog) summary:not(.agent-activity summary) {font:500 14px/1.4 var(--md-display-font);min-height:var(--action-height);padding-block:12px;cursor:pointer}
+:root.material-app :is(#app,#admin,dialog) summary:not(.agent-activity summary)::marker {color:var(--md-primary);font-size:12px}
+.frontdesk-v2 #app [data-studio-page=facilities] .workspace-card {display:grid;gap:10px;align-content:start}
+.frontdesk-v2 #app [data-studio-page=facilities] .workspace-card p {margin:0;display:flex;align-items:center;gap:7px}
+.frontdesk-v2 #app [data-studio-page=facilities] .workspace-card p::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--md-outline)}
+.frontdesk-v2 #app [data-studio-page=facilities] [data-available=true] p::before {background:var(--studio-leaf,var(--md-primary))}
+.frontdesk-v2 #app [data-studio-page=offers] .offer-card {position:relative;padding:20px;border-top:4px solid var(--md-primary);background:linear-gradient(145deg,var(--md-container),var(--md-paper) 50%);overflow-wrap:anywhere}
+.frontdesk-v2 #app [data-studio-page=offers] .offer-card :is(.eyebrow,small) {font:500 12px/1.3 var(--md-display-font);letter-spacing:.065em;text-transform:uppercase;margin:0;color:var(--md-muted)}
+.frontdesk-v2 #app [data-studio-page=offers] .offer-card h2 {font-size:18px;margin:6px 0 12px}
+.frontdesk-v2 #app [data-studio-page=offers] .offer-card .offer-amount {font:550 32px/1.25 var(--md-display-font);letter-spacing:-.03em;color:var(--md-primary)}
+.frontdesk-v2 #app [data-studio-page=offers] .offer-card .offer-amount span {font:400 15px var(--md-body-font);letter-spacing:0}
+.frontdesk-v2 #app [data-studio-page=offers] .offer-bottom {border-top:1px dashed var(--md-outline);padding-top:12px;margin:14px 0 0;font-size:14px}
+.frontdesk-v2 #app [data-studio-page=settings] .settings-form {display:grid;gap:16px;align-content:start}
+.frontdesk-v2 #app [data-studio-page=settings] .settings-form>section {margin:0;display:grid;gap:16px}
+.frontdesk-v2 #app [data-studio-page=settings] .settings-form :is(h2,.two-fields,label,.form-note) {margin:0}
+.frontdesk-v2 #app [data-studio-page=settings] .settings-form .two-fields {gap:16px}
+.frontdesk-v2 #app [data-studio-page=settings] .settings-form .check {background:var(--md-container);padding:12px;border-radius:10px}
+@media(max-width:680px){
+  .frontdesk-v2 #app [data-studio-page] .studio-lookup {grid-template-columns:minmax(0,1fr);gap:12px}
+  .frontdesk-v2 #app [data-studio-page] .studio-lookup .lookup-hint {grid-row:3;margin:0}
+  .frontdesk-v2 #app [data-studio-page] .studio-lookup button[type=submit] {width:100%}
+  .frontdesk-v2 #app [data-studio-page] :is(.ops-filters,.ledger-filters form) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .frontdesk-v2 #app [data-studio-page] :is(.ops-filters,.ledger-filters form) label {grid-column:1/-1}
+  .frontdesk-v2 #app [data-studio-page=offers] .promo-tools {gap:8px}
+  .frontdesk-v2 #app [data-studio-page=offers] .promo-tools .primary {width:100%}
+  .frontdesk-v2 #app [data-studio-page] .turnover-notice .text-button {margin:0;padding:4px 0}
+  .frontdesk-v2 #app [data-studio-page] .cottage-card>.workspace-actions:not(:first-child) {gap:6px}
+  :root.material-app #app [data-studio-page] .cottage-card .workspace-actions button {padding-inline:10px;flex:1 1 auto}
+}
+@media(max-width:420px) {
+  .frontdesk-v2 #app [data-studio-page=settings] .settings-form .two-fields {grid-template-columns:minmax(0,1fr);gap:12px}
+}
+
+/* Month, room timeline and the reusable date dialogs */
+.frontdesk-v2 #app .month-panel {max-width:790px;margin:0 auto}
+.frontdesk-v2 #app .month-panel .calendar-tools {display:grid;grid-template-columns:auto 1fr auto;align-items:center;text-align:center;gap:8px;margin:0 0 18px}
+.frontdesk-v2 #app .month-panel .calendar-tools h2 {margin:0;font-size:19px}
+.frontdesk-v2 #app .month-panel [data-studio-month] {min-height:42px;width:42px;font:400 24px/1 var(--md-display-font);padding:0;border:var(--rule);border-radius:12px;background:var(--md-container);color:var(--md-primary)}
+.frontdesk-v2 #app .studio-month-grid {gap:4px;align-items:center}
+.frontdesk-v2 #app .studio-month-grid small {padding:6px 0 12px;font:500 13px var(--md-display-font);color:var(--md-muted)}
+.frontdesk-v2 #app .studio-month-grid button {
+  background:var(--md-container);border:0;border-radius:12px;min-height:54px;padding:3px;
+  font:500 15px var(--md-display-font);font-variant-numeric:tabular-nums;color:var(--md-ink)
+}
+.frontdesk-v2 #app .studio-month-grid button[aria-current=date] {background:var(--md-primary);color:var(--md-on-primary)}
+.frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools {display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin:16px 0 12px}
+.frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools strong {order:-1;font:550 18px var(--md-display-font);margin-right:auto}
+.frontdesk-v2 #app [data-studio-page=calendar] .legend {font-size:13px;color:var(--md-muted);gap:8px 16px;margin-bottom:14px}
+.frontdesk-v2 #app [data-studio-page=calendar] .legend span {color:var(--md-muted)}
+.frontdesk-v2 #app .timeline-scroll {background:var(--md-paper);border:var(--rule);border-radius:16px;scrollbar-color:var(--md-outline) var(--md-container)}
+.frontdesk-v2 #app .timeline {border-collapse:separate;border-spacing:0;min-width:1500px}
+.frontdesk-v2 #app .timeline :is(th,td) {padding:5px;border-color:var(--md-line);font-size:13px;color:var(--md-muted);background:var(--md-paper)}
+.frontdesk-v2 #app .timeline th {background:var(--md-container);font:500 13px var(--md-display-font)}
+.frontdesk-v2 #app .timeline th:first-child {width:140px;padding-inline:14px;box-shadow:3px 0 6px #14271d08}
+.frontdesk-v2 #app .timeline th strong {color:var(--md-ink);font-size:14px}
+.frontdesk-v2 #app .timeline :is(button,th) small {font-size:12px;line-height:1.3;color:inherit;margin-top:3px}
+.frontdesk-v2 #app .timeline .timeline-cell {border:none;border-radius:9px;min-height:64px;height:auto;padding:6px;background:var(--md-container);color:var(--md-muted);display:flex;flex-direction:column;gap:1px;font:500 13px/1.3 var(--md-body-font)}
+.frontdesk-v2 #app .timeline :is(.confirmed,.checked_in) {color:var(--md-on-container);background:var(--md-primary-container)}
+.frontdesk-v2 #app .timeline .pending_approval {color:light-dark(#714a05,#ffdb9d);background:light-dark(#fbf1d8,#48331e)}
+.frontdesk-v2 #app .timeline .blocked {color:var(--md-ink);background:repeating-linear-gradient(120deg,var(--md-high) 0 6px,var(--md-container) 6px 12px)}
+.frontdesk-v2 #app .capacity-strip article {background:var(--md-paper);color:var(--md-ink);border:var(--rule);border-radius:12px;padding:14px}
+:root.material-app dialog .md-calendar-grid button {min-width:0;max-width:100%;font-variant-numeric:tabular-nums}
+:root.material-app dialog.md-calendar .md-calendar-selection {font-size:22px}
+@media(max-width:760px){
+  .frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools {justify-content:space-between;gap:6px}
+  .frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools strong {flex-basis:100%;margin-bottom:8px}
+  :root.material-app #app [data-studio-page=calendar] .calendar-tools button {padding-inline:8px;font-size:13px}
+  .frontdesk-v2 #app .timeline th:first-child {width:126px;padding-inline:10px}
+  .frontdesk-v2 #app .month-panel {padding:14px 10px}
+  .frontdesk-v2 #app .studio-month-grid button {min-height:44px;border-radius:10px}
+  .frontdesk-v2 #app .studio-month-grid {gap:3px}
+  :root.material-app dialog.md-calendar {padding-inline:14px}
+}
+
+
+/* Settings, navigation and practice mode */
+:root.material-app #app .appearance-settings .appearance-modes label {
+  display:grid;position:relative;grid-template-columns:1fr;align-content:center;
+  justify-items:center;text-align:center;padding:14px 4px;gap:7px;
+  color:var(--md-muted);font:500 14px/1.35 var(--md-display-font)
+}
+:root.material-app #app .appearance-settings .appearance-modes input {
+  position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;z-index:1
+}
+:root.material-app #app .appearance-settings .appearance-modes label:has(:focus-visible) {outline:2px solid var(--md-primary);outline-offset:3px}
+:root.material-app #app .appearance-settings .appearance-modes label:has(:checked),
+:root.material-app #app .appearance-settings .palette-choice:has(:checked) {background:var(--md-primary-container);border-color:var(--md-primary);color:var(--md-on-container)}
+:root.material-app #app .appearance-settings .palette-choice {
+  display:flex;gap:10px;align-items:center;min-height:50px;flex-wrap:nowrap;font-size:14px;padding:10px 12px;border-radius:12px
+}
+:root.material-app #app .appearance-settings .palette-choice input {order:2;margin:0 0 0 auto}
+:root.material-app #app .palette-sample {border-radius:8px;width:32px;height:24px;border:1px solid color-mix(in srgb,var(--swatch),white 50%)}
+:root.material-app #app .appearance-settings fieldset+fieldset {border-top:var(--rule);padding-top:10px;border-radius:0}
+:root.material-app #app .appearance-settings legend {float:left;width:100%;margin-bottom:10px}
+:root.material-app #app .appearance-settings fieldset>div {clear:both}
+:root.material-app #app .appearance-settings .appearance-actions {margin:0;gap:8px}
+:root.material-app #app .appearance-preview {gap:6px;align-content:center;padding:22px;background:linear-gradient(140deg,var(--md-container),var(--md-primary-container))}
+:root.material-app #app .appearance-preview h3 {font-size:22px;margin:0}
+:root.material-app #app .appearance-preview p {margin:4px 0 10px}
+:root.material-app #app .sample-studio .topbar button {border-radius:10px;min-height:40px}
+:root.material-app #app .sample-studio .topbar [data-exit] {color:var(--md-ink);background:var(--md-paper)}
+:root.material-app #app .sample-studio .sample-picker select,
+:root.material-app #admin .studio-picker select {width:auto;max-width:65%;flex:0 1 300px;appearance:none;padding-right:32px;background:var(--md-paper);color:var(--md-ink)}
+:root.material-app :is(#app,#admin) :is(.sample-picker,.studio-picker) {position:relative;font-size:14px}
+:root.material-app :is(#app,#admin) :is(.sample-picker,.studio-picker)::after {content:"";width:7px;height:7px;border:solid var(--md-primary);border-width:0 1.6px 1.6px 0;transform:rotate(45deg);position:absolute;right:15px;top:calc(50% - 6px);pointer-events:none}
+:root.material-app #admin .studio-picker {justify-content:space-between}
+:root.material-app #app .timeline {table-layout:fixed;min-width:1580px}
+:root.material-app #app .timeline .timeline-cell span {overflow-wrap:anywhere;font-size:13px}
+:root.material-app #app .agent-starters>button {border:var(--rule);border-radius:12px;background:var(--md-paper);font-size:14px;min-height:var(--action-height)}
+:root.material-app #app .agent-answer .agent-choice {border:var(--rule);border-radius:12px;padding:12px 14px}
+:root.material-app #app .agent-answer .agent-choice+.agent-choice {margin-top:6px}
+:root.material-app #app .agent-answer .agent-line {border:var(--rule)}
+@media(max-width:760px){
+  :root.material-app #app .workspace [data-studio-page] .list-surface {background:transparent;border:0;box-shadow:none}
+  :root.material-app #app [data-studio-page] .list-surface .toolbar button.filter-trigger {gap:3px;height:100%;font-size:13px;padding:6px 4px;justify-content:center}
+  :root.material-app #app [data-studio-page] .list-surface .toolbar button.filter-trigger svg {width:14px;height:14px}
+  .frontdesk-v2 #app [data-studio-page] .toolbar {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  .frontdesk-v2 #app [data-studio-page] .toolbar:has([data-filter=attention],[data-filter=status]) {grid-template-columns:repeat(3,minmax(0,1fr))}
+  :root.material-app #app :is(.agent-compose textarea,.global-search input) {font-size:16px}
+  :root.material-app #app .appearance-settings .appearance-modes label {font-size:13px}
+  :root.material-app #app .appearance-preview {padding:18px}
+}
+@media(max-width:370px){
+  :root.material-app #app [data-studio-page] .toolbar:has([data-filter=attention],[data-filter=status]) button.filter-trigger {display:grid;grid-template-columns:1fr auto;font-size:13px;padding-inline:6px;gap:1px;height:100%}
+  .frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frontdesk-v2 #app [data-studio-page=calendar] .calendar-tools strong {grid-column:1/-1}
+  .frontdesk-v2 #app [data-studio-page=calendar] #calendar-today {grid-column:1/-1}
+  :root.material-app #app .sample-studio .sample-picker select {max-width:66%}
+}
+/* Dialogs and inline tasks */
+:root.material-app dialog::backdrop {background:#0d241e61;backdrop-filter:blur(3px)}
+:root.material-app dialog:not(.manual-composer,.booking-panel,.workspace-menu,.md-calendar,.studio-range,#preview-dialog) {border-radius:20px;box-shadow:0 18px 65px #121e1730}
+:root.material-app dialog :is(h2,#manual-composer-title) {font:550 21px/1.25 var(--md-display-font);letter-spacing:-.025em;color:var(--md-ink)}
+:root.material-app dialog :is(.dialog-head,.manual-head) h2 {margin:0}
+:root.material-app dialog :is(button.close,button[data-close][aria-label],button.ops-close):not(.md-icon) {display:grid;place-items:center;background:var(--md-container);color:var(--md-ink);font:400 23px/1 var(--md-body-font);border:none;border-radius:12px;width:40px;height:40px;min-height:40px;flex:none;padding:0}
+:root.material-app dialog .filter-options {display:grid;gap:6px;margin:14px 0}
+:root.material-app dialog .filter-options label.filter-option {display:flex;align-items:center;cursor:pointer;gap:12px;padding:10px 14px;border:var(--rule);border-radius:12px;min-height:46px;font-size:14px}
+:root.material-app dialog .filter-option:has(:checked) {background:var(--md-primary-container);color:var(--md-on-container);border-color:var(--md-primary)}
+:root.material-app dialog .filter-foot {padding-top:14px;gap:10px;border-top:var(--rule)}
+:root.material-app dialog .manual-head {padding:16px 20px}
+:root.material-app dialog .manual-head p {font-size:11px;letter-spacing:.09em;margin-bottom:5px}
+:root.material-app dialog .manual-body {padding:18px;gap:16px;align-content:start}
+:root.material-app dialog .manual-body :is(.manual-card,.manual-quote) {padding:18px;border:var(--rule);border-radius:16px;background:var(--md-paper);box-shadow:var(--tile-shadow)}
+:root.material-app dialog .manual-card>legend {float:left;width:100%;padding:0;margin:0 0 14px}
+:root.material-app dialog .manual-card>legend+* {clear:both}
+:root.material-app dialog .manual-card>legend,:root.material-app dialog .manual-quote h3 {font:550 17px/1.4 var(--md-display-font)}
+:root.material-app dialog .manual-body .manual-guest-pick {display:grid;grid-template-columns:1fr auto;padding:12px;gap:10px;align-items:center;margin:0 0 16px;border-radius:12px;background:var(--md-container)}
+:root.material-app dialog .manual-guest-pick small {margin-top:4px;font-size:14px;line-height:1.35}
+:root.material-app dialog .manual-card .guest-contact-fields {gap:12px}
+:root.material-app dialog .manual-card .manual-kind {display:grid;gap:6px}
+:root.material-app dialog .manual-card .ops-columns {gap:12px;align-items:end}
+:root.material-app dialog .manual-card .manual-date-field {padding:10px 12px;gap:6px}
+:root.material-app dialog .manual-date-field strong {font:500 14px var(--md-display-font);margin-top:3px}
+:root.material-app dialog .manual-date-field small {font-size:13px}
+:root.material-app dialog .manual-footer {padding:12px 18px max(12px,env(safe-area-inset-bottom));gap:10px}
+:root.material-app dialog .manual-room-grid label:has(:checked) {background:var(--md-primary-container);border-color:var(--md-primary)}
+:root.material-app dialog .panel-tabs {gap:2px;padding-inline:14px}
+:root.material-app dialog .panel-tabs button {min-height:44px;font:500 14px var(--md-display-font);padding:9px 12px;border-radius:0}
+:root.material-app dialog .panel-body h3 {font-size:17px}
+:root.material-app dialog .booking-facts dd {font-size:15px}
+:root.material-app dialog .date-pair {border-radius:12px;padding:16px}
+:root.material-app dialog .date-pair time {font:550 16px var(--md-display-font)}
+:root.material-app dialog .panel-footer :is(.action-row,.confirmation-actions) {gap:8px;flex-wrap:wrap}
+:root.material-app dialog .confirmation-actions [data-keep] {background:var(--md-container);color:var(--md-ink)}
+:root.material-app dialog #promo-form .two-fields {gap:14px}
+:root.material-app dialog #promo-form small {font-size:13px;color:var(--md-muted)}
+:root.material-app dialog .promo-field {display:flex;gap:10px;align-items:center}
+:root.material-app dialog .promo-field #generated-code {font-variant-numeric:tabular-nums;letter-spacing:.03em}
+:root.material-app dialog:has(#promo-form) {padding:24px}
+:root.material-app dialog:has(#promo-form) h2 {margin:0 40px 20px 0}
+:root.material-app dialog:has(#promo-form) .eyebrow {margin:0 0 5px;color:var(--md-muted)}
+@media(max-width:680px){
+  :root.material-app dialog .manual-body {padding:12px}
+  :root.material-app dialog .manual-body :is(.manual-card,.manual-quote) {padding:14px}
+  :root.material-app dialog .manual-body .manual-guest-pick {grid-template-columns:minmax(0,1fr);gap:8px;margin-bottom:12px}
+  :root.material-app dialog .manual-actions {width:100%;gap:6px;justify-content:flex-end}
+  :root.material-app dialog .manual-actions button {padding-inline:10px;font-size:13px}
+  :root.material-app dialog .manual-footer {padding-inline:12px}
+  :root.material-app dialog .panel-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:6px 10px}
+  :root.material-app dialog .panel-tabs:has(>button:nth-child(odd):last-child) {grid-template-columns:repeat(6,minmax(0,1fr))}
+  :root.material-app dialog .panel-tabs:has(>button:nth-child(odd):last-child)>button {grid-column:span 3}
+  :root.material-app dialog .panel-tabs:has(>button:nth-child(odd):last-child)>button:nth-child(-n+3) {grid-column:span 2}
+  :root.material-app dialog.guest-picker .studio-lookup {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  :root.material-app dialog.guest-picker .studio-lookup :is(.md-select,label,button[type=submit]) {width:100%;max-width:none;margin:0}
+  :root.material-app dialog.guest-picker .studio-lookup .lookup-hint {grid-row:3;margin:0}
+  :root.material-app dialog .panel-tabs button {flex:1 1 auto;min-height:42px;padding:6px 9px;border:0;border-radius:10px;font-size:13px}
+  :root.material-app dialog .panel-tabs button[aria-pressed=true] {background:var(--md-primary-container);color:var(--md-on-container)}
+  :root.material-app dialog .panel-body {padding:16px}
+  :root.material-app dialog .panel-footer {padding-inline:16px}
+  :root.material-app dialog:has(#promo-form) {padding:18px}
+}
+@media(max-width:370px){
+  :root.material-app dialog .manual-card .ops-columns {grid-template-columns:minmax(0,1fr)}
+  :root.material-app dialog .confirmation-actions button {width:100%}
+}
+
+
+/* Staff and editorial tools */
+:root.material-app #studio .studio-bar {background:var(--md-paper);border-bottom:var(--rule);padding:10px 20px}
+:root.material-app #studio .studio-bar>a {background:var(--forest);border-radius:12px}
+:root.material-app #studio .studio-bar nav {gap:6px}
+:root.material-app #studio .studio-bar nav button {min-height:var(--action-height);border-radius:10px;font-size:14px}
+:root.material-app #studio #studio-access {max-width:1050px;margin-block:22px}
+:root.material-app #studio #studio-access :is(form,.studio-invitation) {margin:14px 0;background:var(--md-paper);border:var(--rule);border-radius:16px;box-shadow:var(--tile-shadow);padding:20px}
+:root.material-app #studio #studio-access label:not(:has(input[type=checkbox])) {display:grid;gap:6px;margin:0}
+:root.material-app #studio #studio-access label:has(input[type=checkbox]) {margin:0}
+:root.material-app #studio #studio-access :is(h2,p) {overflow-wrap:anywhere}
+:root.material-app #studio #studio-access h2 {font-size:18px;margin:0}
+:root.material-app #studio #studio-access form[data-member] h2 {margin-bottom:14px;font-size:16px}
+:root.material-app #studio #studio-access #studio-invite {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+:root.material-app #studio #studio-access #studio-invite> :is(h2,p) {grid-column:1/-1}
+:root.material-app #studio #studio-access #studio-invite>button {justify-self:start}
+:root.material-app #studio #studio-access :is(#invite-status,#studio-invitations):empty {display:none}
+:root.material-app #studio #studio-access [data-member] fieldset {display:flex;gap:12px 20px;align-items:flex-end;flex-wrap:wrap}
+:root.material-app #studio #studio-access [data-member] label:has(select) {flex:1 0 154px}
+:root.material-app #studio .studio-login.studio-entry {padding:24px;border:var(--rule);border-radius:22px;box-shadow:0 12px 45px #183d3010;background:var(--md-paper)}
+:root.material-app #studio .studio-login.studio-entry img {width:148px}
+:root.material-app #studio .studio-entry [role=status]:empty {display:none}
+:root.material-app #studio .studio-entry [role=status]:not(:empty):not([data-studio-progress]) {color:var(--md-error)}
+:root.material-app #studio .studio-entry a {display:block;text-align:center;font-size:14px;margin-top:16px}
+:root.material-app #admin .studio-sidebar {background:var(--md-container);border-color:var(--md-line)}
+:root.material-app #admin .studio-sidebar nav {gap:4px}
+:root.material-app #admin .studio-sidebar nav button {min-height:var(--action-height);border-radius:10px;color:var(--md-muted)}
+:root.material-app #admin .studio-sidebar nav button[aria-current] {background:var(--md-primary-container);color:var(--md-on-container)}
+:root.material-app #admin .studio-main {color:var(--md-ink);padding-top:18px}
+:root.material-app #admin .studio-toolbar {padding-block:10px;background:var(--md-surface);border-bottom:0;gap:10px}
+:root.material-app #admin #draft-state {display:inline-flex;align-items:center;gap:8px;font:500 13px var(--md-display-font);color:var(--md-ink)}
+:root.material-app #admin #draft-state::before {content:"";width:8px;height:8px;border-radius:50%;background:var(--md-primary)}
+:root.material-app #admin .studio-toolbar .toolbar-buttons {gap:8px}
+:root.material-app #admin .studio-main .studio-status {margin:4px 0 16px;background:var(--md-container);padding:12px 16px;border-radius:12px;color:var(--md-muted);min-height:0;font-size:14px}
+:root.material-app #admin .studio-status.error {color:var(--md-error);background:var(--md-error-container)}
+:root.material-app #admin #editor {max-width:100%;display:grid;gap:18px}
+:root.material-app #admin #editor :is(fieldset,.array-item) {margin:0 0 14px;background:var(--md-paper);border:var(--rule);padding:20px;border-radius:16px;color:var(--md-ink)}
+:root.material-app #admin #editor fieldset legend {float:left;width:100%;padding:0 0 14px;margin:0 0 16px;border-bottom:var(--rule);font:550 18px var(--md-display-font);color:var(--md-ink)}
+:root.material-app #admin #editor legend+* {clear:both}
+:root.material-app #admin #editor .field {display:grid;gap:6px;margin:0 0 16px}
+:root.material-app #admin #editor .field:last-child {margin-bottom:0}
+:root.material-app #admin #editor :is(.field small,.media-field small,.upload-button,.advanced) {font:400 14px/1.45 var(--md-body-font);color:var(--md-muted)}
+:root.material-app #admin #editor .field-heading {margin:8px 0 12px;gap:10px}
+:root.material-app #admin #editor .field-heading h3 {margin:0}
+:root.material-app #admin #editor .array-tools {display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:var(--rule);padding-bottom:14px;margin-bottom:14px}
+:root.material-app #admin #editor .array-tools strong {flex:1 1 160px;font:550 16px var(--md-display-font);color:var(--md-ink)}
+:root.material-app #admin #editor .array-tools [data-move] {min-width:var(--action-height);padding:6px;font-size:18px;background:var(--md-container);border-color:transparent}
+:root.material-app #admin #editor .array-tools .remove {margin-left:auto;color:var(--md-error);border-color:var(--md-line)}
+:root.material-app #admin .media-field {margin:6px 0 18px;gap:10px}
+:root.material-app #admin .media-field .upload-button {display:grid;gap:6px}
+:root.material-app #admin #editor :is(fieldset,.array-item) :is(fieldset,.array-item) {background:transparent;border:0;border-radius:0;padding:0;margin-block:14px}
+:root.material-app #admin #editor .array-item .array-item {border-left:3px solid var(--md-line);padding-left:12px}
+:root.material-app #admin #editor .editor-array {min-width:0}
+:root.material-app #admin .studio-main .studio-scene {margin-bottom:8px}
+@media(min-width:1100px){
+  :root.material-app #admin .studio-main {max-width:1350px}
+  :root.material-app #admin #editor>.editor-array {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  :root.material-app #admin #editor>.editor-array>.field-heading {grid-column:1/-1}
+  :root.material-app #admin #editor>.editor-array>.array-item:only-of-type {grid-column:1/-1}
+}
+@media(max-width:900px){
+  :root.material-app #studio .studio-bar {gap:10px;padding:10px 12px}
+  :root.material-app #studio .studio-bar nav {gap:4px;display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));flex:1 0 100%;width:100%}
+  :root.material-app #studio .studio-bar nav button {padding:6px 4px;white-space:normal;font-size:13px}
+  :root.material-app #studio #studio-access {margin-block:12px}
+  :root.material-app #admin #editor :is(fieldset,.array-item) {padding:16px}
+  :root.material-app #admin .studio-main {padding:12px}
+  :root.material-app #admin .studio-toolbar {display:grid;padding-block:6px;gap:10px;grid-template-columns:1fr}
+  :root.material-app #admin .studio-toolbar .toolbar-buttons {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+  :root.material-app #admin .studio-toolbar .toolbar-buttons>button:is(#reload,#export,#preview,#save,#publish) {align-self:stretch;grid-column:span 2;padding:6px 4px;line-height:1.2;font-size:13px}
+  :root.material-app #admin .studio-toolbar .toolbar-buttons>button:is(#save,#publish) {grid-column:span 3}
+  :root.material-app #admin .studio-toolbar .toolbar-buttons>button#save:last-child {grid-column:1/-1}
+  :root.material-app #admin #editor .array-tools strong {flex-basis:100%}
+}
+@media(max-width:620px){
+  :root.material-app #studio #studio-access #studio-invite {grid-template-columns:minmax(0,1fr);gap:14px}
+  :root.material-app #studio #studio-access :is(form,.studio-invitation) {padding:16px}
+  :root.material-app #studio #studio-access #studio-invite>button {width:100%}
+  :root.material-app #studio .studio-login.studio-entry {padding:18px}
+}

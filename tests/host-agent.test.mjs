@@ -459,8 +459,8 @@ test("an operational queue can stay selectable across an independent read before
 });
 
 test("Studio Forest follows the public site palette across the desk and Agent", async () => {
-  const [site, booking, desk] = await Promise.all(
-    ["site", "booking", "frontdesk"].map((name) =>
+  const [site, booking, controls, desk] = await Promise.all(
+    ["site", "booking", "studio-controls", "frontdesk"].map((name) =>
       readFile(new URL("../website/" + name + ".css", import.meta.url), "utf8"),
     ),
   );
@@ -469,7 +469,7 @@ test("Studio Forest follows the public site palette across the desk and Agent", 
     assert.ok(token, "Missing site colour " + name);
     return token[1];
   };
-  const forest = desk.match(/\[data-studio-palette=forest\]\s*{([^}]*)}/)?.[1];
+  const forest = controls.match(/\[data-studio-palette=forest\]\s*{([^}]*)}/)?.[1];
   assert.ok(forest);
   assert.ok(booking.includes("--forest: " + color("forest")));
   assert.match(forest, /--md-primary:\s*light-dark\(var\(--forest\),/);
