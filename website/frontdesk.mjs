@@ -124,13 +124,12 @@ const studioPages = {
   appearance: ["Settings", "Appearance on this browser.", "garden"],
 };
 
-export function studioPageHeader(tab, allowNew = false) {
+export function studioPageHeader(tab) {
   if (!Object.hasOwn(studioPages, tab)) return "";
   const [title, copy, scene] = studioPages[tab];
   const saveData = globalThis.navigator?.connection?.saveData;
   return `<header class="studio-scene" data-scene="${saveData ? "plain" : scene}">
-    <div><h1>${e(title)}</h1><p>${e(copy)}</p>
-    ${allowNew ? '<button type="button" class="primary mobile-new" data-new-booking>+ New booking</button>' : ""}</div>
+    <div><h1>${e(title)}</h1><p>${e(copy)}</p></div>
     <i class="horizon" aria-hidden="true"></i>
   </header>`;
 }
@@ -152,7 +151,6 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
         ${hostDestinations(manager).filter(([id]) => ["mail","payments","inventory"].includes(id)).map((item)=>link(item)).join("")}
         ${moduleLinks.map(([id,label])=>`<button type="button" data-studio-module="${id}">${studioIcon(id)}<span>${e(label)}</span></button>`).join("")}
         ${link(["appearance","Settings"])}
-        ${manager ? `<button type="button" class="workspace-new" data-new-booking>${studioIcon("plus")}<span>New booking</span></button>` : ""}
       </div></nav>
     </aside>
     <header class="topbar">
@@ -160,13 +158,14 @@ export function hostShell({ tab, manager, content, modules = {}, initials = "AR"
       ${chatting?"":search}
       <div class="workspace-top-actions">
         ${chatting?`<button type="button" class="desk-link" data-return data-host-tab="dashboard">${studioIcon("dashboard")}Front desk</button>`:`<button type="button" class="agent-entry" data-host-tab="agent" aria-label="Agent mode">${studioIcon("agent")}Agent</button><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button>`}
+        ${manager ? `<button type="button" class="workspace-new" data-new-booking aria-label="New booking" title="New booking">${studioIcon("plus")}<span>New booking</span></button>` : ""}
         <button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button>
       </div>
       <p class="studio-search-feedback" data-desk-search-status role="status"></p>
     </header>
     ${chatting ? '<main id="main" data-host-agent data-dt-mask tabindex="-1"></main>' : `
     <div class="page"${Object.hasOwn(studioPages,tab) ? ` data-studio-page="${e(tab)}"` : ""}><main id="main" tabindex="-1">
-      ${studioPageHeader(tab, manager && queue)}${content}${queue ? '<div data-frontdesk></div>' : ""}
+      ${studioPageHeader(tab)}${content}${queue ? '<div data-frontdesk></div>' : ""}
     </main>
       <footer class="studio-footer"><span>© ${new Date().getFullYear()} Aroha Retreat</span><nav aria-label="Legal">
         <button type="button" class="text-button" data-studio-privacy>Privacy policy</button>

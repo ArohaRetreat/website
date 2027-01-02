@@ -1,0 +1,343 @@
+/* Shared geometry for the three Studio documents. The account palette feeds
+   canvas (dominant), raised work surfaces (secondary) and action accents. */
+:root.material-app {
+  --bg-canvas:var(--md-surface);
+  --bg-surface:var(--md-paper);
+  --border-subtle:var(--md-line);
+  --text-primary:var(--md-ink);
+  --text-muted:var(--md-muted);
+  --accent-primary:var(--md-primary);
+  --rule:1px solid var(--border-subtle);
+  --space-1:8px;
+  --space-2:16px;
+  --space-3:24px;
+  --space-4:32px;
+  --space-6:48px;
+  --gutter:var(--space-3);
+  --grid-gap:var(--space-2);
+  --columns:repeat(12,minmax(0,1fr));
+  --content-width:1280px;
+  --nav-width:240px;
+  --bar-height:64px;
+  --title-size:28px;
+}
+@media(max-width:767px) {
+  :root.material-app {--gutter:var(--space-2);--grid-gap:var(--space-1);--title-size:24px}
+}
+:root.material-app body {background:var(--bg-canvas);color:var(--text-primary)}
+:root.material-app :is(#app,#studio,#admin,dialog) {
+  font-variant-numeric:tabular-nums;
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(
+  table,table *,time,button,input,output,.money,.badge,.result-count,.workspace-metrics *,
+  .day-copy *,.workspace-row *,.agent-answer *,.studio-month-grid *,.workspace-card strong,
+  .timeline-cell,.table-key,.studio-status,#draft-state,.list-meta *,.booking-heading *
+) {font-variant-numeric:tabular-nums}
+:root.material-app :is(#app,#studio,#admin,dialog) :where(p,blockquote,.field-hint,.agent-copy li) {
+  max-inline-size:65ch;overflow-wrap:anywhere
+}
+:root.material-app :is(#app,#studio,#admin) :is(.studio-scene,.agent-welcome,.day-copy,.workspace-heading,.studio-login) h1 {
+  font:600 var(--title-size)/1.2 var(--md-display-font);letter-spacing:-.025em;text-wrap:balance
+}
+:root.material-app :is(#app,#studio,#admin) :is(.studio-scene,.agent-welcome) p {
+  font:400 15px/1.45 var(--md-body-font);margin:8px 0 0
+}
+:root.material-app #app .agent-welcome h1 {margin-block:0}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(h2,.workspace-card h2,.agent-copy h2,.agent-copy h3,legend) {
+  font:600 18px/1.35 var(--md-display-font);letter-spacing:-.015em
+}
+:root.material-app :is(#app,#admin,#studio,dialog) :is(small,.form-note,.workspace-muted,.lookup-hint,.agent-note) {
+  font-family:var(--md-body-font);line-height:1.45;color:var(--text-muted)
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(button,summary,input:not([type=checkbox],[type=radio],[type=hidden],.md-native),textarea,select:not(.md-native)) {
+  min-height:var(--action-height);
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(button,summary):not(.timeline-cell) {min-width:40px}
+:root.material-app :is(#app,#studio,#admin,dialog) label:has(>input:is([type=checkbox],[type=radio])) {min-height:var(--action-height);align-items:center}
+:root.material-app :is(#app,#studio,#admin,dialog) :is(button,input,textarea,select,summary,a,[tabindex]):focus-visible {
+  outline:2px solid var(--accent-primary);outline-offset:2px
+}
+:root.material-app #app :is(.desk-queue,.timeline-cell):focus-visible {outline-offset:-4px}
+@media (hover:hover) {
+  :root.material-app :is(#app,#studio,#admin,dialog) :is(button:enabled,summary,a):hover {
+    box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 8%,transparent)
+  }
+}
+:root.material-app :is(#app,#studio,#admin,dialog) :disabled {cursor:not-allowed}
+:root.material-app :is(#app,#studio,#admin) :is(.workspace-empty,.empty-state,.ops-empty) {
+  color:var(--text-muted);background:var(--bg-surface);padding:var(--space-4) var(--space-2);
+  border:var(--rule);border-radius:12px;text-align:center;margin-inline:auto
+}
+:root.material-app #app :is(.empty-state,.ops-empty) p {margin:8px auto 0}
+
+/* The rail stays outside the scroll area. Each workspace owns a centred grid. */
+.frontdesk-v2 #app .workspace.studio-surface {--studio-bar-height:var(--bar-height)}
+@media(min-width:1001px) {
+  .frontdesk-v2 #app .workspace.studio-surface:not(.rail-collapsed) {grid-template-columns:var(--nav-width) minmax(0,1fr)}
+  .frontdesk-v2 #app .workspace.studio-surface .rail {padding:0 16px 16px;gap:16px}
+  .frontdesk-v2 #app .rail-title {padding:0;min-height:var(--bar-height);gap:8px;border-bottom:var(--rule)}
+  .frontdesk-v2 #app .workspace.studio-surface .rail :is(nav,.rail-bottom) {gap:8px}
+  .frontdesk-v2 #app .workspace.studio-surface .rail nav button {padding:8px;gap:8px;border-radius:8px;min-height:40px}
+}
+:root.material-app #app .workspace.studio-surface .topbar,
+:root.material-app #studio .studio-bar {
+  position:sticky;top:0;z-index:8;height:var(--bar-height);min-height:var(--bar-height);
+  padding:0 var(--gutter);gap:8px;background:var(--bg-surface);border-bottom:var(--rule);
+  flex-wrap:nowrap;align-items:center
+}
+:root.material-app #app .workspace.studio-surface .topbar {
+  padding-inline:max(var(--gutter),calc((100% - var(--content-width))/2 + var(--gutter)))
+}
+:root.material-app #app .studio-surface .topbar :is(.workspace-top-actions,.studio-mobile-title) {gap:8px;flex:none}
+:root.material-app #app .workspace.studio-surface :is(.topbar button,.rail [data-toggle-rail]) {
+  height:var(--action-height);min-height:var(--action-height);width:var(--action-height);padding:0;flex:none;border-radius:8px
+}
+:root.material-app #app .workspace.studio-surface .topbar :is(.workspace-new,.agent-entry,.desk-link) {
+  width:auto;gap:8px;padding:0 16px;border:var(--rule);font:500 14px/1.3 var(--md-display-font)
+}
+:root.material-app #app .workspace.studio-surface .topbar .workspace-new {color:var(--md-on-primary);background:var(--accent-primary);border-color:transparent}
+:root.material-app #app .workspace.studio-surface .topbar .workspace-account {border-radius:50%}
+:root.material-app #app .workspace.studio-surface .global-search {max-width:360px;min-width:0;padding:0 0 0 16px;background:var(--bg-canvas);border-radius:8px;height:var(--space-6)}
+:root.material-app #app .workspace.studio-surface .global-search input {padding-block:0}
+@media(max-width:600px) {
+  :root.material-app #app .workspace.studio-surface .topbar .workspace-new {padding:0;width:44px}
+  .frontdesk-v2 #app .topbar .workspace-new span {display:none}
+  :root.material-app #app .workspace.studio-surface .topbar :is(.agent-entry,.desk-link) {padding-inline:8px}
+  .frontdesk-v2 #app .studio-mobile-title .studio-wordmark {width:80px}
+}
+@media(max-width:410px) {
+  .frontdesk-v2 #app .studio-mobile-title .studio-wordmark {width:40px}
+  .frontdesk-v2 #app .studio-mobile-title .studio-wordmark::before {mask-image:url("/assets/brand/icon.svg")}
+}
+@media(max-width:350px) {
+  .frontdesk-v2 #app .studio-mobile-title .studio-wordmark {display:none}
+}
+:root.material-app #app .workspace .page #main,
+:root.material-app #admin .studio-main,
+:root.material-app #studio #studio-access:not([hidden]) {
+  display:grid;grid-template-columns:var(--columns);align-content:start;gap:var(--space-2) var(--grid-gap);
+  box-sizing:border-box;width:100%;max-width:var(--content-width);margin:0 auto;min-width:0;
+  padding:var(--gutter) var(--gutter) var(--space-4)
+}
+:root.material-app #app .workspace .page #main > *,
+:root.material-app #admin .studio-main > *,
+:root.material-app #studio #studio-access > * {grid-column:1/-1;min-width:0;margin-block:0}
+:root.material-app #app .workspace [data-studio-page] #main :is(.studio-scene,.workspace-tabs,.task-tabs) {margin:0}
+:root.material-app #app .workspace [data-studio-page] #main [data-frontdesk] {display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+:root.material-app #app .workspace .page #main .studio-scene,
+:root.material-app :is(#studio,#admin) .studio-scene {
+  min-height:120px;border:var(--rule);border-radius:12px;box-shadow:none;
+  padding:var(--space-2) 33% var(--space-2) var(--gutter)
+}
+:root.material-app #app #main .desk-day,
+:root.material-app #app #main .desk-columns .workspace-card,
+:root.material-app #app .agent-tool-list,
+:root.material-app #app .agent-compose form,
+:root.material-app #studio .studio-entry.studio-login {box-shadow:none;border-radius:12px;border:var(--rule)}
+:root.material-app #app .desk-day {margin:0 0 16px}
+:root.material-app #app .desk-columns {display:grid;grid-template-columns:var(--columns);gap:var(--grid-gap);margin:0;align-items:start}
+:root.material-app #app .desk-columns > * {grid-column:span 12;min-width:0}
+@media(min-width:1100px) {
+  :root.material-app #app .desk-columns > .desk-agenda {grid-column:span 8}
+  :root.material-app #app .desk-columns > .desk-agenda + * {grid-column:span 4}
+}
+:root.material-app #app .workspace .studio-footer {padding:8px var(--gutter);gap:8px;border-top:var(--rule);align-items:center}
+:root.material-app #app .workspace .studio-footer button.text-button {min-height:40px}
+:root.material-app #app .workspace .studio-footer nav {gap:8px}
+:root.material-app #app .cottage-card>.workspace-actions:first-child {margin:-16px -16px 0}
+:root.material-app #app [data-studio-page] .cottage-card .workspace-muted {margin:0}
+:root.material-app #app .studio-month-grid button {min-height:44px;min-width:40px;padding:0}
+@media(max-width:383px) {
+  :root.material-app #app .studio-month-grid {column-gap:0}
+  :root.material-app #app .studio-month-grid button {width:40px;justify-self:center}
+}
+:root.material-app #app .workspace.studio-surface #main[data-host-agent] {
+  max-width:var(--content-width);width:100%;margin-inline:auto;padding-inline:var(--gutter)
+}
+:root.material-app #app .studio-surface :is(.agent-compose,.agent-scroll [role=log],.agent-roots) {
+  width:min(100%,768px)
+}
+:root.material-app #app .agent-compose form {gap:8px;padding:8px;background:var(--bg-surface)}
+:root.material-app #app .agent-compose form:focus-within {outline:2px solid var(--accent-primary);outline-offset:2px}
+:root.material-app #app .agent-compose textarea {padding:8px 0}
+:root.material-app #app .hrudhi-byline {gap:8px}
+:root.material-app #app .hrudhi-portrait {width:40px;height:40px}
+:root.material-app #app .studio-surface .root-groups button {min-height:var(--action-height);padding:8px;line-height:1.3;text-wrap:balance}
+:root.material-app #app .root-groups strong {padding:8px;margin-bottom:0}
+:root.material-app #app .agent-answer {gap:8px}
+@media(max-width:480px) {
+  :root.material-app #app .studio-surface .root-groups button {padding-inline:0;font-size:14px;white-space:normal}
+  :root.material-app #app .studio-footer>span {display:none}
+}
+
+/* Staff access and Site Studio share the module switcher. Once Bookings
+   takes over navigation the outer bar remains hidden by studio.css. */
+:root.material-app #studio #studio-module-picker {display:none}
+:root.material-app #studio .studio-bar > a {padding:0 8px;flex:none}
+:root.material-app #studio .studio-bar > a img {height:40px;width:112px}
+:root.material-app #studio .studio-bar > span {min-width:0;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+:root.material-app #studio .studio-bar nav {flex:none;gap:8px;flex-wrap:nowrap}
+:root.material-app #studio .studio-bar nav button {padding:8px 16px}
+:root.material-app #studio .studio-bar #studio-signout {flex:none}
+:root.material-app #studio .studio-entry a {display:flex;align-items:center;justify-content:center;min-height:44px}
+:root.material-app #studio #studio-access :is(form,.studio-invitation) {margin:0;padding:16px;gap:16px}
+:root.material-app #studio #studio-access :is(#studio-members,#studio-invitations) {display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+:root.material-app #studio #studio-access [data-member] fieldset {gap:16px;padding:0;margin:0}
+:root.material-app #studio #studio-access section h2 {margin-bottom:16px}
+@media(min-width:1100px) {
+  :root.material-app #studio #studio-access #studio-invite {grid-column:span 5;align-self:start;grid-template-columns:minmax(0,1fr)}
+  :root.material-app #studio #studio-access #studio-members {grid-column:span 7;align-content:start}
+}
+@media(max-width:1100px) {
+  :root.material-app #studio .studio-bar :is(strong,span) {display:none}
+}
+@media(max-width:900px) {
+  :root.material-app #studio .studio-bar nav {display:none}
+  :root.material-app #studio #studio-module-picker {display:block;width:min(100%,240px);min-width:0;margin-right:auto}
+  :root.material-app #studio .studio-bar #studio-signout {padding:8px}
+}
+@media(max-width:480px) {
+  :root.material-app #studio .studio-bar > a {display:none}
+}
+body:not(.booking-workspace) #studio .studio-module {height:calc(100dvh - var(--bar-height));min-height:0}
+:root.material-app #admin:has(.studio-main) {display:grid;grid-template-columns:minmax(0,1fr);align-items:start}
+:root.material-app #admin .studio-sidebar {padding:16px;gap:16px}
+:root.material-app #admin .studio-sidebar nav {gap:8px}
+:root.material-app #admin .studio-sidebar nav button {padding:8px 16px}
+:root.material-app #admin .studio-main .studio-toolbar {display:contents}
+:root.material-app #admin .studio-main .studio-toolbar > * {grid-column:1/-1}
+:root.material-app #admin .draft-bar {
+  display:flex;justify-content:space-between;align-items:center;gap:8px;position:sticky;top:0;z-index:5;
+  background:var(--bg-canvas);height:var(--bar-height);border-bottom:var(--rule)
+}
+:root.material-app #admin .draft-tools {display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+:root.material-app #admin .draft-tools button {padding:8px 16px}
+:root.material-app #admin .draft-heading #draft-state {font-size:14px;line-height:1.35}
+:root.material-app #admin #editor :is(input,textarea,select,button) {scroll-margin-top:80px}
+:root.material-app #admin .draft-heading {display:flex;align-items:center;gap:8px;min-width:0}
+:root.material-app #admin #toggle-sections {padding:8px;border:var(--rule);border-radius:8px}
+:root.material-app #admin .studio-main .toolbar-buttons {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+:root.material-app #admin .studio-main .toolbar-buttons button {padding:8px 16px}
+:root.material-app #admin .studio-main .studio-status {margin:0;padding:16px;border-radius:8px}
+:root.material-app #admin .studio-main #editor {max-width:none}
+@media(min-width:901px) {
+  :root.material-app #admin:not(.sections-collapsed):has(.studio-main) {grid-template-columns:var(--nav-width) minmax(0,1fr)}
+  :root.material-app #admin .studio-sidebar {position:sticky;top:0;width:var(--nav-width);height:100dvh}
+  :root.material-app #admin.sections-collapsed .studio-sidebar {display:none}
+}
+@media(max-width:900px) {
+  :root.material-app #admin #toggle-sections {display:none}
+  :root.material-app #admin .studio-sidebar {padding:8px var(--gutter);min-height:64px;justify-content:center}
+  :root.material-app #admin .studio-main .toolbar-buttons {flex-wrap:nowrap}
+  :root.material-app #admin .studio-main .toolbar-buttons button {padding:8px;white-space:nowrap}
+  :root.material-app #admin .draft-tools button {padding:8px}
+  :root.material-app #admin .draft-tools {display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1140px) {
+  :root.material-app #admin .studio-main .studio-toolbar {
+    display:flex;align-items:center;position:sticky;top:0;z-index:5;background:var(--bg-canvas);
+    gap:8px;padding:0;border-bottom:var(--rule);min-height:var(--bar-height)
+  }
+  :root.material-app #admin .draft-bar {display:contents}
+  :root.material-app #admin .draft-heading {margin-right:auto}
+  :root.material-app #admin .draft-bar .toolbar-buttons {order:1}
+}
+/* Keep queue labels and row actions legible when the rail reduces table width. */
+:root.material-app #app .workspace .desk-day .desk-queue {min-width:0;gap:8px;padding:16px}
+:root.material-app #app .workspace .desk-day .desk-queue > span {white-space:nowrap}
+:root.material-app #app .workspace .day-moment {min-width:44px;min-height:44px}
+@media(max-width:1160px) {
+  :root.material-app #app .workspace .desk-day .desk-queue {
+    display:flex;flex-direction:column;justify-content:center;align-items:center;padding:8px 0
+  }
+  :root.material-app #app .workspace .desk-day .desk-queue > span {font-size:14px}
+  :root.material-app #app .workspace .desk-day .desk-queue > svg {display:none}
+}
+@media(max-width:359px) {
+  :root.material-app #app .workspace .desk-day .desk-queue > span {font-size:12px}
+}
+:root.material-app #app #main .booking-table button.row-action {
+  white-space:nowrap;font-size:14px;padding-inline:8px;gap:8px;min-height:var(--action-height)
+}
+@media(min-width:761px) {
+  :root.material-app #app .workspace .booking-table :is(th,td) {padding-inline:8px}
+  :root.material-app #app .booking-table th:first-child {width:22%}
+  :root.material-app #app .booking-table th:nth-child(2) {width:15%}
+  :root.material-app #app .booking-table th:nth-child(3) {width:17%}
+  :root.material-app #app .booking-table th:nth-child(4) {width:18%}
+  :root.material-app #app .booking-table th:nth-child(5) {width:12%}
+  :root.material-app #app .booking-table th:last-child {width:128px}
+}
+@media(min-width:761px) and (max-width:1140px) {
+  :root.material-app #app #main .booking-table .row-action svg {display:none}
+  :root.material-app #app .booking-table th:last-child {width:104px}
+  :root.material-app #app .workspace .booking-table .badge {gap:8px;font-size:12px}
+}
+:root.material-app :is(#app,#admin,#studio,dialog) .md-select {gap:8px}
+:root.material-app :is(#app,#admin,#studio,dialog) input:is([type=radio],[type=checkbox]) {margin:0}
+:root.material-app #app #main :is(.workspace-card,.paper):not(.month-panel,.cottage-card,.desk-tools) {padding:var(--space-2)}
+:root.material-app #app #main :is(.studio-table th,.studio-table td) {padding:8px}
+:root.material-app #app #main .agent-note {padding:8px 0 max(8px,env(safe-area-inset-bottom))}
+:root.material-app #app #main .workspace-card h3 {margin-bottom:8px}
+:root.material-app #app #main .ops-row {margin-bottom:16px}
+:root.material-app #app #main .offer-amount {margin-bottom:8px}
+:root.material-app #admin #editor .advanced {margin-block:24px}
+:root.material-app #admin #editor .member-row {gap:16px;padding:16px}
+:root.material-app :is(#admin,#studio) :is(.studio-main,.studio-login,#studio-access) p:not(.studio-scene p,.studio-status,:empty) {margin-block:0}
+:root.material-app #studio .studio-entry > :is(img,p:not(:empty)) {margin-bottom:16px}
+:root.material-app dialog.md-calendar {padding:16px;max-width:calc(100vw - 16px);border-radius:12px}
+:root.material-app dialog.md-calendar .md-calendar-grid button {min-width:40px;min-height:40px}
+@media(max-width:340px) {
+  :root.material-app dialog.md-calendar {padding-inline:8px}
+}
+
+/* WebKit's native menu can ignore min-height. Keep the native picker
+   interaction and draw its disclosure inside the full touch area. */
+:root.material-app #studio #studio-module-picker,
+:root.material-app #admin #studio-section {
+  appearance:none;height:44px;padding:8px 32px 8px 16px;
+  background:linear-gradient(45deg,transparent 50%,var(--text-muted) 50%) right 21px center/5px 5px no-repeat,
+    linear-gradient(135deg,var(--text-muted) 50%,transparent 50%) right 16px center/5px 5px no-repeat,var(--bg-surface)
+}
+@media(forced-colors:active) {
+  :root.material-app #studio #studio-module-picker,:root.material-app #admin #studio-section {appearance:auto}
+}
+:root.material-app #app .workspace.studio-surface .global-search:has(input:focus-visible) {
+  outline:2px solid var(--accent-primary);outline-offset:2px
+}
+:root.material-app #app .workspace.studio-surface.sample-studio .topbar {
+  background:var(--md-primary-container);color:var(--md-on-container)
+}
+:root.material-app #app .workspace.studio-surface.sample-studio .topbar button {
+  width:auto;padding:0 8px;min-width:44px
+}
+:root.material-app #app .workspace.studio-surface.sample-studio .topbar [data-exit] {background:var(--bg-surface)}
+:root.material-app #app #main .month-panel {width:100%;padding:16px}
+@media(max-width:410px) {
+  :root.material-app #app #main .month-panel {padding:16px 0}
+  :root.material-app #app #main .month-panel .calendar-tools {padding-inline:8px}
+}
+:root.material-app #app #main .result-count {padding:0 8px}
+:root.material-app #app #main :is(.ops-row,.workspace-card,.offer-card,.paper) h3 {margin:0 0 8px}
+:root.material-app #app #main :is(.table-filter,.audit-list,.financial-empty) {margin-block:16px;gap:16px}
+:root.material-app #app #main .financial-empty {padding:16px}
+:root.material-app #app #main .mail-envelope {padding-inline:16px}
+:root.material-app #app #main .mail-send-bar {padding:16px}
+:root.material-app #app #main .studio-table button.table-key {padding:0}
+:root.material-app #app #main .timeline th strong {margin-block:8px}
+:root.material-app #app #main .timeline small {margin-top:0}
+:root.material-app #app #main .audit-list {padding:8px 0}
+:root.material-app #app #main .audit-list p {padding-block:16px;gap:8px}
+:root.material-app #admin #editor .member-row {margin-block:16px}
+:root.material-app #admin #editor .member-row small {margin-top:8px}
+:root.material-app dialog :is(.guest-picker-body,.workspace-menu-body,.dialog-head) {padding:16px}
+:root.material-app dialog :is(.booking-facts>div,.identity-heading,.identity-upload form,.date-pair) {gap:16px}
+:root.material-app dialog :is(.price-line,.identity-upload,.identity-file,.identity-consent,.md-calendar-help) {margin-top:16px}
+:root.material-app dialog .manual-date-field strong {margin-top:0}
+:root.material-app dialog #promo-form :is(label,.two-fields) {margin-top:16px}
+
+:root.material-app dialog .identity-card {padding:16px;margin-top:16px;border-radius:12px}
+:root.material-app dialog .identity-card p {margin:8px 0 16px}
+:root.material-app dialog .workspace-menu-items button {padding:8px 16px}
+:root.material-app #app #main .timeline strong {margin-block:8px}
+:root.material-app #app #main .agenda-row small {margin-top:0}

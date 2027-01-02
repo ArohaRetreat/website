@@ -45,14 +45,15 @@ function shell() {
     .map((m) => `<button data-module="${m}">${labels[m]}</button>`)
     .join(
       "",
-    )}</nav><span data-dt-mask>${esc(session.email)}</span><button id="studio-signout">Sign out</button></header><p id="studio-status" role="status">${session.modules.bookings === "viewer" ? "Booking access is read-only." : ""}</p><main id="studio-workspace"><section id="studio-access" hidden></section></main>`;
-  document.querySelectorAll("[data-module]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        if (b.dataset.module === "access") {accessCursor = ""; inviteCursor = "";}
-        location.hash = b.dataset.module;
-      }),
-  );
+    )}</nav><select id="studio-module-picker" data-md-ready aria-label="Studio module">${modules().map(m => `<option value="${m}">${labels[m]}</option>`).join("")}</select><span data-dt-mask>${esc(session.email)}</span><button id="studio-signout">Sign out</button></header><p id="studio-status" role="status">${session.modules.bookings === "viewer" ? "Booking access is read-only." : ""}</p><main id="studio-workspace"><section id="studio-access" hidden></section></main>`;
+  function chooseModule(name) {
+    if (name === "access") {accessCursor = ""; inviteCursor = "";}
+    location.hash = name;
+  }
+  document.querySelectorAll("[data-module]").forEach(button => {
+    button.onclick = () => chooseModule(button.dataset.module);
+  });
+  document.querySelector("#studio-module-picker").onchange = event => chooseModule(event.target.value);
   document.querySelector("#studio-signout").onclick = async () => {
     if (
       dirty &&
@@ -71,6 +72,7 @@ async function showModule() {
     message("No Studio modules have been assigned. Contact the retreat owner.");
     return;
   }
+  document.querySelector("#studio-module-picker").value = selected;
   document.querySelectorAll("[data-module]").forEach((b) => {
     if (b.dataset.module === selected) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");

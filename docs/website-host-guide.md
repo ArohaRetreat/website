@@ -4,6 +4,8 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 ## Front desk and Agent mode
 
+Managers can use **New booking** at the top right of any booking screen. On a phone, tap **+** beside the account button. In Hrudhi, the **+** in the message field still opens chat tools. Use the top-left menu on smaller screens or collapse the sidebar on a desktop. In Website changes, **Toggle sections** gives the draft more room without closing it. On narrow screens, use the module picker to move between the sections your account can access.
+
 Ask Hrudhi “Room status then daily report” in Agent mode. Expand the line under Hrudhi’s name to see the checks in progress. Review any proposed changes before confirming. While pages load, shaded shapes show where results will appear. For still indicators, enable reduced motion on your device.
 
 Each booking page shows its title and a short guide above the controls. On phones, use the menu at the top left to change tasks. The tabs below the illustration stay visible together. For example, open **Cottages & spaces** and choose **Booking rules**. Check the text next to each cottage for its current status. In **Payments & credits**, each phone entry shows the booking, date, payment method and amount together.
@@ -18,7 +20,7 @@ On a booking list, use **Visit type** or **Arrival date** to narrow the results.
 
 The front desk highlights the first timed visit in the loaded schedule. Its button opens the booking for review. A time that has passed does not change the booking. Use the full queues when more visits are scheduled. The sky follows India time. The illustration does not show live room occupancy.
 
-On the Agent home screen, choose a shortcut under **Visits**, **Guests** or **The farm**, or type in **Ask Aroha**. The available shortcuts depend on your access. The highlighted group previews the request without reading a booking. Use **+** for more actions or **Tasks** during a conversation. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
+On the Agent home screen, choose a shortcut under **Visits**, **Guests** or **The farm**, or type in **Ask Hrudhi**. The available shortcuts depend on your access. The highlighted group previews the request without reading a booking. Use **+** for more actions or **Tasks** during a conversation. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
 
 Expand the line above an answer to see the checks performed, which skill ran and what still needs your input. Connect up to four steps with **then**. Lookups run in sequence. When the agent asks you to choose, tap the correct row or enter its number. A new request replaces a pending plan.
 

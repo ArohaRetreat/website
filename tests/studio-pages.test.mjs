@@ -21,7 +21,9 @@ test("every operational destination keeps one title before its controls", () => 
     assert.ok(page.querySelector('.horizon[aria-hidden="true"]'));
     const queue = ["today", "reservations", "overview"].includes(tab);
     assert.equal(Boolean(page.querySelector("[data-frontdesk]")), queue);
-    assert.equal(Boolean(page.querySelector("[data-new-booking]")), queue);
+    const owner = shell(tab);
+    assert.equal(owner.querySelectorAll("[data-new-booking]").length, 1);
+    assert.ok(owner.querySelector(".topbar [data-new-booking]"));
     assert.equal(shell(tab, false).querySelector("[data-new-booking]"), null);
   }
 });
@@ -42,10 +44,11 @@ test("desk and Agent keep their own stages, and restricted modules stay out of v
 
 test("data saver keeps titles and actions without selecting a scene asset", t => {
   t.mock.getter(globalThis, "navigator", () => ({connection:{saveData:true}}));
-  const page = shell("today").querySelector(".studio-scene");
+  const host = shell("today");
+  const page = host.querySelector(".studio-scene");
   assert.equal(page.dataset.scene, "plain");
   assert.ok(page.querySelector("h1").textContent);
-  assert.ok(page.querySelector("[data-new-booking]"));
+  assert.ok(host.querySelector(".topbar [data-new-booking]"));
 });
 
 test("all Studio entry points load the shared page sheet and use existing illustrations", async () => {
@@ -57,4 +60,13 @@ test("all Studio entry points load the shared page sheet and use existing illust
   assert.ok(art.length);
   for (const [,path] of art) await access("website"+path);
   assert.match(css, /@media\s*\(prefers-reduced-motion:\s*no-preference\)/);
+});
+
+test("the header action stays available when the rail collapses and never appears for viewers", () => {
+  for (const tab of ["agent", "dashboard", ...tabs]) {
+    const manager = shell(tab);
+    assert.ok(manager.querySelector('.topbar [data-new-booking][aria-label="New booking"]'));
+    assert.equal(manager.querySelector(".rail [data-new-booking]"), null);
+    assert.equal(shell(tab, false).querySelector("[data-new-booking]"), null);
+  }
 });

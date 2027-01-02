@@ -3,6 +3,8 @@ name: service-aroha-booking
 description: Maintain Aroha's authenticated overnight reservations and host inventory.
 ---
 
+Load website/studio-layout.css last in Studio only. Use the shared 8px spacing scale, 12-column grid, 1280px container, 64px sticky header and 240px collapsible rail. Keep account-based colour roles, tabular figures, 65ch prose and visible keyboard focus. Check 40px minimum targets and 44px touch controls at 375, 768 and 1280px.
+
 Keep website/studio-motion.css after website/studio-controls.css in host documents only. Use website/studio-feedback.mjs for accessible pending states. Verify Hrudhi’s activity against real skill events, including interrupted reads, and preserve reduced motion. See [Agent mode](../../docs/host-agent.md).
 
 Test **Browse samples** in [pre-production practice mode](../../docs/website-host-guide.md) with node --test tests/sample-studio.test.mjs. Keep the 12 visits in memory, separate from the signed-in desk cache. Reconcile the ledger, guest balances and Agent chart. Verify viewer restrictions, Reset, Exit, zero live calls from sample tasks and production bundle exclusion.

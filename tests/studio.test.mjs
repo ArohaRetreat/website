@@ -107,3 +107,26 @@ test("Studio follows appearance changes only for the active account", async () =
     ui.close();
   }
 });
+
+test("the compact module picker respects permissions and preserves the draft frame", async () => {
+  const ui = await mount({ website: true, bookings: "manager", access: false });
+  try {
+    const { w, d, wait } = ui;
+    const site = d.querySelector("iframe");
+    const picker = d.querySelector("#studio-module-picker");
+    assert.deepEqual(Array.from(picker.options, option => option.value), ["bookings", "website"]);
+    assert.equal(picker.value, "website");
+    picker.value = "bookings";
+    picker.dispatchEvent(new w.Event("change"));
+    await wait();
+    assert.equal(site.hidden, true);
+    assert.equal(d.querySelector('[data-module="bookings"]').getAttribute("aria-current"), "page");
+    w.location.hash = "website";
+    await wait();
+    assert.equal(picker.value, "website");
+    assert.equal(d.querySelector("iframe"), site);
+    assert.equal(site.hidden, false);
+  } finally {
+    ui.close();
+  }
+});
