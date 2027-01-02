@@ -85,7 +85,7 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
       const clipped = data.arrivals+data.departures>data.agenda.length;
       target.innerHTML = `<div class="desk-day">${stageMarkup({
           data, manager, now:clock(), escape:e, date:date(data.today, globalThis.innerWidth < 380 ? {weekday:"short"} : {weekday:"long",month:"long"}),
-          refresh:`<div class="workspace-actions">${button("Refresh","data-dashboard-refresh",{className:"text-button"})}${manager?button("+ New booking","data-new-booking",{className:"primary mobile-new"}):""}</div>`,
+          refresh:`<div class="workspace-actions">${button("Refresh","data-dashboard-refresh",{className:"text-button"})}</div>`,
         })}
         <nav class="workspace-metrics desk-queues" aria-label="Booking queues">
           ${queue("review","To review",data.requests,"requests","amber")}
@@ -110,7 +110,7 @@ export async function mountStudioDashboard(target, { call, manager, openBooking,
             ${manager?`<section class="workspace-card desk-balance"><div><small>On-site balance due</small><strong>${data.balanceDuePaise==null?"See ledger":money(data.balanceDuePaise)}</strong></div>${button("Ledger",'data-host-tab="payments"')}</section>`:""}
           </aside>
         </div>`;
-      if (sample) target.querySelectorAll('[data-new-booking],[data-host-tab="calendar"],[data-host-tab="payments"]').forEach(button=>button.remove());
+      if (sample) target.querySelectorAll('[data-host-tab="calendar"],[data-host-tab="payments"]').forEach(button=>button.remove());
       startClock(data.agenda);
       const arrive = performance.now() - memory.arrived > 4 * 3_600_000;
       if (arrive) memory.arrived = performance.now();

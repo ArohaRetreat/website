@@ -1,5 +1,7 @@
 ## Website 0.36.0 — Host Studio front desk and Agent mode
 
+- Start a booking from the top bar in any booking view, including Hrudhi. Collapse navigation while editing the website. Staff access, bookings and the editor now share a responsive grid, larger controls and the same colours and typography.
+
 - Meet Hrudhi in Agent mode. Follow live booking checks beside each answer. Loading screens now outline the incoming dashboard, calendar, guest details and lists. Turn on reduced motion on your device to keep these indicators still.
 
 - Filter visits, search for a guest and review a booking with larger tap targets on phones. Read validation messages below the field. Saved colours and fonts now carry through to People & access and the website editor.

@@ -6,6 +6,8 @@ Website 0.36.0 candidate, issue #250. Bookings opens in Agent mode. The conversa
 
 ## Conversation
 
+The manager’s **New booking** control is in the header alongside the account menu. On phones the button shows a plus sign. The plus sign inside the composer opens actions for the conversation. Viewers and the isolated practice workspace have no booking creation control.
+
 The [planner](../website/host-agent/planner.mjs) recognises booking references, guest lookup, visits, rooms, arrivals, requests, departures, check-in, checkout, private ID review, updates, walk-ins and reports. A host may connect up to four requests with **then**. The assistant asks for missing details, offers numbered matches and waits for a choice. Independent reads run in sequence. Host selections resume the remaining steps for that exact guest or booking. For example, “Loyalty points for Mira then show their bookings then check out” pauses for a guest match, retrieves credits and visits, and pauses again for the booking. The latest detail determines which actions can be reviewed. Selecting a result or opening a panel never confirms checkout.
 
 The [skill registry](../website/host-agent/skills/index.mjs) maps supported intents to executable handlers and restricts reads by API channel. The accompanying SKILL.md files describe the procedures for maintainers. The browser executes local modules. It displays a task plan, followed by a record of the actual reads with skill names, progress, outcomes and pending choices. Only authored labels and counts enter this activity list. No hidden reasoning, raw requests, error bodies or document data are displayed there. An unsuccessful read stops the remaining work.

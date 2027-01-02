@@ -12,12 +12,14 @@ if(preprod){
 }
 await access(root + "/assets/studio-controls.css");
 await access(root + "/assets/studio-motion.css");
+await access(root + "/assets/studio-layout.css");
 for (const route of ["admin", "admin/modules/bookings", "admin/modules/website", "book"]) {
   const html = await readFile(root + "/" + route + "/index.html", "utf8");
+  const layout = html.indexOf("/assets/studio-layout.css");
   const motion = html.indexOf("/assets/studio-motion.css");
   const controls = html.indexOf("/assets/studio-controls.css");
   const base = html.indexOf("/assets/material.css");
-  if (route === "book" ? controls !== -1 || motion !== -1 : base === -1 || controls <= base || motion <= controls)
+  if (route === "book" ? controls !== -1 || motion !== -1 || layout !== -1 : base === -1 || controls <= base || motion <= controls || layout <= motion)
     throw Error("STUDIO_CONTROL_SCOPE " + route);
 }
 const sampleChunks=(await readdir(root+'/assets/chunks')).filter(name=>/^sample-studio-.*\.js$/.test(name));
