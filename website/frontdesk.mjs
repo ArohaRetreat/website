@@ -1,4 +1,4 @@
-import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
+import { openStudioDialog, studioStatus, studioSkeleton } from "./studio-feedback.mjs";
 import { mountGuestIdentity } from "./guest-identity.mjs";
 import {mountStayPanel} from './stay-panel.mjs';
 export const escape = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -59,6 +59,17 @@ const visitDates = (b) => `<div class="date-pair ${b.kind === "day" ? "single-da
     '<span class="date-direction" aria-hidden="true">→</span>' +
     dateField(b.kind === "event" ? "Last event day" : "Checkout", b.kind === "event" ? eventLastDay(b.departure) : b.departure)}</div>`;
 const icons = {
+  chevron: '<path d="m7 10 5 5 5-5"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  refresh: '<path d="M20 11a8 8 0 1 0-2 6M20 4v7h-7"/>',
+  light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
+  dark: '<path d="M20.5 14.5a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z"/>',
+  system: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v3m-4 0h8"/>',
+
+  panel: '<rect x="3" y="4" width="18" height="16" rx="4"/><path d="M9 4v16"/>',
+  menu: '<path d="M3 6h18M3 12h18M3 18h18"/>',
+  agent: '<path d="M13 5h-2a7 7 0 1 0 0 14h2a7 7 0 0 0 7-7m-9 1 1-4 7-7 3 3-7 7z"/>',
+  plus: '<path d="M12 4v16M4 12h16"/>',
   dashboard: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/>',
   today: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>',
   overview: '<path d="M4 4h16l2 10v6H2v-6Zm-2 10h6l2 3h4l2-3h6"/>',
@@ -75,9 +86,9 @@ const icons = {
 };
 export const studioIcon = (id) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[id] || ""}</svg>`;
 export const hostDestinations = (manager) => [
-  ["dashboard","Dashboard"],["today","Today on the Farm"],["overview","Requests & Quotes"],
-  ["calendar","Bookings & Calendar"], ...(manager ? [["guests","Guests"]] : []),
-  ["inventory","Cottages & Spaces"],["payments","Payments & Credits"], ...(manager ? [["mail","Guest email"]] : []),
+  ["dashboard","Front desk"],["today","Today’s visits"],["overview","Requests & quotes"],
+  ["calendar","Bookings & calendar"], ...(manager ? [["guests","Guests"]] : []),
+  ["inventory","Cottages & spaces"],["payments","Payments & credits"], ...(manager ? [["mail","Guest email"]] : []),
   ["appearance","Settings"],
 ];
 const groups = {
@@ -87,46 +98,87 @@ const groups = {
 };
 const activeGroup = (tab) => groups[tab] || tab;
 export const hostTabAllowed = (tab, manager, accountDirectory = false) =>
-  (tab !== "accounts" || accountDirectory) &&
+  tab === "agent" || (tab !== "accounts" || accountDirectory) &&
   hostDestinations(manager).some(([id]) => id === activeGroup(tab)) &&
   (manager || !["documents","loyalty","feedback"].includes(tab));
+// Every destination owns one heading. Keep operational content and access checks
+// in the existing modules, and put the heading before the section navigation.
+const studioPages = {
+  today: ["Today’s visits", "Arrivals, guests in house and departures.", "grove"],
+  overview: ["Requests & quotes", "Review stays, date changes and offers.", "stay"],
+  offers: ["Promotions", "Invitation codes and discounts for a stay.", "grove"],
+  calendar: ["Bookings & calendar", "Room availability and stays by date.", "farm"],
+  "calendar-month": ["Monthly calendar", "Choose a date to see availability.", "farm"],
+  reservations: ["All bookings", "Filter past and upcoming stays.", "farm"],
+  feedback: ["Private feedback", "Only booking managers can see these notes.", "garden"],
+  guests: ["Guests", "Find a guest’s visits, payments and credits.", "tree"],
+  accounts: ["Sign-in accounts", "Look up registered guest accounts.", "tree"],
+  inventory: ["Cottages & spaces", "Room readiness, beds and rates.", "stay"],
+  facilities: ["Facilities", "Amenities available to guests.", "garden"],
+  blocks: ["Date blocks", "Maintenance and retreat closures.", "stay"],
+  settings: ["Booking rules", "Changes apply to new requests only.", "garden"],
+  payments: ["Payment ledger", "Payments and corrections by booking.", "tree"],
+  documents: ["Booking documents", "Invoices, receipts and checkout statements.", "tree"],
+  loyalty: ["Loyalty credits", "Find a guest to review their credits.", "grove"],
+  mail: ["Guest email", "Messages and delivery history.", "grove"],
+  appearance: ["Settings", "Appearance on this browser.", "garden"],
+};
+
+export function studioPageHeader(tab) {
+  if (!Object.hasOwn(studioPages, tab)) return "";
+  const [title, copy, scene] = studioPages[tab];
+  const saveData = globalThis.navigator?.connection?.saveData;
+  return `<header class="studio-scene" data-scene="${saveData ? "plain" : scene}">
+    <div><h1>${e(title)}</h1><p>${e(copy)}</p></div>
+    <i class="horizon" aria-hidden="true"></i>
+  </header>`;
+}
 export function hostShell({ tab, manager, content, modules = {}, initials = "AR" }) {
+  const chatting = tab === "agent";
   const link = ([id,label], smallLabel = label) => `<button type="button" data-host-tab="${id}" aria-label="${e(label)}" title="${e(label)}" ${activeGroup(tab)===id?'aria-current="page"':''}>${studioIcon(id)}<span>${e(smallLabel)}</span></button>`;
   const moduleLinks = [["website","Site Studio"],["access","Staff & Access"]].filter(([id])=>modules[id]);
-  const title = hostDestinations(manager).find(([id])=>id===activeGroup(tab))?.[1] || "Dashboard";
-  const section = {
-    today:["Today on the Farm","Welcome arrivals, see guests in house and review checkouts."],
-    overview:["Requests & Quotes","Review new requests, date changes and exclusive retreat offers."],
-    reservations:["Bookings & Calendar","Search reservations and filter the archive."],
-  }[tab];
-  const shortcuts = [["dashboard","Dashboard"],["today","Today on the Farm"],["calendar","Bookings & Calendar"],manager?["guests","Guests"]:["overview","Requests & Quotes"]];
-  const mobileLabels = ["Dashboard","Today","Calendar",manager?"Guests":"Requests"];
-  return `<div class="workspace">
+  const queue = ["today", "overview", "reservations"].includes(tab);
+  const brand = '<a class="studio-wordmark" href="/" aria-label="Aroha Retreat"></a>';
+  const toggle = `<button type="button" data-toggle-rail aria-label="Toggle navigation" aria-expanded="true">${studioIcon("panel")}</button>`;
+  const search = `<form class="global-search" data-desk-search><label class="sr-only" for="desk-reference">${manager?"Find a booking or guest":"Find a booking reference"}</label><input id="desk-reference" name="reference" maxlength="254" minlength="2" autocomplete="off" placeholder="${manager?"Find a booking or guest":"Find booking reference"}" required><button aria-label="Search Studio" type="submit">${studioIcon("search")}</button></form>`;
+  return `<div class="workspace studio-surface ${chatting?"agent-shell":""}">
+    <aside class="rail">
+      <div class="rail-title">${brand}${toggle}</div>
+      <nav aria-label="Studio navigation">
+      ${link(["agent","New chat"])}
+      ${hostDestinations(manager).filter(([id]) => !["appearance","mail","payments","inventory"].includes(id)).map((item)=>link(item)).join("")}
+      <div class="rail-bottom">
+        ${hostDestinations(manager).filter(([id]) => ["mail","payments","inventory"].includes(id)).map((item)=>link(item)).join("")}
+        ${moduleLinks.map(([id,label])=>`<button type="button" data-studio-module="${id}">${studioIcon(id)}<span>${e(label)}</span></button>`).join("")}
+        ${link(["appearance","Settings"])}
+      </div></nav>
+    </aside>
     <header class="topbar">
-      <a class="workspace-brand" href="/" aria-label="Aroha Retreat website"><img src="/assets/brand/logo-white.svg" width="1000" height="340" alt=""><strong>Host Studio</strong></a>
-      <form class="global-search" data-desk-search><label class="sr-only" for="desk-reference">${manager?"Find a booking or guest":"Find a booking reference"}</label><input id="desk-reference" name="reference" maxlength="254" minlength="2" autocomplete="off" placeholder="${manager?"Find a booking or guest":"Find booking reference"}" required><button aria-label="Search Studio" type="submit">${studioIcon("search")}</button></form>
-      <div class="workspace-top-actions"><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button><button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button></div>
+      <div class="studio-mobile-title"><button type="button" data-desk-more aria-label="Navigation">${studioIcon("menu")}</button>${toggle}${brand}</div>
+      ${chatting?"":search}
+      <div class="workspace-top-actions">
+        ${chatting?`<button type="button" class="desk-link" data-return data-host-tab="dashboard">${studioIcon("dashboard")}Front desk</button>`:`<button type="button" class="agent-entry" data-host-tab="agent" aria-label="Agent mode">${studioIcon("agent")}Agent</button><button type="button" class="workspace-mobile-search" data-mobile-search aria-label="Search Studio">${studioIcon("search")}</button>`}
+        ${manager ? `<button type="button" class="workspace-new" data-new-booking aria-label="New booking" title="New booking">${studioIcon("plus")}<span>New booking</span></button>` : ""}
+        <button type="button" class="workspace-account" data-studio-account aria-label="Studio account">${e(initials)}</button>
+      </div>
       <p class="studio-search-feedback" data-desk-search-status role="status"></p>
     </header>
-    <aside class="rail">
-      ${manager ? '<button type="button" class="primary workspace-new" data-new-booking>＋ <span>New booking</span></button>' : ""}
-      <nav aria-label="Studio navigation"><span class="nav-caption">Workspace</span>${hostDestinations(manager).filter(([id]) => id !== "appearance").map((item)=>link(item)).join("")}
-      ${moduleLinks.map(([id,label])=>`<button type="button" data-studio-module="${id}" aria-label="${e(label)}" title="${e(label)}">${studioIcon(id)}<span>${e(label)}</span></button>`).join("")}
-      <div class="rail-bottom">${link(["appearance","Settings"])}</div></nav>
-    </aside>
-    <div class="page"><main id="main" tabindex="-1">${section ? `<div class="page-heading"><div><p class="eyebrow">${e(title)}</p><h1>${e(section[0])}</h1><p>${e(section[1])}</p></div>${manager?'<button class="primary mobile-new" data-new-booking>＋ New booking</button>':""}</div>${content}<div data-frontdesk></div>` : content}</main>
+    ${chatting ? '<main id="main" data-host-agent data-dt-mask tabindex="-1"></main>' : `
+    <div class="page"${Object.hasOwn(studioPages,tab) ? ` data-studio-page="${e(tab)}"` : ""}><main id="main" tabindex="-1">
+      ${studioPageHeader(tab)}${content}${queue ? '<div data-frontdesk></div>' : ""}
+    </main>
       <footer class="studio-footer"><span>© ${new Date().getFullYear()} Aroha Retreat</span><nav aria-label="Legal">
         <button type="button" class="text-button" data-studio-privacy>Privacy policy</button>
         <button type="button" class="text-button" data-studio-terms>Terms &amp; conditions</button>
       </nav></footer></div>
-    <nav class="bottom-nav" aria-label="Studio mobile navigation">${shortcuts.map((item,i)=>link(item,mobileLabels[i])).join("")}<button type="button" data-desk-more>${studioIcon("more")}<span>More</span></button></nav>
+    `}
   </div>`;
 }
 const memories=new Map();
-export async function mountFrontDesk(target, { tab, call, identity, openBooking, initialView, manager = false }) {
+export async function mountFrontDesk(target, { tab, call, identity, openBooking, initialView, manager = false, sample = false }) {
   const key=identity+':'+tab;
-  const s=memories.get(key)||{view:tab==='overview'?'review':tab==='today'?'arrivals':'all',filter:{},cursor:undefined,stack:[],page:null}; memories.set(key,s);
-  if (initialView && initialView !== s.view) {
+  const s=(!sample && memories.get(key))||{view:tab==='overview'?'review':tab==='today'?'arrivals':'all',filter:{},cursor:undefined,stack:[],page:null}; if (!sample) memories.set(key,s);
+  if (initialView) {
     s.view = initialView;
     s.filter = {};
     s.cursor = undefined;
@@ -151,14 +203,20 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
         : "Open a guest’s booking to continue their visit.";
     const emptyTitle = reviewing ? "No requests awaiting review." : expired ? "No expired requests match." : "No bookings in this view.";
     const emptyDescription = reviewing ? "Find archived records in Expired requests." : "Try another view or adjust your filters.";
-    const viewTabs = tab === "today" ? `<div class="task-tabs" role="group" aria-label="Today’s visits">${["arrivals","in_house","departures"].map((view)=>`<button type="button" data-desk-view="${view}" aria-pressed="${s.view === view}">${labels[view]}</button>`).join("")}</div>` : "";
+    const viewTabs = tab === "today" ? `<div class="task-tabs" role="group" aria-label="Today’s visits">${[["arrivals","Check-ins"],["in_house","In house"],["departures","Check-outs"]].map(([view,label])=>`<button type="button" data-desk-view="${view}" aria-pressed="${s.view === view}">${label}</button>`).join("")}</div>` : "";
     const requestTabs = tab === "overview" ? `<div class="task-tabs" role="group" aria-label="Request views">
       <button type="button" data-request-filter="" aria-pressed="${reviewing && !f.attention}">Active</button>
       <button type="button" data-desk-view="expired" aria-pressed="${expired}">Expired requests</button>
       ${[["new","New requests"],["change","Date changes"],["offer","Offers"]].map(([value,label])=>`<button type="button" data-request-filter="${value}" aria-pressed="${reviewing && f.attention === value}">${label}</button>`).join("")}
       <button type="button" data-host-tab="offers">Promotions</button>
     </div>` : "";
-    target.innerHTML=`${viewTabs}${requestTabs}<section class="list-surface"><div class="list-top"><div><h2>${labels[s.view]}</h2><p>${description}</p></div><button class="ghost" data-refresh>Refresh</button></div><div class="toolbar"><button class="filter-trigger ${f.kind?'filtered':''}" data-filter="kind">Visit type ${f.kind?'· '+kinds[f.kind]:''}⌄</button><button class="filter-trigger ${f.arrivalFrom||f.arrivalThrough?'filtered':''}" data-filter="date">Arrival date ⌄</button>${s.view==='review'?`<button class="filter-trigger ${f.attention?'filtered':''}" data-filter="attention">Request type ⌄</button>`:s.view==='all'?`<button class="filter-trigger ${f.status?'filtered':''}" data-filter="status">Status ⌄</button>`:''}<span class="sort-trigger">${s.view==='review'?'Hold deadline':'Arrival date'} ↑</span></div><div class="chip-line">${Object.entries(f).map(([k,v])=>`<button class="filter-chip" data-remove="${e(k)}">${e(kinds[v]||statuses[v]||attention[v]||(k==='reference'?'Reference: ':k==='arrivalFrom'?'From: ':'Through: ')+v)} ×</button>`).join('')}${Object.keys(f).length?'<button class="clear-filters" data-clear>Clear all</button>':''}</div><p role="status" data-desk-status>${s.page?'':'Loading bookings…'}</p><div data-desk-results ${busy?'aria-busy="true"':''}>${rows.length?`<table class="booking-table"><thead><tr>${['Guest','Visit','Dates',s.view==='review'?'To review':'Status','Total','Action'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(b=>`<tr><td><div class="guest-cell"><span class="avatar" aria-hidden="true">${e(b.guestName.slice(0,1))}</span><div><button class="name-button" data-desk-open="${e(b.id)}">${e(b.guestName)}</button><small>${e(b.reference)}</small></div></div></td><td><span class="cell-main">${kinds[b.kind]}</span><span class="cell-sub">${b.adults} adult(s)${b.childrenCount?' · '+b.childrenCount+' under 10':''}</span></td><td><span class="cell-main">${format(b.arrival)}</span><span class="cell-sub">${b.kind==='day'?'Day visit':'Through '+format(b.kind==='event'?new Date(Date.parse(b.departure+'T00:00:00Z')-86400000).toISOString().slice(0,10):b.departure)}</span></td><td><span class="badge ${b.attention==='change'?'purple':b.status==='confirmed'?'green':''}">${e(attention[b.attention]||statuses[b.status])}</span></td><td class="money">${money(b.totalPaise)}</td><td><button class="row-action" data-desk-open="${e(b.id)}" ${manager && b.status === "checked_in" ? "data-desk-checkout" : ""}>${manager && b.status === "checked_in" ? "Check out" : s.view==='review'?'Review':s.view==='arrivals'?'Check in':'Open'} →</button></td></tr>`).join('')}</tbody></table>`:`<div class="empty-state"><h3>${s.page?emptyTitle:'Loading your workspace…'}</h3><p>${s.page?emptyDescription:''}</p></div>`}</div><div class="table-footer"><span>Page ${s.stack.length+1}${s.page?' · '+rows.length+' bookings':''}</span><div class="pagination"><button data-previous ${!s.stack.length||busy?'disabled':''}>← Previous</button><button data-next ${!s.page?.nextCursor||busy?'disabled':''}>Next →</button></div></div></section>`;
+    const count = rows.length + (rows.length === 1 ? " booking" : " bookings");
+    const title = s.view === "all" && tab === "reservations" ? "Booking list" : labels[s.view];
+    const filterControl = (key, label, selected) => `<button type="button" class="filter-trigger ${selected?'filtered':''}" data-filter="${key}" aria-haspopup="dialog">${label}${studioIcon('chevron')}</button>`;
+    const filters = filterControl("kind", "Visit type", f.kind) +
+      filterControl("date", "Arrival date", f.arrivalFrom || f.arrivalThrough) +
+      (reviewing ? filterControl("attention","Request type", f.attention) : s.view === "all" ? filterControl("status","Status", f.status) : "");
+    target.innerHTML=`${viewTabs}${requestTabs}<section class="list-surface"><div class="list-top"><div><h2>${title}</h2>${s.page ? ` <span class="result-count">${rows.length}</span>` : ""}<p>${description}</p></div><button class="ghost" data-refresh>${studioIcon("refresh")}Refresh</button></div><div class="toolbar">${filters}</div><div class="chip-line">${Object.entries(f).map(([k,v])=>`<button class="filter-chip" data-remove="${e(k)}">${e(kinds[v]||statuses[v]||attention[v]||(k==='reference'?'Reference: ':k==='arrivalFrom'?'From: ':'Through: ')+v)} ×</button>`).join('')}${Object.keys(f).length?'<button class="clear-filters" data-clear>Clear all</button>':''}</div><div class="list-meta"><p role="status" data-desk-status>${s.page?'':'Loading bookings…'}</p><span class="sort-trigger">${s.view==='review'?'Hold deadline':'Arrival date'} ↑</span></div><div data-desk-results ${busy?'aria-busy="true"':''}>${rows.length?`<table class="booking-table"><thead><tr>${['Guest','Visit','Dates',s.view==='review'?'To review':'Status','Total','Action'].map(t=>`<th scope="col">${t}</th>`).join('')}</tr></thead><tbody>${rows.map(b=>`<tr><td><div class="guest-cell"><span class="avatar" aria-hidden="true">${e(b.guestName.trim().split(/\s+/).slice(0,2).map(word=>word.slice(0,1)).join("").toUpperCase())}</span><div><button class="name-button" data-desk-open="${e(b.id)}">${e(b.guestName)}</button><small>${e(b.reference)}</small></div></div></td><td><span class="cell-main">${kinds[b.kind]}</span><span class="cell-sub">${b.adults} ${b.adults === 1 ? "adult" : "adults"}${b.childrenCount?' · '+b.childrenCount+' under 10':''}</span></td><td><span class="cell-main">${format(b.arrival)}</span><span class="cell-sub">${b.kind==='day'?'Day visit':'to '+format(b.kind==='event'?new Date(Date.parse(b.departure+'T00:00:00Z')-86400000).toISOString().slice(0,10):b.departure)}</span></td><td><span data-status-tone="${e(b.attention || b.status)}" class="badge ${b.attention==='change'?'purple':b.status==='confirmed'?'green':''}">${e(attention[b.attention]||statuses[b.status])}</span></td><td class="money">${money(b.totalPaise)}</td><td><button class="row-action" data-desk-open="${e(b.id)}" ${manager && b.status === "checked_in" ? "data-desk-checkout" : ""}>${manager && b.status === "checked_in" ? "Check out" : s.view==='review'?'Review':s.view==='arrivals'?'Check in':'Open'}${studioIcon('arrow')}</button></td></tr>`).join('')}</tbody></table>`:s.page?`<div class="empty-state"><h3>${emptyTitle}</h3><p>${emptyDescription}</p></div>`:busy?studioSkeleton():""}</div><div class="table-footer" ${s.stack.length || s.page?.nextCursor ? "" : "hidden"}><span>Page ${s.stack.length+1} · ${count}</span><div class="pagination"><button data-previous ${!s.stack.length||busy?'disabled':''}>← Previous</button><button data-next ${!s.page?.nextCursor||busy?'disabled':''}>Next →</button></div></div></section>`;
     target.querySelectorAll('[data-desk-view]').forEach(b=>b.onclick=()=>{s.view=b.dataset.deskView;s.filter={};clearPage();s.page=null;void load();});
     target.querySelectorAll("[data-request-filter]").forEach((control) => {
       control.onclick = () => {
@@ -223,9 +281,9 @@ export async function mountFrontDesk(target, { tab, call, identity, openBooking,
 
 export async function openStudioBooking({
   id, trigger, api, call, manager, openLegacy, guestIdentityEnabled = false,
-  initialSection = "overview", onChanged = () => {}, composeEmail,
+  initialSection = "overview", onChanged = () => {}, composeEmail, onDenied, sample = false,
 }) {
-    const d=document.createElement('dialog');d.className='booking-panel';d.setAttribute('data-dt-mask','');d.setAttribute('aria-label','Booking details');d.innerHTML='<div class="dialog-head"><h2>Opening booking…</h2><button data-close aria-label="Close booking details">×</button></div><p role="status" data-studio-progress>Loading booking details…</p>';document.body.append(d);openStudioDialog(d);
+    const d=document.createElement('dialog');d.className='booking-panel';d.setAttribute('data-dt-mask','');d.setAttribute('aria-label','Booking details');d.innerHTML='<div class="dialog-head"><h2>Booking details</h2><button data-close aria-label="Close booking details">×</button></div><p role="status" data-studio-progress>Loading booking details…</p>'+studioSkeleton("detail");document.body.append(d);openStudioDialog(d);
     let b, section = ["checkin", "checkout"].includes(initialSection) ? "overview" : initialSection;
     let pending, working = false, uncertain = false;
     const unresolvedCheckout = () => uncertain && pending?.input.action === "complete";
@@ -241,8 +299,10 @@ export async function openStudioBooking({
     async function fetchBooking(){const name=b?.guestName;b=await api('reservation-detail',{id});if(!b.guestName&&name)b.guestName=name;}
     function render(){
       if(!d.isConnected)return;
+      delete d.dataset.confirming;
+      d.setAttribute("aria-label", "Booking details");
       const review=b.status==='pending_approval',change=b.status==='confirmed'&&b.changeRequest;
-      const now = Date.now();
+      const now = sample ? sample.asOf : Date.now();
       const starts=b.startsAt||Date.parse(b.arrival+'T00:00:00+05:30'), checkinOpen=now>=starts;
       const today = new Date(now + 19_800_000).toISOString().slice(0, 10);
       const requestWindowPassed = review && (b.arrival < today || (b.kind && Number.isFinite(b.endsAt) && b.endsAt <= now));
@@ -258,22 +318,29 @@ export async function openStudioBooking({
       d.innerHTML=`<div class="dialog-head booking-heading"><div class="booking-heading-copy"><div class="eyebrow">${review||change?'Review request':'Booking details'}</div><h2>${e(b.contact?.name||b.guestName||'Guest')}</h2><div class="dialog-reference">${e(b.reference)} <span class="badge">${e(statuses[b.status])}</span>${b.guestNumber ? `<span class="identity-number">Guest #${Number(b.guestNumber)}</span>` : ""}</div></div><button class="icon-button ghost" data-close aria-label="Close booking details" ${canClose()?'':'disabled'}>×</button></div><div class="panel-tabs" role="group" aria-label="Booking sections">${['overview',...(manager&&guestIdentityEnabled?['identity']:[]),'payments','messages','activity'].map(x=>`<button data-section="${x}" aria-pressed="${section===x}">${x[0].toUpperCase()+x.slice(1)}</button>`).join('')}</div><div class="panel-body" data-body></div><footer class="panel-footer"><div role="status" data-action-status></div><div class="action-row">${manager?(uncertain?`<button class="primary" data-retry>${unresolvedCheckout() ? "Retry same checkout" : unresolvedCheckin() ? "Retry same check-in" : "Retry same action"}</button>`:change?'<button class="danger" data-action="decline_change">Keep original dates</button><button class="primary" data-action="approve_change">Approve new dates</button>':review?`<button class="danger" data-action="decline">Decline</button>${requestWindowPassed||prepareOffer?'':'<button class="primary" data-action="approve">Accept request</button>'}`:b.status==='confirmed'?`<button class="primary" data-action="checkin" ${checkinOpen?'':'disabled'}>Check in guest</button>`:b.status==='checked_in'?`<button class="primary" data-action="complete">Check out guest</button>`:''):''}<button class="${prepareOffer?'primary':'ghost'}" data-legacy ${uncertain||working?'disabled':''}>${prepareOffer?'Prepare offer':'More booking options'}</button></div><small data-action-hint aria-live="polite">${e(hint)}</small></footer>`;
       d.querySelector('[data-close]').onclick=close;
       d.querySelectorAll('[data-section]').forEach(x=>{x.disabled=working||uncertain;x.onclick=()=>{section=x.dataset.section;render();d.querySelector('[aria-pressed=true][data-section]')?.focus();};});
-      d.querySelector('[data-legacy]').onclick=()=>{d.close();void openLegacy(id);};
+      if (sample) {
+        d.querySelector(".eyebrow").textContent = "Sample booking";
+        d.querySelector("[data-action-hint]").textContent = "Practice only · 3 pm IST. No emails or real changes.";
+        d.querySelectorAll('[data-legacy],[data-section="payments"],[data-section="messages"],[data-action="approve"],[data-action="decline"]').forEach(control=>control.remove());
+      } else d.querySelector('[data-legacy]').onclick=()=>{d.close();void openLegacy(id);};
       d.querySelectorAll('[data-action]').forEach(x=>x.onclick=()=>confirmAction(x.dataset.action));d.querySelector('[data-retry]')?.addEventListener('click',()=>void submit());
       const body=d.querySelector('[data-body]');
-      if(section==='overview')body.innerHTML=`${change?`<div class="review-warning"><strong>Requested date change</strong><p>Original: ${format(b.arrival)} → ${format(b.departure)} · ${money(b.total)}</p><p>Requested: ${format(b.changeRequest.arrival)} → ${format(b.changeRequest.departure)} · ${money(b.changeRequest.total)}</p></div>`:''}<div class="section-label">Their visit</div>${visitDates(b)}<dl class="booking-facts"><div><dt>Visit</dt><dd>${kinds[b.kind]||'Private room'}</dd></div><div><dt>Guests</dt><dd>${b.adults??b.guests} ${(b.adults??b.guests)===1?"adult":"adults"} · ${b.children||0} under 10</dd></div><div class="accommodation-fact"><dt>Accommodation</dt><dd>${e((b.unitNames||[]).join(', ')||'Host allocation')}</dd></div></dl>${b.note?`<section class="panel-section"><h3>Guest request</h3><div class="note-card">${e(b.note)}</div></section>`:''}<section class="panel-section"><h3>Booking total</h3><div class="price-line total"><span>Total</span><span>${money(b.total)}</span></div>${review?`<p>Respond by ${new Date(b.expiresAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST.</p>`:''}</section>`;
+      if(section==='overview')body.innerHTML=`${change?`<div class="review-warning"><strong>Requested date change</strong><p>Original: ${format(b.arrival)} → ${format(b.departure)} · ${money(b.total)}</p><p>Requested: ${format(b.changeRequest.arrival)} → ${format(b.changeRequest.departure)} · ${money(b.changeRequest.total)}</p></div>`:''}<div class="section-label">Their visit</div>${visitDates(b)}<dl class="booking-facts"><div><dt>Visit</dt><dd>${kinds[b.kind]||'Private room'}</dd></div><div><dt>Guests</dt><dd>${b.adults??b.guests} ${(b.adults??b.guests)===1?"adult":"adults"}${b.children?' · '+b.children+' under 10':''}</dd></div><div class="accommodation-fact"><dt>Accommodation</dt><dd>${e((b.unitNames||[]).join(', ')||'Host allocation')}</dd></div></dl>${b.note?`<section class="panel-section"><h3>Guest request</h3><div class="note-card">${e(b.note)}</div></section>`:''}<section class="panel-section"><h3>Booking total</h3><div class="price-line total"><span>Total</span><span>${money(b.total)}</span></div>${review?`<p>Respond by ${new Date(b.expiresAt).toLocaleString('en-IN',{timeZone:'Asia/Kolkata'})} IST.</p>`:''}</section>`;
       if (section === "identity" && guestIdentityEnabled && manager) {
         const target = document.createElement("div");
         body.append(target);
-        void mountGuestIdentity(target, { call: api, bookingId: id });
+        void mountGuestIdentity(target, { call: api, bookingId: id, onUploaded: () => onChanged("identity") });
       }
-      if(section==='payments')void mountStayPanel(body,{booking:b,manager,staff:true,call,onMutation:async()=>{await fetchBooking();await onChanged();}});
+      if(section==='payments')void mountStayPanel(body,{booking:b,manager,staff:true,call,onMutation:async()=>{await fetchBooking();await onChanged("payments");}});
       if(section==='activity')body.innerHTML=bookingTimeline(b.history);
       if(section==='messages'){body.innerHTML='<p role="status" data-studio-progress>Loading email updates…</p>';void api('communications',{id}).then(p=>{if(!body.isConnected)return;const rows = (p.notifications || []).map((item) => `<article class="note-card"><strong>${e(item.channel === "host_review_reminder" ? "Host review reminder" : item.channel.replace(/^guest_/,"").replaceAll("_"," "))}</strong><p>${e(item.status.replaceAll("_"," "))}</p></article>`).join("");
         body.innerHTML = '<h3>Email updates</h3>' + (rows || '<p>No email updates yet.</p>') + (manager && composeEmail && b.owner ? '<button type="button" class="outline-button" data-compose-booking>Compose email</button>' : '');
         body.querySelector('[data-compose-booking]')?.addEventListener('click', () => { d.close(); composeEmail(b.owner, b.id); });}).catch(()=>{if(body.isConnected)body.textContent='Email updates could not load. Reopen Messages to retry.';});}
     }
     function denyBookingAccess() {
+      delete d.dataset.confirming;
+      d.setAttribute("aria-label", "Booking access changed");
+      onDenied?.();
       pending = null;
       working = false;
       uncertain = false;
@@ -372,21 +439,37 @@ export async function openStudioBooking({
         checkin: ["Has the guest arrived?", "Verify their identity and actual arrival. This does not record a payment.", "Confirm check-in"],
         complete: ["Check out this guest now?", "Confirm the guest has left. Checkout records the actual departure, even before the scheduled time. Any outstanding balance remains due.", "Confirm checkout"],
       }[action];
-      status.innerHTML = `<strong>${title}</strong><p>${description}</p>
+      d.dataset.confirming = action;
+      d.setAttribute("aria-label", sample ? "Sample · " + title : title);
+      const dates = action.endsWith("_change") && b.changeRequest
+        ? `<div class="review-warning"><p>Original · ${format(b.arrival)} → ${format(b.departure)} · ${money(b.total)}</p><p>Requested · ${format(b.changeRequest.arrival)} → ${format(b.changeRequest.departure)} · ${money(b.changeRequest.total)}</p></div>`
+        : visitDates(b);
+      status.innerHTML = `<strong>${sample ? "Sample · " : ""}${title}</strong>${dates}<p>${description}</p>
         ${checkout ? '<p data-checkout-balance>Loading recorded balance…</p>' : ""}
         <div class="confirmation-actions"><button class="ghost" data-keep>Keep reviewing</button><button class="${action === "decline" ? "danger" : "primary"}" data-confirm>${label}</button></div>`;
       status.querySelector("[data-keep]").onclick = () => {
         render();
-        if (checkout) d.querySelector('[data-action="complete"]')?.focus();
+        d.querySelector(`[data-action="${action}"]`)?.focus();
       };
+      status.querySelector("[data-keep]").focus({preventScroll:true});
+      d.scrollTop = 0;
       if (checkout) {
-        status.querySelector("[data-keep]").focus();
         const balance = status.querySelector("[data-checkout-balance]");
+        balance.toggleAttribute("data-studio-progress", b.total != null);
         if (b.total == null) balance.textContent = "This booking has no agreed total yet.";
         else void call("getFinancialSummary", { id }).then(summary => {
-          if (balance.isConnected && !working)
-            balance.textContent = `Recorded payments ${money(summary.paidPaise, 2)} · Balance due ${money(summary.balanceDuePaise, 2)}`;
+          if (!balance.isConnected || working) return;
+          balance.removeAttribute("data-studio-progress");
+          balance.replaceChildren();
+          for (const [name, amount] of [["Recorded payments", summary.paidPaise], ["Balance due", summary.balanceDuePaise]]) {
+            const row = document.createElement("span");
+            const value = document.createElement("strong");
+            value.textContent = money(amount, 2);
+            row.append(name + " ", value);
+            balance.append(row);
+          }
         }).catch(() => {
+          balance.removeAttribute("data-studio-progress");
           if (balance.isConnected && !working)
             balance.textContent = "Balance preview unavailable. You can still confirm checkout.";
         });
@@ -413,11 +496,11 @@ export async function openStudioBooking({
         uncertain = false;
         working = false;
         render();
-        d.querySelector("[data-action-status]").textContent = checkout
+        d.querySelector("[data-action-status]").textContent = sample ? "Sample booking updated. No email sent." : checkout
           ? "Guest checked out. Payments and documents are available in Payments."
           : checkin ? "Guest checked in. Check Messages for delivery status."
           : "Booking updated. Check Messages for delivery status.";
-        void Promise.resolve().then(onChanged).catch(() => {});
+        void Promise.resolve().then(() => onChanged(checkout ? "checkout" : checkin ? "checkin" : "overview")).catch(() => {});
       }
       catch (err) {
         working = false;

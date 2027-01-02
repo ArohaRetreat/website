@@ -1,3 +1,27 @@
+## Host Studio 0.36.0 · #250
+
+At 375, 768 and 1280px verify the header action for managers, hidden creation controls for viewers, Hrudhi’s composer, the month grid, queue labels, account switching, the staff module picker and the editor rail. Check the scroll position of the header and the Save draft action. Exercise keyboard focus and delayed reads. See [the host guide](../../docs/website-host-guide.md).
+
+Delay a Studio lookup and check Hrudhi’s name, activity, completion, error and New chat. Check dashboard and list placeholders on phones and desktop, keyboard focus, reduced motion and the portrait fallback. The same host stylesheet covers People & access and website editing. Keep the guest booking route independent.
+
+Review the actual controls in bookings, People & access and the editor with synthetic data. Check the guest picker inside New booking, booking tabs, filters, invite-code validation and toolbar wrapping at 320 and 390 px. Confirm palette and typography changes follow the signed-in account across frames. scripts/build-website.mjs checks the final host stylesheet order and guest exclusion. Keep visual acceptance separate from deployment.
+
+Test **Browse samples** in [pre-production practice mode](../../docs/website-host-guide.md) with node --test tests/sample-studio.test.mjs. Keep the 12 visits in memory, separate from the signed-in desk cache. Reconcile the ledger, guest balances and Agent chart. Verify viewer restrictions, Reset, Exit, zero live calls from sample tasks and production bundle exclusion.
+
+The [remaining Studio pages](../../docs/website-host-guide.md) use website/studio-pages.css and existing retreat media. Check one page heading above the task tabs, manager-only actions, room status text and readable ledger amounts at 320 and 1440 px. Keep Front desk and Agent separate from these compact headers. Use synthetic visits only. Verify the hosted assets separately from local fixture screenshots.
+
+Check the [desk and Agent](../../docs/host-agent.md) with a viewer and manager, concurrent arrivals, a day change in India and a fixed sample clock. Verify that every booking action still uses the existing confirmation panel.
+
+The four queues use server counts and filtered searches. Maintain the [Agent mode contract](../../docs/host-agent.md) and the executable skills under website/host-agent/skills. The conversation orchestrates reads and reviewed actions through Studio. Preserve the separate pre-prod-only identity gate, manager checks, version validation, same-key recovery and server attendance rules. Run node --test tests/host-agent.test.mjs tests/frontdesk.test.mjs and exercise both roles at phone and desktop widths with synthetic data.
+
+The front desk day arc and Agent tree are documented under Living farm scenes in the same contract. Run node --test tests/studio-living.test.mjs. Stage and upload the three studio-*.webp objects before a pre-prod deploy; the preflight rejects missing media.
+
+Exercise guest → loyalty → visits → selection and ID upload → confirmed check-in using isolated fixtures. Verify the activity list, role gates, interrupted plans and that only the matching saved action enables continuation.
+
+Run node --test tests/sample-studio.test.mjs for the synthetic clock, role gates, attendance agreement with the booking domain, reset and UI isolation. Never pass the signed-in booking client into the practice session.
+
+Promotes the Studio changes from preprod b7e3a58 onto production with the existing ID consent policy and private booking labels. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
+
 ## Guest booking portal navigation · issue #218
 
 Website 0.34.15 promotes the guest navigation, loading feedback and compact header verified in pre-production. Account reads retain the visible view during loading and discard superseded results. Screen changes respect reduced motion and keyboard navigation. This release updates Hosting.

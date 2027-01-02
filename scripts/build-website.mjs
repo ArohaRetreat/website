@@ -11,7 +11,7 @@ import { renderMap, mapDefaults } from "../website/map-render.mjs";
 import { verifyBundledFilms } from "./media-integrity.mjs";
 import { verifyNaturaAssets } from "./natura-assets.mjs";
 import { fileURLToPath } from "node:url";
-import { mkdir, cp, readFile, writeFile, copyFile, rm } from "node:fs/promises";
+import { access, readdir, mkdir, cp, readFile, writeFile, copyFile, rm } from "node:fs/promises";
 import { renderSite, esc } from "../website/render.mjs";
 import { livingMapSeo, lodgingMarkup, publicPageHead, renderDayVisitPage, renderNotFoundPage } from "../website/public-site-pages.mjs";
 import {
@@ -84,6 +84,10 @@ for (const file of [
   "material.css",
   "site.css",
   "admin.css",
+  "studio-pages.css",
+  "studio-controls.css",
+  "studio-motion.css",
+  "studio-layout.css",
   "field.css",
   "hrudhi-gate.css",
   "guest-experience.css",
@@ -212,12 +216,13 @@ const bookingAtmosphereHead = `<script data-aroha-booking-atmosphere>${bookingAt
 // Authenticated booking surfaces are distinct documents, with no demo selectors or analytics bootstraps.
 for(const route of ['book','admin/bookings']){
  await mkdir(new URL(route+'/',dist),{recursive:true});
- await writeFile(new URL(route+'/index.html',dist),`<!doctype html><html lang="en"><head><meta charset="utf-8">${route==='book'?bookingAtmosphereHead:''}${rumHead}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#163e2d"><meta name="robots" content="noindex,nofollow"><title>${route==='book'?'Your stay at Aroha':'Bookings · Aroha Host Studio'}</title><link rel="icon" href="/assets/brand/favicon.svg"><link rel="stylesheet" href="/assets/booking.css"><link rel="stylesheet" href="/assets/material.css"><script type="module" src="/assets/booking.js"></script></head><body><a class="skip" href="#main">Skip to content</a><div class="review-banner">Host-approved reservations · Published visit rates · Published exclusive day rate · No online payment</div><div id="app" data-dt-mask><main class="loading">Opening a little space for you…</main></div><div id="toast" role="status" aria-live="polite"></div><dialog id="detail" data-dt-mask></dialog><noscript>Sign-in and booking requests need JavaScript. Please contact your hosts to arrange a visit.</noscript></body></html>`);
+ await writeFile(new URL(route+'/index.html',dist),`<!doctype html><html lang="en"><head><meta charset="utf-8">${route==='book'?bookingAtmosphereHead:''}${rumHead}<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#163e2d"><meta name="robots" content="noindex,nofollow"><title>${route==='book'?'Your stay at Aroha':'Bookings · Aroha Host Studio'}</title><link rel="icon" href="/assets/brand/favicon.svg"><link rel="stylesheet" href="/assets/booking.css"><link rel="stylesheet" href="/assets/material.css">${route==='book'?'':'<link rel="stylesheet" href="/assets/studio-controls.css"><link rel="stylesheet" href="/assets/studio-motion.css"><link rel="stylesheet" href="/assets/studio-layout.css">'}<script type="module" src="/assets/booking.js"></script></head><body><a class="skip" href="#main">Skip to content</a><div class="review-banner">Host-approved reservations · Published visit rates · Published exclusive day rate · No online payment</div><div id="app" data-dt-mask>${route==='book'?'<main class="loading">Opening a little space for you…</main>':'<main class="loading"><p role="status" class="studio-boot" data-studio-progress>Opening booking workspace…</p></main>'}</div><div id="toast" role="status" aria-live="polite"></div><dialog id="detail" data-dt-mask></dialog><noscript>Sign-in and booking requests need JavaScript. Please contact your hosts to arrange a visit.</noscript></body></html>`);
 }
 await copyFile(new URL('website/booking.css',root),new URL('booking.css',assets));
 await copyFile(new URL('website/frontdesk.css',root),new URL('frontdesk.css',assets));
 await copyFile(new URL('website/host-operations.css',root),new URL('host-operations.css',assets));
 await copyFile(new URL('website/stay-panel.css',root),new URL('stay-panel.css',assets));
+await copyFile(new URL('website/studio-living.css',root),new URL('studio-living.css',assets));
 {
  await copyFile(new URL('website/booking-concierge.css',root),new URL('booking-concierge.css',assets));
  const path=new URL('book/index.html',dist);let html=await readFile(path,'utf8');
@@ -260,3 +265,20 @@ if (mediaManifest) {
   await rewriteStaticMedia(fileURLToPath(dist), mediaManifest);
   console.log(deploymentEnvironment.name + " Hosting shell: " + await assertShellBudget(fileURLToPath(dist)) + " bytes.");
 }
+
+// Check the emitted documents and lazy chunks on the same build that ships.
+const output = fileURLToPath(dist);
+await access(output + "/assets/studio-controls.css");
+await access(output + "/assets/studio-motion.css");
+await access(output + "/assets/studio-layout.css");
+for (const route of ["admin", "admin/modules/bookings", "admin/modules/website", "book"]) {
+  const html = await readFile(output + "/" + route + "/index.html", "utf8");
+  const layout = html.indexOf("/assets/studio-layout.css");
+  const motion = html.indexOf("/assets/studio-motion.css");
+  const controls = html.indexOf("/assets/studio-controls.css");
+  const base = html.indexOf("/assets/material.css");
+  if (route === "book" ? controls !== -1 || motion !== -1 || layout !== -1 : base === -1 || controls <= base || motion <= controls || layout <= motion)
+    throw Error("STUDIO_CONTROL_SCOPE " + route);
+}
+const sampleChunks=(await readdir(output+'/assets/chunks')).filter(name=>/^sample-studio-.*\.js$/.test(name));
+if(sampleChunks.length!==Number(deploymentEnvironment.preprod))throw Error("SAMPLE_STUDIO_BUILD_SCOPE");

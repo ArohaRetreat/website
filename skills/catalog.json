@@ -219,6 +219,13 @@
       "entrypoints": [
         "website/site.mjs",
         "website/admin.mjs",
+        "website/studio.mjs",
+        "website/studio-pages.css",
+        "website/studio-controls.css",
+        "website/studio-motion.css",
+        "website/studio-layout.css",
+        "website/studio-feedback.mjs",
+        "website/studio-appearance.mjs",
         "scripts/build-website.mjs",
         "website/map.mjs"
       ],
@@ -232,6 +239,8 @@
       ],
       "testCommands": [
         "npm run test:website",
+        "node --test tests/studio-pages.test.mjs",
+        "node --test tests/studio.test.mjs tests/material-controls.test.mjs",
         "npm run build:website"
       ],
       "continuation": "skills/service-aroha-website/continuation.md",
@@ -326,6 +335,20 @@
       "entrypoints": [
         "functions/booking/store.mjs",
         "website/booking.mjs",
+        "website/studio-views.mjs",
+        "website/studio-living.mjs",
+        "website/studio-living.css",
+        "website/studio-pages.css",
+        "website/studio-controls.css",
+        "website/studio-motion.css",
+        "website/studio-layout.css",
+        "website/studio-feedback.mjs",
+        "website/studio-appearance.mjs",
+        "website/host-agent/agent.mjs",
+        "website/host-agent/skills/index.mjs",
+        "website/host-agent/render.mjs",
+        "website/testing/sample-studio.mjs",
+        "website/testing/sample-data.mjs",
         "functions/booking/products.mjs"
       ],
       "owner": "ArohaRetreat",
@@ -337,9 +360,14 @@
         "docs/api/aroha-booking-v1.json",
         "functions/booking/contract.json",
         "firestore.indexes.json",
-        "docs/booking-products-contract.md"
+        "docs/booking-products-contract.md",
+        "docs/host-agent.md"
       ],
       "testCommands": [
+        "node --test tests/studio-living.test.mjs tests/host-agent.test.mjs",
+        "node --test tests/studio-pages.test.mjs",
+        "node --test tests/studio.test.mjs tests/material-controls.test.mjs",
+        "node --test tests/sample-studio.test.mjs",
         "npm test",
         "npm run build",
         "node scripts/delivery/run-node-tests.mjs api-integration"

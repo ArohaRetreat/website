@@ -1,3 +1,25 @@
+## Host Studio 0.36.0 · #250
+
+At 375, 768 and 1280px verify the header action for managers, hidden creation controls for viewers, Hrudhi’s composer, the month grid, queue labels, account switching, the staff module picker and the editor rail. Check the scroll position of the header and the Save draft action. Exercise keyboard focus and delayed reads. See [the host guide](../../docs/website-host-guide.md).
+
+Delay a Studio lookup and check Hrudhi’s name, activity, completion, error and New chat. Check dashboard and list placeholders on phones and desktop, keyboard focus, reduced motion and the portrait fallback. The same host stylesheet covers People & access and website editing. Keep the guest booking route independent.
+
+Review the actual controls in bookings, People & access and the editor with synthetic data. Check the guest picker inside New booking, booking tabs, filters, invite-code validation and toolbar wrapping at 320 and 390 px. Confirm palette and typography changes follow the signed-in account across frames. scripts/build-website.mjs checks the final host stylesheet order and guest exclusion. Keep visual acceptance separate from deployment.
+
+The [remaining Studio pages](../../docs/website-host-guide.md) use website/studio-pages.css and existing retreat media. Check sign-in, People & access and all ten Site Studio sections with synthetic accounts. At 320 px confirm the Section picker retains unsaved edits and nested Farm tour media fits. Check desktop navigation separately. Verify the hosted assets separately from local fixture screenshots.
+
+Verify the [farm and tree](../../docs/host-agent.md) with slow or blocked artwork, short phone screens, reduced motion, light and dark themes. Keep the next action and the schedule usable without the illustration. Use the existing media manifest and shell budget.
+
+The booking module lazy-loads [Agent mode](../../docs/host-agent.md) as the initial Bookings view. Check the centred desktop composer and bottom phone composer, navigation drawer, Tasks menu, and direct Front desk button. Keep the guest booking site, Studio login, website drafts, consent copy and pinned Natura integration independent. Review the [host guide](../../docs/website-host-guide.md) against the served build.
+
+Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion.
+
+Keep Forest aligned with the public site’s forest, ivory, leaf and bronze colours. Use the existing Aroha wordmark and icon. Verify saved Clay and River slate settings on the desk and in chat.
+
+Verify the compact composer and sidebar, reduced motion and touch targets on phone and desktop. Run AROHA_ENVIRONMENT=production npm run build to check sample-module exclusion.
+
+Promotes the Studio changes from preprod b7e3a58 onto production with the existing ID consent policy and private booking labels. Check the linked PR and live release metadata for delivery state. Synthetic tests do not establish live account, inbox or telemetry acceptance.
+
 ## Hrudhi Day Visit planning source
 
 The offline Hrudhi provider pilot compares the candidate role orders with fixed public facts and a USD 1 per-run budget. Use the plan mode for credential-free verification and the dedicated pilot keys for actual calls. Pilot receipts differ from deployed pre-prod telemetry. See [Hrudhi benchmark receipts](../../docs/hrudhi-chat/evaluation-receipts.md).

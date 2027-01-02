@@ -1,3 +1,21 @@
+## Website 0.36.0 — Host Studio front desk and Agent mode
+
+- Start a booking from the top bar in any booking view, including Hrudhi. Collapse navigation while editing the website. Staff access, bookings and the editor now share a responsive grid, larger controls and the same colours and typography.
+
+- Meet Hrudhi in Agent mode. Follow live booking checks beside each answer. Loading screens now outline the incoming dashboard, calendar, guest details and lists. Turn on reduced motion on your device to keep these indicators still.
+
+- Filter visits, search for a guest and review a booking with larger tap targets on phones. Read validation messages below the field. Saved colours and fonts now carry through to People & access and the website editor.
+- Follow the same farm illustrations through bookings, guests, cottages, payments, email, settings, staff access and website editing. On phones, see all booking tabs, read payment details together and switch website sections from one menu.
+- See the day over the farm on the front desk. The sun follows India time, arrivals and departures sit at their scheduled times, and the heading names the next visit or one that is overdue.
+- Ask from the tree in Agent mode. Its roots show what the assistant can read and light up as you type. Steps grow a leaf when they finish, and room status shows each cottage as ready, needing cleaning or closed.
+- Carry Aroha’s forest green, ivory and retreat logo from the website into Agent mode and the front desk. Saved colour preferences still apply.
+- Choose **Try sample data** in pre-production to explore 12 bookings, eight guests, rooms and promotions. Managers can practise attendance and compare sample feedback, loyalty credits and ledger entries with Agent reports.
+- Fit more of the Agent conversation on phones and desktops. Keep the composer in view and respect reduced motion when switching tasks, opening results and reviewing changes.
+- Open review, arrival, in-house and departure queues from the front desk and start check-in or checkout directly from the schedule.
+- Start Bookings in Agent mode with Chat and Tasks, phone navigation and a collapsible desktop sidebar. Ask guided questions about bookings, rooms and loyalty. Review changes in the existing booking panel. Private ID upload remains limited to pre-production.
+- Follow live checks in the expandable activity list. Related reads run together. Choose the correct guest or booking and review changes in a focused confirmation dialog.
+- Compare daily counts and net payments, expand exact daily amounts and download aggregate CSV files. Read formatted instructions and use grouped action buttons on phones and desktops.
+
 ## Website 0.35.1 — Clearer analytics and privacy wording
 
 - Explain optional analytics and performance data in plain language in the cookie banner and privacy settings. Use the same wording in booking disclosures and privacy pages.

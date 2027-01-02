@@ -3,6 +3,27 @@ name: service-aroha-booking
 description: Maintain Aroha's authenticated overnight reservations and host inventory.
 ---
 
+Load website/studio-layout.css last in Studio only. Use the shared 8px spacing scale, 12-column grid, 1280px container, 64px sticky header and 240px collapsible rail. Keep account-based colour roles, tabular figures, 65ch prose and visible keyboard focus. Check 40px minimum targets and 44px touch controls at 375, 768 and 1280px.
+
+Keep website/studio-motion.css after website/studio-controls.css in host documents only. Use website/studio-feedback.mjs for accessible pending states. Verify Hrudhi’s activity against real skill events, including interrupted reads, and preserve reduced motion. See [Agent mode](../../docs/host-agent.md).
+
+Test **Browse samples** in [pre-production practice mode](../../docs/website-host-guide.md) with node --test tests/sample-studio.test.mjs. Keep the 12 visits in memory, separate from the signed-in desk cache. Reconcile the ledger, guest balances and Agent chart. Verify viewer restrictions, Reset, Exit, zero live calls from sample tasks and production bundle exclusion.
+
+Load website/studio-controls.css after material.css in the host documents only. Check the account preferences in website/studio-appearance.mjs across module changes and sign-out. Verify popovers, validation messages, date grids, keyboard focus and dialog actions at phone and desktop sizes. Run node --test tests/studio.test.mjs tests/material-controls.test.mjs.
+
+For [Host Studio](../../docs/website-host-guide.md), maintain the shared artwork and responsive controls in website/studio-pages.css. Check one page heading above the task tabs, manager-only actions, room status text and readable ledger amounts at 320 and 1440 px. Keep Front desk and Agent separate from these compact headers. Use synthetic visits only. Run node --test tests/studio-pages.test.mjs.
+
+Check the [desk and Agent](../../docs/host-agent.md) with a viewer and manager, concurrent arrivals, a day change in India and a fixed sample clock. Verify that every booking action still uses the existing confirmation panel.
+
+Exercise guest → loyalty → visits → selection and ID upload → confirmed check-in using isolated fixtures. Verify the activity list, role gates, interrupted plans and that only the matching saved action enables continuation. See the [Host Studio contract](../../docs/host-agent.md). Run node --test tests/sample-studio.test.mjs for the synthetic clock, role gates, attendance agreement with the booking domain, reset and UI isolation. Never pass the signed-in booking client into the practice session.
+
+Read the [current workflow](continuation.md) before changing Host Studio.
+
+
+## Host Studio Agent mode
+
+Read the [conversation contract](../../docs/host-agent.md) before changing the planner. Use the reservation, guest and report skills under website/host-agent/skills. Keep approved API operations explicit. Require a reviewed booking panel for writes and verify stale, denied, viewer, interruption and ID consent paths.
+
 # Aroha production booking
 
 Owner ArohaRetreat. API0.6.0 / website0.19.0. Domain `functions/booking/domain.mjs`; Firestore adapter `store.mjs`; request schema `contract.json`; API entry `functions/index.mjs`. Guest frontend `website/booking.mjs` / `booking-api.mjs` / `booking.css`; `/book/` and `/admin/#bookings`. Read [API contract](../../docs/api/aroha-booking-v1.json), [policy notes](../../functions/booking/contract-notes.md), [continuation](continuation.md) and [plan](../../docs/booking-module-plan.md).

@@ -27,7 +27,9 @@ async function mount(modules, handler) {
     /import \{[\s\S]*?\} from ["']\.\/firebase.mjs["'];/,
     "const {api,login,logout,observeAuth}=window;",
   );
-  w.eval(source);
+  const appearance = await readFile(new URL("../website/studio-appearance.mjs", import.meta.url), "utf8");
+  const feedback = await readFile(new URL("../website/studio-feedback.mjs", import.meta.url), "utf8");
+  w.eval(feedback.replaceAll("export ", "") + "\n" + appearance.replaceAll("export ", "") + "\n" + source);
   await w.start({ uid: "staff" });
   return {
     w,
@@ -78,4 +80,53 @@ test("shared access page preserves invitation listing, pagination and revocation
   const calls=[];
   const ui=await mount({website:true,bookings:"manager",access:true},async(path,method)=>{calls.push({path,method}); if(path==="/session")return{session:{uid:"staff",email:"owner@example.test",role:"superadmin",modules:{website:true,bookings:"manager",access:true}}}; if(path==="/members")return{members:[]}; if(path==="/invitations")return{invitations:[{id:"pending-1",email:"invite@example.test",role:"editor",status:"pending",expiresAt:Date.now()+100000}],nextCursor:"next-page"}; if(path.includes("cursor="))return{invitations:[]}; return{ok:true};});
   try {ui.d.querySelector('[data-module="access"]').click(); await ui.wait(); assert.match(ui.d.querySelector("#studio-invitations").textContent,/invite@example.test/); ui.d.querySelector("[data-revoke-invite]").click(); await ui.wait(); assert.ok(calls.some(c=>c.path==="/invitations/pending-1"&&c.method==="DELETE")); ui.d.querySelector("#studio-more-invitations").click(); await ui.wait(); assert.ok(calls.some(c=>c.path==="/invitations?cursor=next-page"));}finally{ui.close();}
+});
+
+test("Studio follows appearance changes only for the active account", async () => {
+  const ui = await mount({ website: true, bookings: "manager", access: false });
+  try {
+    const { w, d } = ui;
+    const save = uid => {
+      const key = "aroha-studio-appearance:" + uid;
+      w.localStorage.setItem(key, JSON.stringify({ theme:"dark", palette:"slate", body:"google" }));
+      w.dispatchEvent(new w.StorageEvent("storage", { key }));
+    };
+    const data = d.documentElement.dataset;
+    assert.equal(data.studioPalette, "forest");
+    save("other");
+    assert.equal(data.studioPalette, "forest");
+    save("staff");
+    assert.equal(data.studioPalette, "slate");
+    assert.equal(data.studioTheme, "dark");
+    assert.equal(data.studioBody, "google");
+    await w.start(null);
+    save("staff");
+    assert.equal(data.studioPalette, undefined);
+    assert.equal(data.studioTheme, undefined);
+  } finally {
+    ui.close();
+  }
+});
+
+test("the compact module picker respects permissions and preserves the draft frame", async () => {
+  const ui = await mount({ website: true, bookings: "manager", access: false });
+  try {
+    const { w, d, wait } = ui;
+    const site = d.querySelector("iframe");
+    const picker = d.querySelector("#studio-module-picker");
+    assert.deepEqual(Array.from(picker.options, option => option.value), ["bookings", "website"]);
+    assert.equal(picker.value, "website");
+    picker.value = "bookings";
+    picker.dispatchEvent(new w.Event("change"));
+    await wait();
+    assert.equal(site.hidden, true);
+    assert.equal(d.querySelector('[data-module="bookings"]').getAttribute("aria-current"), "page");
+    w.location.hash = "website";
+    await wait();
+    assert.equal(picker.value, "website");
+    assert.equal(d.querySelector("iframe"), site);
+    assert.equal(site.hidden, false);
+  } finally {
+    ui.close();
+  }
 });

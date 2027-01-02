@@ -456,6 +456,18 @@
     "pool-completion-impression-v1.webp": {
       "sha256": "f4bd1f9f125153c7070322728244bf69d608e9883704aa0e4668c43b892507f5",
       "bytes": 400354
+    },
+    "studio-farm-day-v1.webp": {
+      "sha256": "75d99b3c1c955de4fa856dec1025a92955e3af7663caf0c09814bbdbf2b5a55d",
+      "bytes": 195402
+    },
+    "studio-farm-dusk-v1.webp": {
+      "sha256": "b4f04e3031d2ab9f850c23cbbfdd2b6e4007635b43c3957a27d2d28471e2f5f0",
+      "bytes": 152392
+    },
+    "studio-tree-v1.webp": {
+      "sha256": "c546fe89bc52bd4fb22934da2b038bf51894f979f5eac9c6a1ffab51f6e4f3d1",
+      "bytes": 214888
     }
   }
 }

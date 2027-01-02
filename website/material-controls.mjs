@@ -140,8 +140,57 @@ function upgradeDateTime(input) {
   for(const part of [day,time]){part.addEventListener('input',()=>{compose();input.dispatchEvent(new Event('input',{bubbles:true}));});part.addEventListener('change',()=>{compose();input.dispatchEvent(new Event('change',{bubbles:true}));});}
   input.addEventListener('change',update);input.addEventListener('focus',()=>day.focus());input.addEventListener('invalid',e=>{e.preventDefault();error.textContent=input.validationMessage;day.focus();});input._mdUpdate=update;input._mdReset=()=>{synced=undefined;update();};update();
 }
+// Keep the browser's constraints and localized messages. In the Studio, place
+// the explanation under the field so it doesn't cover the next control.
+function installStudioErrors(root) {
+  const errors = new WeakMap();
+  let first, sequence = 0;
+  const clear = (field) => {
+    const entry = errors.get(field);
+    if (!entry) return;
+    const { note, invalid } = entry;
+    const ids = (field.getAttribute("aria-describedby") || "").split(/\s+/).filter(id => id && id !== note.id);
+    if (ids.length) field.setAttribute("aria-describedby", ids.join(" "));
+    else field.removeAttribute("aria-describedby");
+    if (invalid === null) field.removeAttribute("aria-invalid");
+    else field.setAttribute("aria-invalid", invalid);
+    note.remove();
+    errors.delete(field);
+  };
+  root.addEventListener("invalid", event => {
+    const field = event.target;
+    if (!field.matches("label > :is(input,textarea):not([data-md-ready])") ||
+        !["text","search","email","tel","number","url","textarea"].includes(field.type)) return;
+    event.preventDefault();
+    if (!errors.has(field)) {
+      const note = document.createElement("small");
+      note.id = "studio-error-" + (++sequence);
+      note.className = "studio-error";
+      note.setAttribute("role", "alert");
+      errors.set(field, { note, invalid: field.getAttribute("aria-invalid") });
+      field.setAttribute("aria-invalid", "true");
+      field.setAttribute("aria-describedby", [field.getAttribute("aria-describedby"), note.id].filter(Boolean).join(" "));
+      field.after(note);
+    }
+    errors.get(field).note.textContent = field.validationMessage;
+    if (!first) {
+      first = field;
+      queueMicrotask(() => {
+        if (first.isConnected && errors.has(first)) first.focus();
+        first = null;
+      });
+    }
+  }, true);
+  root.addEventListener("input", e => clear(e.target));
+  root.addEventListener("change", e => clear(e.target));
+  root.addEventListener("reset", e => {
+    for (const field of e.target.elements) clear(field);
+  });
+}
+
 export function installMaterialControls(root=document) {
   if(root._materialControls)return;root._materialControls=true;document.documentElement.classList.add('material-app');
+  if (document.querySelector('link[href="/assets/studio-controls.css"]')) installStudioErrors(root);
   let queued=false;
   const scan=()=>{
     queued=false;

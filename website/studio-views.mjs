@@ -1,9 +1,12 @@
+import { appearanceChoices, defaultAppearance, appearanceKey, validAppearance, readAppearance, applyStudioAppearance } from "./studio-appearance.mjs";
+export {applyStudioAppearance};
 import { openStudioDialog, studioStatus } from "./studio-feedback.mjs";
-import { escape as e } from "./frontdesk.mjs";
+import { escape as e, studioIcon } from "./frontdesk.mjs";
 import { mountCreditWallet } from "./host-operations.mjs";
 import { mountBookingDocuments } from "./booking-documents.mjs";
 import { visitDateLabel } from "./booking-visit-label.mjs";
 import { studioTable } from "./studio-table.mjs";
+import { lightStage, rollCounts, stageMarkup, watchVisits } from "./studio-living.mjs";
 
 const money = (value) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value / 100);
 const date = (day, options = {}) => new Date(day + "T12:00:00Z").toLocaleDateString("en-IN", { day: "numeric", month: "short", ...options, timeZone: "Asia/Kolkata" });
@@ -29,7 +32,34 @@ const surface = (title, copy, body) => `<section class="workspace-card"><h2>${e(
 const quick = (label, copy, name, action) => `<button type="button" class="workspace-quick" ${action}>${symbol(name)}<span><strong>${e(label)}</strong><small>${e(copy)}</small></span>${icon(paths.arrow)}</button>`;
 const metric = (label, value, copy, name, tone = "") => `<article class="workspace-metric"><span class="metric-label">${symbol(name,tone)}${e(label)}</span><strong>${e(value)}</strong><small>${e(copy)}</small></article>`;
 
-export async function mountStudioDashboard(target, { call, manager, openBooking }) {
+// The desk remounts after every booking change. Remember the totals so changed ones
+// roll, and let the sunrise play once a shift rather than after each check-in.
+const deskMemory = new Map();
+const dayInIndia = (at) => new Date(at + 330 * 60_000).toISOString().slice(0, 10);
+export async function mountStudioDashboard(target, { call, manager, openBooking, sample = false, asOf, clock = () => asOf ?? Date.now() }) {
+  const memory = deskMemory.get(sample) ?? { counts: null, arrived: -Infinity };
+  deskMemory.set(sample, memory);
+  // A fresh render replaces the stage, even when the dashboard target survives.
+  // Never poll the API for clock updates. Refresh once at the India day boundary.
+  function startClock(agenda) {
+    if (sample) return;
+    const stage = target.querySelector("[data-day-stage]");
+    const day = dayInIndia(clock());
+    const tick = setInterval(() => {
+      if (!stage.isConnected) {
+        clearInterval(tick);
+        return;
+      }
+      const now = clock();
+      if (dayInIndia(now) !== day) {
+        clearInterval(tick);
+        void load();
+        return;
+      }
+      lightStage(target, now, { agenda });
+    }, 60_000);
+    tick.unref?.();
+  }
   async function load() {
     const refresh = target.querySelector("[data-dashboard-refresh]");
     if (refresh?.disabled) return;
@@ -37,49 +67,62 @@ export async function mountStudioDashboard(target, { call, manager, openBooking 
     const restoreFocus = refresh && target.ownerDocument.activeElement === refresh;
     if (refresh) refresh.disabled = true;
     if (!target.querySelector("[data-dashboard-status]")) {
-      target.innerHTML = heading("Dashboard", "Booking activity, arrivals and payments at a glance.") +
+      target.innerHTML = heading("Front desk", "") +
         '<p data-dashboard-status role="status"></p>';
     }
     const status = target.querySelector("[data-dashboard-status]");
-    studioStatus(status, hasResults ? "Refreshing dashboard…" : "Loading your dashboard…", true);
+    studioStatus(status, hasResults ? "Refreshing dashboard…" : "Loading your dashboard…", true, hasResults ? null : "desk");
     try {
       const data = await call("getStudioDashboard", {});
       if (!target.isConnected) return;
-      const agenda = data.agenda.map((item) => `<article class="workspace-row agenda-row">
-        <time>${item.at ? new Date(item.at).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: "Asia/Kolkata" }) : "—"}</time>
-        <div><strong>${e(item.guestName)}</strong><small>${item.action === "arrival" ? "Arrival" : "Checkout"} · ${e(kinds[item.kind] || "Visit")}</small></div>
-        ${button(item.action === "arrival" ? "Open visit" : "Review checkout", `data-agenda-id="${e(item.id)}" data-agenda-action="${e(item.action)}"`)}
+      const queue = (id,label,count,name,tone="") => `<button type="button" class="desk-queue" data-host-tab="${id==="review"?"overview":"today"}" data-queue="${id}">
+        ${symbol(name,tone)}<span>${e(label)}</span><strong>${e(count)}</strong>${icon(paths.arrow)}</button>`;
+      const agenda = data.agenda.map(item=>`<article class="workspace-row agenda-row">
+        <time>${item.at ? new Date(item.at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit",hourCycle:"h23",timeZone:"Asia/Kolkata"}) : "—"}</time>
+        <div><strong>${e(item.guestName)}</strong><small>${e(kinds[item.kind]||"Visit")} · ${e(item.reference)}</small></div>
+        ${button(manager ? item.action==="arrival"?"Check in":"Check out" : item.action==="arrival"?"Arrival":"Departure",`data-agenda-id="${e(item.id)}" data-agenda-action="${e(item.action)}"`)}
       </article>`).join("");
-      const trend = data.paymentTrend;
-      const max = Math.max(1, ...(trend || []).map((d) => Math.abs(d.netPaise)));
-      const chart = trend ? `<figure class="studio-trend"><figcaption>Verified payments recorded over the last 7 days, after reversals.</figcaption><div class="trend-grid">${trend.map((day) => `<div title="${e(date(day.date) + " · " + money(day.netPaise))}"><span class="sr-only">${e(date(day.date) + " · " + money(day.netPaise))}</span><i aria-hidden="true" class="${day.netPaise < 0 ? "negative" : ""}" style="--bar:${Math.max(3,Math.abs(day.netPaise) / max * 100)}%"></i><small aria-hidden="true">${e(date(day.date,{month:undefined}))}</small></div>`).join("")}</div></figure>` : '<p>Open the ledger to review the current payment activity.</p>';
-      target.innerHTML = `<div class="workspace-page-head">${heading("Dashboard", "Booking activity, arrivals and payments at a glance.", date(data.today, { weekday: "long", month: "long", year: "numeric" }) + " · IST")}
-        <div class="workspace-actions">${manager ? button("+ New booking", "data-new-booking", { className:"primary mobile-new" }) : ""}${button("Refresh", "data-dashboard-refresh", { className:"text-button" })}</div></div>
-        <p data-dashboard-status role="status">${refresh ? "Dashboard updated." : ""}</p>
-        <div class="workspace-metrics">
-          ${metric("Requests to review",data.requests,"New requests, offers and date changes","requests","amber")}
-          ${metric("Arrivals today",data.arrivals,"Confirmed visits starting today","calendar")}
-          ${metric("In house",data.inHouse,`${data.departures} due to check out today`,"rooms","blue")}
-          ${manager ? metric("On-site balance due",data.balanceDuePaise === null ? "See ledger" : money(data.balanceDuePaise),"Today’s arrivals and checked-in visits","payments") : metric("Due to check out",data.departures,"Checked-in visits ending today","calendar")}
-        </div>
-        <div class="workspace-columns">
-          <div class="workspace-stack">
-            ${surface("Today’s agenda","Scheduled arrivals and departures · IST", (agenda || '<p class="workspace-empty">No arrivals or checkouts in this view.</p>') + button("Open Today", 'data-host-tab="today"', {className:"text-button"}))}
-            ${manager ? surface("Verified payments","",chart + button("Open ledger", 'data-host-tab="payments"', {className:"text-button"})) : ""}
-          </div>
-          ${surface("Quick actions","Start with the job you need to do.",`<div class="workspace-quick-list">
-            ${quick("Review requests","Decide on a visit or date change","requests",'data-host-tab="overview"')}
-            ${manager ? quick("Add a walk-in","Create a booking for a guest","add","data-new-booking") : ""}
-            ${quick("Check in a guest","Open today’s arrivals","calendar",'data-host-tab="today"')}
-            ${manager ? quick("Find a guest","Open their profile and visit history","guests",'data-host-tab="guests"') : ""}
-          </div>`)}
+      const clipped = data.arrivals+data.departures>data.agenda.length;
+      target.innerHTML = `<div class="desk-day">${stageMarkup({
+          data, manager, now:clock(), escape:e, date:date(data.today, globalThis.innerWidth < 380 ? {weekday:"short"} : {weekday:"long",month:"long"}),
+          refresh:`<div class="workspace-actions">${button("Refresh","data-dashboard-refresh",{className:"text-button"})}</div>`,
+        })}
+        <nav class="workspace-metrics desk-queues" aria-label="Booking queues">
+          ${queue("review","To review",data.requests,"requests","amber")}
+          ${queue("arrivals","Arrivals",data.arrivals,"calendar")}
+          ${queue("in_house","In house",data.inHouse,"rooms","blue")}
+          ${queue("departures","Departures",data.departures,"arrow")}
+        </nav></div>
+        <p data-dashboard-status role="status">${refresh?"Updated just now.":""}</p>
+        <div class="workspace-columns desk-columns">
+          <section class="workspace-card desk-agenda">
+            <h2>Today’s schedule</h2><p class="workspace-muted">${clipped?"Selected visits · Open each queue for the full list.":"Scheduled arrivals and departures · IST"}</p>
+            ${agenda||'<p class="workspace-empty">No arrivals or departures scheduled today.</p>'}
+            <div class="desk-links">${button("All bookings",'data-host-tab="reservations"',{className:"text-button"})}${button("Calendar",'data-host-tab="calendar"',{className:"text-button"})}</div>
+          </section>
+          <aside class="workspace-stack">
+            <section class="workspace-card desk-tools"><h2>At the desk</h2>
+              ${manager?quick("Check out a guest","Choose anyone in house","arrow",'data-host-tab="today" data-queue="in_house"'):""}
+              ${quick("Room status","Check readiness and cleaning","rooms",'data-host-tab="agent" data-prompt="Room status"')}
+              ${manager?quick("Find a guest","Visits and loyalty credits","guests",'data-host-tab="guests"'):""}
+              ${quick("Daily report",manager?"Activity and verified payments":"Activity by queue","calendar",'data-host-tab="agent" data-prompt="Daily report"')}
+            </section>
+            ${manager?`<section class="workspace-card desk-balance"><div><small>On-site balance due</small><strong>${data.balanceDuePaise==null?"See ledger":money(data.balanceDuePaise)}</strong></div>${button("Ledger",'data-host-tab="payments"')}</section>`:""}
+          </aside>
         </div>`;
+      if (sample) target.querySelectorAll('[data-host-tab="calendar"],[data-host-tab="payments"]').forEach(button=>button.remove());
+      startClock(data.agenda);
+      const arrive = performance.now() - memory.arrived > 4 * 3_600_000;
+      if (arrive) memory.arrived = performance.now();
+      lightStage(target, clock(), { arrive, agenda: data.agenda });
+      watchVisits(target, () => lightStage(target, clock(), { agenda: data.agenda }));
+      memory.counts = rollCounts(target, memory.counts);
       const nextRefresh = target.querySelector("[data-dashboard-refresh]");
       nextRefresh.onclick = () => void load();
       if (restoreFocus && target.ownerDocument.activeElement === target.ownerDocument.body)
         nextRefresh.focus({ preventScroll:true });
       target.querySelectorAll("[data-agenda-id]").forEach((control) => {
-        control.onclick = () => openBooking(control.dataset.agendaId, control, control.dataset.agendaAction === "departure" ? "payments" : "overview");
+        control.onclick = () => openBooking(control.dataset.agendaId, control, manager ? control.dataset.agendaAction === "departure" ? "checkout" : "checkin" : "overview");
       });
     } catch {
       if (!target.isConnected) return;
@@ -103,7 +146,7 @@ export function mountStudioGuestLookup(target, { call, onSelect, action = "Open 
   target.innerHTML = `<form class="studio-lookup" data-search>
     <label>Find by<select name="mode"><option value="name">Name</option><option value="email">Email</option><option value="phone">Phone</option><option value="reference">Booking ref.</option></select></label>
     <label>Search term<input name="search" type="search" minlength="2" maxlength="254" required autocomplete="off" aria-describedby="guest-lookup-hint"></label>
-    <button class="primary" type="submit">Search guests</button><p id="guest-lookup-hint" class="lookup-hint"></p>
+    <button class="primary" type="submit">${studioIcon("search")}Search guests</button><p id="guest-lookup-hint" class="lookup-hint"></p>
     </form><p data-lookup-status role="status"></p><div class="guest-matches" data-matches></div>`;
   const form = target.querySelector("form");
   const status = target.querySelector("[data-lookup-status]");
@@ -135,8 +178,9 @@ export function mountStudioGuestLookup(target, { call, onSelect, action = "Open 
       return;
     }
     submit.disabled = true;
+    submit.setAttribute("data-studio-working", "");
     matches.replaceChildren();
-    studioStatus(status, "Searching for guests…", true);
+    studioStatus(status, "Searching for guests…", true, "list");
     try {
       const result = await call("lookupCustomers", { mode, search, limit: 10 });
       if (!target.isConnected) return;
@@ -152,6 +196,7 @@ export function mountStudioGuestLookup(target, { call, onSelect, action = "Open 
     } catch {
       if (target.isConnected) studioStatus(status, "Guest search could not complete. Check the search and try again.");
     } finally {
+      submit.removeAttribute("data-studio-working");
       submit.disabled = false;
     }
   };
@@ -186,7 +231,7 @@ function mountStudioList(target, { fetchPage, renderRow, table, empty, onRows = 
   const pagination = target.querySelector("[data-studio-pagination]");
   const cursors = [undefined];
   async function load(position, cursor = cursors[position]) {
-    studioStatus(status, "Loading records…", true);
+    studioStatus(status, "Loading records…", true, list.childElementCount ? null : "list");
     pagination.querySelectorAll("button").forEach((control) => control.disabled = true);
     try {
       const page = await fetchPage({ limit:15, ...(cursor ? { cursor } : {}) });
@@ -213,7 +258,7 @@ function mountStudioList(target, { fetchPage, renderRow, table, empty, onRows = 
 export function mountStudioAccounts(target, { call, testersOnly }) {
   const copy = testersOnly ? "Accounts on the pre-production tester list."
     : "Accounts registered through Firebase Authentication.";
-  target.innerHTML = heading("Sign-in accounts", copy) + `
+  target.innerHTML = `<p class="workspace-muted">${e(copy)}</p>` + `
     <section class="workspace-card account-directory" aria-label="Authentication accounts">
       <div class="account-directory-controls">
         <form data-account-search>
@@ -305,21 +350,21 @@ const visitRow = (visit) => `<tr>
 export function mountStudioGuests(target, { call, openBooking, openManual, initial = "", initialCustomerId, tab = "Overview" }) {
   let query = initial;
   function directory() {
-    target.innerHTML = heading("Guests","Search for a guest to see their visits, payments and credits.") +
-      surface("Find a guest","Search by name or use an exact email, phone or booking reference.",'<div data-guest-lookup></div>');
+    target.innerHTML = surface("Find a guest","Search by name or use an exact email, phone or booking reference.",'<div data-guest-lookup></div>');
     mountStudioGuestLookup(target.querySelector("[data-guest-lookup]"), {
       call, initial:query, onSearch:(value) => query = value, onSelect:(person) => void profile(person.id),
     });
   }
   async function profile(id) {
-    target.innerHTML = button("← Back to guest search","data-back-guests",{className:"text-button"}) + '<p role="status">Opening guest profile…</p>';
+    target.innerHTML = button("← Back to guest search","data-back-guests",{className:"text-button"}) + '<p role="status"></p>';
     target.querySelector("[data-back-guests]").onclick = directory;
     const status = target.querySelector("[role=status]");
+    studioStatus(status, "Opening guest profile…", true, "detail");
     let guest;
     try {
       guest = await call("getStudioGuest",{id});
     } catch {
-      if (status.isConnected) status.textContent = "This guest profile could not load. Return to search and try again.";
+      if (status.isConnected) studioStatus(status, "This guest profile could not load. Return to search and try again.");
       return;
     }
     if (!status.isConnected) return;
@@ -327,7 +372,7 @@ export function mountStudioGuests(target, { call, openBooking, openManual, initi
     function draw(selected, startCompose = false) {
       target.innerHTML = button("← Back to guest search","data-back-guests",{className:"text-button"}) + `<header class="workspace-profile">
         <div class="profile-identity"><span class="workspace-icon profile-avatar" aria-hidden="true">${e(studioInitials(guest.name))}</span>
-          <div><p class="eyebrow">GUEST PROFILE</p><h1>${e(guest.name)}</h1><div class="profile-badges"><span class="table-status">${guest.accountConnected ? "Linked guest account" : "Host-recorded guest"}</span>${guest.guestNumber ? `<span class="table-status current">Guest #${Number(guest.guestNumber)}</span>` : ""}</div></div>
+          <div><p class="eyebrow">GUEST PROFILE</p><h2>${e(guest.name)}</h2><div class="profile-badges"><span class="table-status">${guest.accountConnected ? "Linked guest account" : "Host-recorded guest"}</span>${guest.guestNumber ? `<span class="table-status current">Guest #${Number(guest.guestNumber)}</span>` : ""}</div></div>
         </div>
         <div class="workspace-actions">${button("Email guest","data-profile-email",{extra:guest.email ? "" : "disabled"})}${button("+ New booking","data-profile-book",{className:"primary"})}</div>
         <dl class="studio-profile-contact"><div><dt>Email</dt><dd>${e(guest.email || "Unavailable")}</dd></div><div><dt>Phone</dt><dd>${e(guest.phone || "Unavailable")}</dd></div>${guest.guestNumber ? "" : "<div><dt>Guest number</dt><dd>Assigned at first check-in</dd></div>"}</dl>
@@ -401,7 +446,7 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
   let guestFilter = customer;
 
   function history() {
-    target.innerHTML = `<div data-mail-history><div class="workspace-page-head">${heading("Guest email","Send an email or check its delivery status.")}
+    target.innerHTML = `<div data-mail-history><div class="workspace-page-head">
       <div class="workspace-actions">${button("Compose email","data-compose",{className:"primary"})}${button("Refresh","data-refresh-mail",{className:"text-button"})}</div></div>
       <section class="workspace-card sent-mail"><h2>Sent history</h2><p class="workspace-muted">Staff messages and automatic booking updates.</p>
       ${customer ? "" : `<div class="table-filter">${button("Filter by guest","data-filter-mail-guest")}<span>${e(guestFilter?.name || "All guests")}</span>${guestFilter ? button("Clear filter","data-clear-mail-guest",{className:"text-button"}) : ""}</div>`}
@@ -457,7 +502,7 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
         const events = [["Queued",job.createdAt],["Accepted for sending",job.acceptedAt],["Delivered to mail server",job.deliveredAt]];
         if (!["queued","accepted","delivered"].includes(job.status) && job.statusAt)
           events.push([mailStatuses[job.status] || words(job.status),job.statusAt]);
-        slot.innerHTML = `<article class="workspace-card"><p class="eyebrow">SENT EMAIL</p><h1>${e(job.subject)}</h1>
+        slot.innerHTML = `<article class="workspace-card"><p class="eyebrow">SENT EMAIL</p><h2>${e(job.subject)}</h2>
           <dl class="workspace-facts"><div><dt>To</dt><dd>${e(job.recipient)}</dd></div>
             <div><dt>Reply-to</dt><dd>${e(job.replyTo)}</dd></div>
             ${job.reference ? `<div><dt>Booking</dt><dd>${e(job.reference)}</dd></div>` : ""}
@@ -478,7 +523,7 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
     let recipient = guestFilter, pending, working = false;
     target.innerHTML = `<div class="mail-reader">
       ${button("← Back to email history","data-mail-back",{className:"text-button",extra:'form="studio-compose-form"'})}
-      ${heading("Compose email","Send a message from Aroha Retreat.")}
+      <h2>Compose email</h2>
       <form id="studio-compose-form" class="studio-composer" data-search>
         <div class="mail-envelope">
           <div><span>From</span><strong>Aroha Retreat</strong></div>
@@ -571,44 +616,15 @@ export function mountStudioMail(target, { call, customer = null, bookingId, star
   else history();
 }
 
-const appearanceChoices = {
-  theme: { light:"Light", dark:"Dark", system:"Match device" },
-  heading: { google:"Google Sans", source:"Source Sans 3", system:"System sans", serif:"Georgia" },
-  body: { source:"Source Sans 3", google:"Google Sans", system:"System sans" },
-  palette: { forest:"Forest", clay:"Clay", slate:"River slate" },
-};
-const defaultAppearance = { theme:"light", heading:"google", body:"source", palette:"forest" };
-const appearanceKey = (identity) => "aroha-studio-appearance:" + identity;
-const validAppearance = (raw) => Object.fromEntries(
-  Object.entries(defaultAppearance).map(([key, value]) => [key, Object.hasOwn(appearanceChoices[key], raw?.[key]) ? raw[key] : value]),
-);
-function readAppearance(identity) {
-  try {
-    return validAppearance(JSON.parse(localStorage.getItem(appearanceKey(identity))));
-  } catch {
-    return defaultAppearance;
-  }
-}
-export function applyStudioAppearance(identity, settings = readAppearance(identity)) {
-  const data = document.documentElement.dataset;
-  if (!identity) {
-    for (const key of ["studioTheme", "studioHeading", "studioBody", "studioPalette"]) delete data[key];
-    return;
-  }
-  data.studioTheme = settings.theme;
-  data.studioHeading = settings.heading;
-  data.studioBody = settings.body;
-  data.studioPalette = settings.palette;
-}
 export function mountStudioAppearance(target, identity) {
   const settings = readAppearance(identity);
   const options = (key) => Object.entries(appearanceChoices[key]).map(([value, label]) =>
     `<option value="${value}" ${settings[key] === value ? "selected" : ""}>${label}</option>`).join("");
-  target.innerHTML = `${heading("Settings","Personalise the way Host Studio looks on this browser.")}
+  target.innerHTML = `
     <form class="workspace-card appearance-settings" data-appearance-form>
       <h2>Appearance</h2>
       <fieldset><legend>Colour mode</legend><div class="appearance-modes">
-        ${Object.entries(appearanceChoices.theme).map(([value,label]) => `<label><input type="radio" name="theme" value="${value}" ${settings.theme === value ? "checked" : ""}><span>${label}</span></label>`).join("")}
+        ${Object.entries(appearanceChoices.theme).map(([value,label]) => `<label><input type="radio" name="theme" value="${value}" ${settings.theme === value ? "checked" : ""}>${studioIcon(value)}<span>${label}</span></label>`).join("")}
       </div></fieldset>
       <fieldset><legend>Colour palette</legend><div class="appearance-palettes">
         ${Object.entries(appearanceChoices.palette).map(([value,label]) => `<label class="palette-choice ${value}"><input type="radio" name="palette" value="${value}" ${settings.palette === value ? "checked" : ""}><span class="palette-sample" aria-hidden="true"></span><span>${label}</span></label>`).join("")}
@@ -617,7 +633,7 @@ export function mountStudioAppearance(target, identity) {
         <label>Heading font<select name="heading">${options("heading")}</select></label>
         <label>Body font<select name="body">${options("body")}</select></label></div>
       </fieldset>
-      <aside class="appearance-preview"><p class="eyebrow">PREVIEW</p><h3>Welcome to Aroha</h3><p>Review requests, welcome arrivals and plan the next visit.</p><span class="table-status current">Confirmed</span></aside>
+      <aside class="appearance-preview"><p class="eyebrow">Preview</p><h3>Welcome to Aroha</h3><p>See today’s arrivals and plan the next visit.</p><div aria-hidden="true" class="preview-leaves"><i></i><i></i><i></i></div><span class="table-status current">Confirmed</span></aside>
       <div class="appearance-actions">${button("Restore defaults","data-restore",{className:"text-button"})}<p role="status" data-appearance-status></p></div>
     </form>`;
   const form = target.querySelector("form");
