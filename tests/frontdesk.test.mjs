@@ -104,6 +104,9 @@ for (const [timing, offset] of [["early", -60_000], ["scheduled", 0], ["overdue"
       assert.match(m.d.querySelector("[data-action-hint]").textContent, /10 Nov 2026 at 11:00 am IST/i);
       assert.match(m.d.querySelector("[data-checkout-balance]").textContent, /350\.25.*6,649\.75/);
       const confirm = m.d.querySelector("[data-confirm]");
+      assert.equal(confirm.closest("dialog").dataset.confirming, "complete");
+      assert.equal(m.d.activeElement, m.d.querySelector("[data-keep]"));
+      assert.ok(m.d.querySelector("[data-action-status] .date-pair"));
       assert.equal(confirm.textContent, "Confirm checkout");
       assert.equal(m.actions.length, 0);
       confirm.click();
@@ -112,6 +115,7 @@ for (const [timing, offset] of [["early", -60_000], ["scheduled", 0], ["overdue"
         { id: "synthetic", action: "complete", expectedVersion: 5, earlyCheckout: true },
       ]);
       assert.equal(m.b.status, "completed");
+      assert.equal(m.d.querySelector("dialog[data-confirming]"), null);
       assert.match(m.d.querySelector("[data-action-status]").textContent, /^Guest checked out/);
       assert.equal(m.d.querySelector("[data-retry]"), null);
     } finally {

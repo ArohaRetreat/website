@@ -1,3 +1,4 @@
+import { watchStudioAppearance } from "./studio-appearance.mjs";
 import { studioStatus } from "./studio-feedback.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
@@ -31,7 +32,7 @@ function message(text) {
 function loginScreen(error = "") {
   frames.clear();
   document.body.classList.remove("booking-workspace","booking-navigation-ready");
-  root.innerHTML = `<main class="studio-login"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190"><h1>Host Studio</h1><p>One workspace for your website and bookings. Your access determines which modules you can use.</p><p role="status" data-studio-session-status>${esc(error)}</p><button id="studio-login">Sign in with Google</button><a href="/">Return to Aroha</a></main>`;
+  root.innerHTML = `<main class="studio-login studio-entry"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190"><header class="studio-scene" data-scene="${globalThis.navigator?.connection?.saveData ? "plain" : "farm"}"><div><h1>Host Studio</h1><p>Bookings and website updates</p></div><i class="horizon" aria-hidden="true"></i></header><p>Sign in with the Google account you use for Aroha.</p><p role="status" data-studio-session-status>${esc(error)}</p><button id="studio-login">Sign in with Google</button><a href="/">Return to Aroha</a></main>`;
   const signIn = document.querySelector("#studio-login");
   signIn.onclick = () => {
     signIn.disabled = true;
@@ -44,14 +45,15 @@ function shell() {
     .map((m) => `<button data-module="${m}">${labels[m]}</button>`)
     .join(
       "",
-    )}</nav><span data-dt-mask>${esc(session.email)}</span><button id="studio-signout">Sign out</button></header><p id="studio-status" role="status">${session.modules.bookings === "viewer" ? "Booking access is read-only." : ""}</p><main id="studio-workspace"><section id="studio-access" hidden></section></main>`;
-  document.querySelectorAll("[data-module]").forEach(
-    (b) =>
-      (b.onclick = () => {
-        if (b.dataset.module === "access") {accessCursor = ""; inviteCursor = "";}
-        location.hash = b.dataset.module;
-      }),
-  );
+    )}</nav><select id="studio-module-picker" data-md-ready aria-label="Studio module">${modules().map(m => `<option value="${m}">${labels[m]}</option>`).join("")}</select><span data-dt-mask>${esc(session.email)}</span><button id="studio-signout">Sign out</button></header><p id="studio-status" role="status">${session.modules.bookings === "viewer" ? "Booking access is read-only." : ""}</p><main id="studio-workspace"><section id="studio-access" hidden></section></main>`;
+  function chooseModule(name) {
+    if (name === "access") {accessCursor = ""; inviteCursor = "";}
+    location.hash = name;
+  }
+  document.querySelectorAll("[data-module]").forEach(button => {
+    button.onclick = () => chooseModule(button.dataset.module);
+  });
+  document.querySelector("#studio-module-picker").onchange = event => chooseModule(event.target.value);
   document.querySelector("#studio-signout").onclick = async () => {
     if (
       dirty &&
@@ -70,6 +72,7 @@ async function showModule() {
     message("No Studio modules have been assigned. Contact the retreat owner.");
     return;
   }
+  document.querySelector("#studio-module-picker").value = selected;
   document.querySelectorAll("[data-module]").forEach((b) => {
     if (b.dataset.module === selected) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
@@ -99,15 +102,21 @@ async function showModule() {
     frames.set(selected, frame);
   }
 }
+function pendingSubmit(form, pending) {
+  const button = form.querySelector("button");
+  button.disabled = pending;
+  button.toggleAttribute("data-studio-working", pending);
+}
 async function renderAccess() {
   const target = document.querySelector("#studio-access");
-  target.innerHTML = '<p role="status" data-studio-progress>Loading access settings…</p>';
+  target.innerHTML = '<p role="status"></p>';
+  studioStatus(target.firstElementChild, "Loading access settings…", true, "list");
   try {
     const { members, nextCursor } = await api(
       "/members" +
         (accessCursor ? "?cursor=" + encodeURIComponent(accessCursor) : ""),
     );
-    target.innerHTML = `<h1>People & access</h1><p>Website permission is independent of booking access. Existing roles still govern website editing, publishing and who can manage access.</p><form id="studio-invite"><h2>Invite a staff member</h2><label>Email<input name="email" type="email" maxlength="254" required></label><label>Website role<select name="role">${(session.role === "superadmin" ? ["admin", "editor", "viewer"] : ["editor", "viewer"]).map((r) => `<option>${r}</option>`).join("")}</select></label><label><input type="checkbox" name="websiteAccess" checked>Website access</label><label>Bookings<select name="bookingAccess"><option value="none">No access</option><option value="viewer">View bookings</option><option value="manager">Manage bookings</option></select></label><button>Generate invitation</button><p id="invite-status" role="status"></p></form><div id="studio-members">${members
+    target.innerHTML = `<header class="studio-scene" data-scene="${globalThis.navigator?.connection?.saveData ? "plain" : "tree"}"><div><h1>People &amp; access</h1><p>Staff accounts and invitations.</p></div><i class="horizon" aria-hidden="true"></i></header><p>Website and booking permissions are separate. Roles control editing, publishing and staff access.</p><form id="studio-invite"><h2>Invite a staff member</h2><label>Email<input name="email" type="email" maxlength="254" required></label><label>Website role<select name="role">${(session.role === "superadmin" ? ["admin", "editor", "viewer"] : ["editor", "viewer"]).map((r) => `<option>${r}</option>`).join("")}</select></label><label><input type="checkbox" name="websiteAccess" checked>Website access</label><label>Bookings<select name="bookingAccess"><option value="none">No access</option><option value="viewer">View bookings</option><option value="manager">Manage bookings</option></select></label><button>Generate invitation</button><p id="invite-status" role="status"></p></form><div id="studio-members">${members
       .map((m) => {
         const editable =
           m.id !== session.uid &&
@@ -122,7 +131,10 @@ async function renderAccess() {
     await renderInvitations();
     document.querySelector("#studio-invite").onsubmit = async (e) => {
       e.preventDefault();
-      const f = new FormData(e.currentTarget);
+      const form = e.currentTarget;
+      if (form.querySelector("button").disabled) return;
+      const f = new FormData(form);
+      pendingSubmit(form, true);
       try {
         const r = await api("/invitations", "POST", {
           email: f.get("email"),
@@ -138,13 +150,17 @@ async function renderAccess() {
           " — share it with the invited person. No email was sent.";
       } catch {
         message("Invitation could not be saved. Check your access and retry.");
+      } finally {
+        pendingSubmit(form, false);
       }
     };
     target.querySelectorAll("[data-member]").forEach(
       (form) =>
         (form.onsubmit = async (e) => {
           e.preventDefault();
+          if (form.querySelector("button").disabled) return;
           const f = new FormData(form);
+          pendingSubmit(form, true);
           try {
             await api("/members/" + form.dataset.member, "POST", {
               expectedVersion: Number(form.dataset.version),
@@ -159,6 +175,8 @@ async function renderAccess() {
             message(
               "Access could not be updated. Refresh and check your permission.",
             );
+          } finally {
+            pendingSubmit(form, false);
           }
         }),
     );
@@ -175,6 +193,7 @@ async function renderAccess() {
 let accessCursor = "", inviteCursor = "";
 async function renderInvitations() {
   const target = document.querySelector("#studio-invitations");
+  target.innerHTML = '<p role="status" data-studio-progress>Loading invitations…</p>';
   try {
     const {invitations, nextCursor} = await api("/invitations" + (inviteCursor ? "?cursor=" + encodeURIComponent(inviteCursor) : ""));
     target.innerHTML = invitations.map(i => `<article class="studio-invitation"><strong data-dt-mask>${esc(i.email)}</strong><p>${esc(i.role)} · ${esc(i.status === "pending" && i.expiresAt < Date.now() ? "expired" : i.status)}</p>${i.status === "pending" ? `<button data-revoke-invite="${esc(i.id)}">Revoke invitation</button>` : ""}</article>`).join("") || "<p>No invitations yet.</p>";
@@ -212,7 +231,9 @@ window.addEventListener("beforeunload", (e) => {
     e.returnValue = "";
   }
 });
+const setStudioUser = watchStudioAppearance();
 observeAuth(async (user) => {
+  setStudioUser(null);
   const current = ++generation;
   if (!user) {
     session = null;
@@ -226,6 +247,7 @@ observeAuth(async (user) => {
     const r = await api("/session", "POST", {});
     if (current !== generation) return;
     session = r.session;
+    setStudioUser(session.uid);
     frames.clear();
     shell();
   } catch {

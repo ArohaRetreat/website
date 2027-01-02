@@ -20,7 +20,8 @@ export async function mountStayPanel(
   { booking, manager = false, staff = manager, call, onMutation = () => {} },
 ) {
   target.classList.add("stay-panel");
-  target.innerHTML = `<p role="status"${staff ? " data-studio-progress" : ""}>Loading payments and documents…</p>`;
+  target.innerHTML = '<p role="status"></p>';
+  studioStatus(target.firstElementChild, "Loading payments and documents…", staff, "detail");
   const id = booking.id;
   let summary,
     payments,

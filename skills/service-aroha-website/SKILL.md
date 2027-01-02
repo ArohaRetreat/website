@@ -3,6 +3,18 @@ name: service-aroha-website
 description: Maintain Aroha Retreat's photographic film tour and host content studio.
 ---
 
+Load website/studio-layout.css last in Studio only. Use the shared 8px spacing scale, 12-column grid, 1280px container, 64px sticky header and 240px collapsible rail. Keep account-based colour roles, tabular figures, 65ch prose and visible keyboard focus. Check 40px minimum targets and 44px touch controls at 375, 768 and 1280px.
+
+Keep website/studio-motion.css after website/studio-controls.css in host documents only. Use website/studio-feedback.mjs for accessible pending states. Verify Hrudhi’s activity against real skill events, including interrupted reads, and preserve reduced motion. See [Agent mode](../../docs/host-agent.md).
+
+Load website/studio-controls.css after material.css in the host documents only. Check the account preferences in website/studio-appearance.mjs across module changes and sign-out. Verify popovers, validation messages, date grids, keyboard focus and dialog actions at phone and desktop sizes. Run node --test tests/studio.test.mjs tests/material-controls.test.mjs.
+
+For [Host Studio](../../docs/website-host-guide.md), maintain the shared artwork and responsive controls in website/studio-pages.css. Check sign-in, People & access and all ten Site Studio sections with synthetic accounts. At 320 px confirm the Section picker retains unsaved edits and nested Farm tour media fits. Check desktop navigation separately. Run node --test tests/studio-pages.test.mjs.
+
+Verify the [farm and tree](../../docs/host-agent.md) with slow or blocked artwork, short phone screens, reduced motion, light and dark themes. Keep the next action and the schedule usable without the illustration. Use the existing media manifest and shell budget.
+
+Verify activity progress, formatted instructions, daily amounts, grouped controls and the confirmation dialog in light and dark themes at narrow and wide sizes. Check keyboard focus and reduced motion. See the [Host Studio contract](../../docs/host-agent.md). Verify the compact composer and sidebar, reduced motion and touch targets on phone and desktop. Run AROHA_ENVIRONMENT=production npm run build to check sample-module exclusion.
+
 # Aroha website and host studio
 
 Owner: ArohaRetreat. Source: website/. Entries: site.mjs, admin.mjs, render.mjs; field-render.mjs owns the public layout and map; field-journey.mjs owns native scrolling and playback; field.css owns its design. Earlier spatial/cinematic renderers remain in source for comparison. Build: npm run build:website; standalone website build: npm run build. Website0.21.1 source is independent of Natura 0.6.1. Read docs/repository-separation.md for ownership and guarded shared Hosting composition. Read [plan](../../docs/website-plan.md), [API](../../docs/api/aroha-v1.md), [observability](../../docs/website-observability.md), [environment delivery](../../docs/environment-delivery.md) and [continuation](continuation.md).

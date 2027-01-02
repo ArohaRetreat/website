@@ -4,6 +4,50 @@ Open `/admin/` on the published Aroha site and continue with Google. Use an appr
 
 See the [public roadmap](https://aroharetreat.github.io/website/) for planned improvements and the [website release notes](https://aroharetreat.github.io/website/releases/) for updates available to hosts and guests.
 
+## Front desk and Agent mode
+
+Managers can use **New booking** at the top right of any booking screen. On a phone, tap **+** beside the account button. In Hrudhi, the **+** in the message field still opens chat tools. Use the top-left menu on smaller screens or collapse the sidebar on a desktop. In Website changes, **Toggle sections** gives the draft more room without closing it. On narrow screens, use the module picker to move between the sections your account can access.
+
+Ask Hrudhi “Room status then daily report” in Agent mode. Expand the line under Hrudhi’s name to see the checks in progress. Review any proposed changes before confirming. While pages load, shaded shapes show where results will appear. For still indicators, enable reduced motion on your device.
+
+Each booking page shows its title and a short guide above the controls. On phones, use the menu at the top left to change tasks. The tabs below the illustration stay visible together. For example, open **Cottages & spaces** and choose **Booking rules**. Check the text next to each cottage for its current status. In **Payments & credits**, each phone entry shows the booking, date, payment method and amount together.
+
+Staff with website access can choose **Section** on phones and tablets to move between website drafts, page layout, media and published history. Switching sections keeps your edits in the current draft. Choose **Save draft** to save changes. Publishing still needs a separate confirmation.
+
+**Bookings** opens in Agent mode. Choose **Front desk** at the top to see today’s schedule in India time. Choose **To review**, **Arrivals**, **In house** or **Departures** to see the full queue. Choose **In house** for an early checkout. The schedule can show fewer visits than the queue.
+
+The default **Forest** palette matches the public website. Open **Settings** to change the palette, light or dark mode and fonts. This browser remembers them for your account across Agent mode, the front desk, People & access and the website editor. These choices leave the public website unchanged.
+
+On a booking list, use **Visit type** or **Arrival date** to narrow the results. The line below the filters shows the last update and sort order. On a phone, open a booking from its card to move between the details and the actions available for your role. When a text field shows a validation message, edit the field and submit again.
+
+The front desk highlights the first timed visit in the loaded schedule. Its button opens the booking for review. A time that has passed does not change the booking. Use the full queues when more visits are scheduled. The sky follows India time. The illustration does not show live room occupancy.
+
+On the Agent home screen, choose a shortcut under **Visits**, **Guests** or **The farm**, or type in **Ask Hrudhi**. The available shortcuts depend on your access. The highlighted group previews the request without reading a booking. Use **+** for more actions or **Tasks** during a conversation. On desktop, collapse the sidebar for more space. On a phone, use the menu at the top left. From a booking screen, choose **Agent** to return to chat. For example, ask “Show arrivals then check in”. Choose the correct booking by number, verify the reference, and review the next step. Confirm only after the guest has arrived. A chat message alone cannot change a booking.
+
+Expand the line above an answer to see the checks performed, which skill ran and what still needs your input. Connect up to four steps with **then**. Lookups run in sequence. When the agent asks you to choose, tap the correct row or enter its number. A new request replaces a pending plan.
+
+- Try “Loyalty points for Mira then show their bookings”. Select the correct email to see the guest’s credits and bookings together.
+- Try “Show departures then check out”. Choose the booking and select **Review checkout**. Verify the guest, dates and outstanding balance. **Keep reviewing** returns to details. **Confirm checkout** records departure. Any unpaid amount remains due.
+- Ask “Room status” to see cleaning readiness. Use Calendar to check availability on specific dates.
+- Try “Daily report” for today’s counts and, for managers, verified net payments over seven days. “Booking summary by status” covers all dates. Expand **Daily amounts** to check individual days, including reversals. **Download CSV** saves aggregate numbers. Payment values in the file use paise.
+- Managers can ask “Upload ID” and supply the booking reference. Get the guest’s consent before using the private upload form. Use only synthetic images for testing in pre-production. Keep ID numbers, documents and payment details out of chat.
+
+Agent mode supports guided English requests. Use **New chat** to clear the conversation or **Front desk** to see the schedule. Viewers can inspect bookings and operational totals. Guest profiles and changes require booking manager access.
+
+### Practise with sample visits on pre-production
+
+Open [Bookings in pre-production](https://aroha-retreat-preprod.web.app/admin/#bookings), sign in and choose **Try sample data** on the New chat screen. The **Sample data** header stays visible. The practice day uses today’s date in India with a simulated time of 3 pm. Choose **Agent** for chat, or tap a queue on the sample front desk. Try the following tasks.
+
+- Open **Browse samples** above the farm illustration to see today’s visits, requests, all bookings, cottage readiness and example promotions. Use **All bookings** to filter by visit type or date. Managers can also open guest histories and loyalty balances, filter the ledger by booking reference and read sample feedback.
+- Search the sample ledger for **AR-DEMO7** to see the original payment and a reversal. The same reversal appears in the daily report.
+- Ask “Loyalty points for Mira then show their bookings”. Choose Mira Rao to see more than one visit.
+- Ask “Departures then check out”. Choose Arun Das and review the balance. After confirming, check **Room status** for the cleaning change.
+- Choose **Daily report** and expand **Daily amounts** to inspect a sample reversal.
+
+Managers can rehearse attendance. Request approval, new bookings, real documents, ID uploads, email and payment entry are outside this exercise. **Reset** restores all 12 sample bookings for eight fictional guests. **Exit** returns to the signed-in workspace. Reloading also discards practice changes. Sample data does not occupy inventory or contact anyone.
+
+## Website editing
+
 Choose a section in Website changes to edit its text, photos, contacts, FAQs or design settings. Page layout controls section order and visibility. The hero has separate desktop and mobile photo fields. Add, reorder or remove repeated items; keep stable IDs when changing existing items. Images should be web-ready JPEG, PNG, WebP or AVIF below 10 MB. Uploading makes the image public immediately; selecting it in a draft does not publish the draft.
 
 Save draft preserves the changes privately. Preview shows the current draft without replacing the public site. Publish requires admin/super-admin access and explicit confirmation. If another host saved first, export your backup, reload the current draft and reconcile your changes; a stale draft cannot silently overwrite it. Published history restores an earlier version into a new draft, which must be reviewed and published separately.
@@ -26,13 +70,13 @@ Exclusive event enquiries initially do not reserve inventory. Send a host price 
 
 ## Check in a guest
 
-Open **Today on the Farm → Check-ins today**, choose **Check in** on the guest’s booking, and confirm once they have arrived. Separate shared bookings can check in individually in the same room within its sleeping-place limit.
+Open **Today’s visits → Check-ins today**, choose **Check in** on the guest’s booking, and confirm once they have arrived. Separate shared bookings can check in individually in the same room within its sleeping-place limit.
 
 If check-in reports that an assigned room needs cleaning, choose **Review assigned rooms**. Prepare the assigned guest’s space and mark its room ready there. Then confirm check-in separately. If the response is interrupted, choose **Retry same check-in** or reopen the booking to check its current status. Share the displayed reference with the retreat owner if an error persists.
 
 ## Check out a guest
 
-Open **Today on the Farm → In house** and choose **Check out** for the guest. **Check-outs today** shows today’s scheduled departures. Use **In house** for early or overdue departures. You can also choose **Check out guest** from any checked-in booking’s details.
+Open **Today’s visits → In house** and choose **Check out** for the guest. **Check-outs today** shows today’s scheduled departures. Use **In house** for early or overdue departures. You can also choose **Check out guest** from any checked-in booking’s details.
 
 Confirm when the guest has actually left. Checkout records the actual departure and can leave an outstanding balance. The confirmation shows recorded payments when available. Use **Payments** whenever you need to review or record a verified payment.
 

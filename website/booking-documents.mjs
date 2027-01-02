@@ -128,7 +128,7 @@ export async function mountBookingDocuments(target, { call, staff = false, custo
   async function load(next, cursor = cursors[next]) {
     const request = ++generation;
     pagination.querySelectorAll("button").forEach((b) => b.disabled = true);
-    studioStatus(status, "Loading documents…", staff);
+    studioStatus(status, "Loading documents…", staff, list.childElementCount ? null : "list");
     const id = guest?.id || customerId;
     try {
       const response = await call(operation, { ...(id ? { id } : {}), limit: 12, ...(cursor ? { cursor } : {}) });

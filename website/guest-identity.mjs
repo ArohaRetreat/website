@@ -6,7 +6,7 @@ const date = (time) => new Intl.DateTimeFormat("en-IN", {
 const button = (label, action, primary = false) =>
   `<button type="button" class="${primary ? "primary" : "secondary"}" data-id-action="${action}">${label}</button>`;
 
-export async function mountGuestIdentity(root, { call, bookingId, onNumber = () => {} }) {
+export async function mountGuestIdentity(root, { call, bookingId, onNumber = () => {}, onUploaded }) {
   const staff = !!bookingId;
   let state, photo, openedVersion, busy = false;
   const request = (action, input = {}) =>
@@ -80,6 +80,7 @@ export async function mountGuestIdentity(root, { call, bookingId, onNumber = () 
         });
         revoke();
         Object.assign(state, result);
+        if (root.isConnected && onUploaded) void Promise.resolve().then(onUploaded).catch(() => {});
         return "ID photo saved. It is ready for review.";
       });
     });
@@ -116,8 +117,9 @@ export async function mountGuestIdentity(root, { call, bookingId, onNumber = () 
     });
   }
 
-  function announce(message) {
+  function announce(message, pending = false) {
     const status = root.querySelector("[data-id-status]");
+    if (staff) status?.toggleAttribute("data-studio-progress", pending);
     if (status) status.textContent = message;
   }
   async function run(task) {
@@ -125,7 +127,7 @@ export async function mountGuestIdentity(root, { call, bookingId, onNumber = () 
     busy = true;
     const controls = Array.from(root.querySelectorAll("button,input"));
     controls.forEach((control) => { control.disabled = true; });
-    announce("Working…");
+    announce("Working…", true);
     try {
       const message = await task();
       draw();

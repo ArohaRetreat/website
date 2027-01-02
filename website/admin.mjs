@@ -1,3 +1,4 @@
+import { watchStudioAppearance } from "./studio-appearance.mjs";
 import {installMaterialControls, confirmMaterial} from './material-controls.mjs';
 installMaterialControls();
 import locationDefaults from "./location-content.json";
@@ -23,6 +24,7 @@ import { esc } from "./render.mjs";
 import { track, initializeMonitoring } from "./monitoring.mjs";
 if(!isEmulator)initializeMonitoring();
 const root = document.getElementById("admin");
+let sectionsCollapsed = false;
 let session,
   draft,
   version = 0,
@@ -111,7 +113,7 @@ function notice(text, error = false) {
   } else console.info("Studio status:", text);
 }
 function authScreen(error = "") {
-  root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><p class="eyebrow">THE HOST STUDIO</p><h1>A little care,<br>behind the scenes.</h1><p>Shape the stories, photographs and small details that welcome your guests.</p><button class="button" id="google-login">Continue with Google <span aria-hidden="true">↗</span></button>${__AROHA_EMULATORS__ ? '<label class="field">Synthetic emulator identity<input type="email" id="emulator-email" value="owner@example.test"></label><button class="small-button" id="emulator-login">Sign in to local emulator</button>' : ""}<p class="auth-note">Access is by invitation. Signing in does not automatically make an account an administrator.</p><p class="error" role="alert">${esc(error)}</p>${auth.currentUser ? '<button class="text-link" id="signout">Use a different account</button>' : ""}<a href="/">Return to the retreat</a></main>`;
+  root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><header class="studio-scene" data-scene="${globalThis.navigator?.connection?.saveData ? "plain" : "farm"}"><div><h1>Site Studio</h1><p>Website changes</p></div><i aria-hidden="true" class="horizon"></i></header><p>Shape the stories, photographs and small details that welcome your guests.</p><button class="button" id="google-login">Continue with Google <span aria-hidden="true">↗</span></button>${__AROHA_EMULATORS__ ? '<label class="field">Synthetic emulator identity<input type="email" id="emulator-email" value="owner@example.test"></label><button class="small-button" id="emulator-login">Sign in to local emulator</button>' : ""}<p class="auth-note">Access is by invitation. Signing in does not automatically make an account an administrator.</p><p class="error" role="alert">${esc(error)}</p>${auth.currentUser ? '<button class="text-link" id="signout">Use a different account</button>' : ""}<a href="/">Return to the retreat</a></main>`;
   document.getElementById("google-login").onclick = async () => {
     try {
       document.getElementById("google-login").disabled = true;
@@ -203,17 +205,29 @@ function field(value, path, key) {
   return `<label class="field">${esc(label)}${["bio", "role", "description", "detail", "answer", "message", "note", "priceNote", "inclusions", "caption"].includes(key) || path.includes(".paragraphs.") || String(value).includes("\n") ? `<textarea rows="3" data-path="${esc(path)}" ${disabled}>${esc(value)}</textarea>` : `<input type="${typeof value === "number" ? "number" : key === "email" ? "email" : key === "mapUrl" ? "url" : "text"}" data-path="${esc(path)}" value="${esc(value)}" ${typeof value === "number" ? 'min="0" step="1"' : ""} ${disabled}>`}</label>${videoField ? `<div class="media-field">${value ? `<video controls muted playsinline preload="none" src="${esc(value)}"></video>` : ""}${disabled ? "" : `<label class="upload-button">Upload web video<input type="file" accept="video/mp4,video/webm" data-upload="${esc(path)}" data-media-type="video"></label>`}<small>Public immediately after upload. MP4 or WebM, under 40 MB. Upload an edited web version; originals stay on your device.</small></div>` : ""}${imageField ? `<div class="media-field">${value ? `<img src="${esc(value)}" alt="Selected photograph preview" loading="lazy">` : ""}${disabled ? "" : `<label class="upload-button">Upload photograph<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" data-upload="${esc(path)}"></label>`}<small>Website media is public immediately after upload. JPEG, PNG, WebP or AVIF; under 10 MB. Originals stay on your device.</small></div>` : ""}`;
 }
 function shell() {
-  root.innerHTML = `<aside class="studio-sidebar"><a href="/" class="studio-logo"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190" height="65"></a><p class="eyebrow">HOST STUDIO</p><div class="studio-module-links"><a href="/admin/" aria-current="page">Website changes</a><a href="/admin/bookings/" target="_blank" rel="noopener noreferrer" aria-label="Bookings, opens in a new tab">Bookings ↗</a></div><nav aria-label="Studio sections">${Object.entries(
-    tabs,
-  )
-    .filter(([k]) => k !== "access" && (k !== "access" || can(session.role, "access")))
+  const sections = Object.entries(tabs).filter(([key]) => key !== "access");
+  const picker = sections.map(([key, [name]]) =>
+    `<option value="${key}" ${tab === key ? "selected" : ""}>${esc(name)}</option>`
+  ).join("");
+  root.innerHTML = `<aside class="studio-sidebar" id="editor-sections"><a href="/" class="studio-logo"><img src="/assets/brand/logo-forest.svg" alt="Aroha Retreat" width="190" height="65"></a><p class="eyebrow">HOST STUDIO</p><div class="studio-module-links"><a href="/admin/" aria-current="page">Website changes</a><a href="/admin/bookings/" target="_blank" rel="noopener noreferrer" aria-label="Bookings, opens in a new tab">Bookings ↗</a></div><nav aria-label="Studio sections">${sections
     .map(
       ([key, [name]]) =>
         `<button data-tab="${key}" ${tab === key ? 'aria-current="page"' : ""}>${esc(name)}</button>`,
     )
     .join(
       "",
-    )}</nav><div class="studio-account"><strong>${esc(session.role)}</strong><span>${esc(session.email)}</span><button class="text-link" id="signout">Sign out</button></div></aside><main class="studio-main"><header class="studio-toolbar"><div><h1>${esc(tabs[tab][0])}</h1><span id="draft-state">${dirty ? "Unsaved changes" : "Draft version " + version}</span></div><div class="toolbar-buttons"><button class="small-button" id="reload">Reload draft</button><button class="small-button" id="export">Export backup</button><button class="small-button" id="preview">Preview</button>${can(session.role, "edit") ? '<button class="button" id="save">Save draft</button>' : ""}${can(session.role, "publish") ? '<button class="button publish" id="publish">Publish</button>' : ""}</div></header><p id="studio-status" role="status" class="studio-status">Draft changes stay private until published. Uploaded media is public.</p><div id="editor"></div></main><dialog id="preview-dialog"><div class="preview-toolbar"><span>Draft preview</span><button class="small-button" id="close-preview">Close preview</button></div><iframe title="Private draft preview" src="/?preview=1"></iframe></dialog><dialog id="confirm-dialog"><form method="dialog"><h2>Publish this draft?</h2><p>This replaces the public website content. The current published revision remains in history.</p><div class="toolbar-buttons"><button class="small-button" value="cancel">Keep editing</button><button class="button" value="publish">Publish now</button></div></form></dialog>`;
+    )}</nav><label class="studio-picker">Section<select id="studio-section" data-md-ready>${picker}</select></label><div class="studio-account"><strong>${esc(session.role)}</strong><span>${esc(session.email)}</span><button class="text-link" id="signout">Sign out</button></div></aside><main class="studio-main"><header class="studio-scene" data-scene="${globalThis.navigator?.connection?.saveData ? "plain" : ({cottages:"stay",contact:"tree",tour:"grove",map:"garden",experiences:"grove",theme:"garden"})[tab] || "farm"}"><div><h1>${esc(tabs[tab][0])}</h1><p>Website changes</p></div><i class="horizon" aria-hidden="true"></i></header><div class="studio-toolbar"><div class="draft-bar"><div class="draft-heading"><button type="button" id="toggle-sections" aria-label="Toggle sections" title="Toggle sections" aria-controls="editor-sections" aria-expanded="${!sectionsCollapsed}"><svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 4v16"/></svg></button><span id="draft-state">${dirty ? "Unsaved changes" : "Draft version " + version}</span></div><div class="toolbar-buttons">${can(session.role, "edit") ? '<button class="button" id="save">Save draft</button>' : ""}${can(session.role, "publish") ? '<button class="button publish" id="publish">Publish</button>' : ""}</div></div><div class="draft-tools"><button class="small-button" id="reload">Reload draft</button><button class="small-button" id="export">Export backup</button><button class="small-button" id="preview">Preview</button></div></div><p id="studio-status" role="status" class="studio-status">Draft changes stay private until published. Uploaded media is public.</p><div id="editor"></div></main><dialog id="preview-dialog"><div class="preview-toolbar"><span>Draft preview</span><button class="small-button" id="close-preview">Close preview</button></div><iframe title="Private draft preview" src="/?preview=1"></iframe></dialog><dialog id="confirm-dialog"><form method="dialog"><h2>Publish this draft?</h2><p>This replaces the public website content. The current published revision remains in history.</p><div class="toolbar-buttons"><button class="small-button" value="cancel">Keep editing</button><button class="button" value="publish">Publish now</button></div></form></dialog>`;
+  root.classList.toggle("sections-collapsed", sectionsCollapsed);
+  document.getElementById("toggle-sections").onclick = (event) => {
+    sectionsCollapsed = !sectionsCollapsed;
+    root.classList.toggle("sections-collapsed", sectionsCollapsed);
+    event.currentTarget.setAttribute("aria-expanded", String(!sectionsCollapsed));
+  };
+  document.getElementById("studio-section").onchange = (event) => {
+    tab = event.target.value;
+    shell();
+    document.getElementById("studio-section").focus();
+  };
   document.querySelectorAll("[data-tab]").forEach(
     (b) =>
       (b.onclick = () => {
@@ -431,6 +445,7 @@ function renderEditor() {
 async function task(fn) {
   if (busy) return;
   busy = true;
+  root.setAttribute("data-studio-working", "");
   document
     .querySelectorAll(".studio-toolbar button")
     .forEach((b) => (b.disabled = true));
@@ -440,6 +455,7 @@ async function task(fn) {
     notice(message(e.message), true);
   } finally {
     busy = false;
+    root.removeAttribute("data-studio-working");
     reportStudioDirty();
     document
       .querySelectorAll(".studio-toolbar button")
@@ -486,7 +502,7 @@ async function load() {
 }
 async function access() {
   const editor = document.getElementById("editor");
-  editor.innerHTML = "<p>Loading people and invitations…</p>";
+  editor.innerHTML = "<p role='status' data-studio-progress>Loading people and invitations…</p>";
   try {
     const [m, i] = await Promise.all([api("/members"), api("/invitations")]);
     if (tab !== "access") return;
@@ -594,7 +610,7 @@ function bindAccess() {
 }
 async function history(cursor = "", append = false) {
   const editor = document.getElementById("editor");
-  if (!append) editor.innerHTML = "<p>Loading published history…</p>";
+  if (!append) editor.innerHTML = "<p role='status' data-studio-progress>Loading published history…</p>";
   try {
     const result = await api(
       "/revisions" + (cursor ? "?cursor=" + cursor : ""),
@@ -656,9 +672,11 @@ window.addEventListener("beforeunload", (e) => {
   }
 });
 function openingStudio(text) {
-  root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><p class="eyebrow">THE HOST STUDIO</p><h1>Opening your studio.</h1><p role="status" aria-live="polite">${esc(text)}</p><a href="/">Return to the retreat</a></main>`;
+  root.innerHTML = `<main class="auth-shell"><a href="/"><img src="/assets/brand/logo-forest.svg" width="230" height="78" alt="Aroha Retreat"></a><p class="eyebrow">THE HOST STUDIO</p><h1>Opening your studio.</h1><p role="status" data-studio-progress aria-live="polite">${esc(text)}</p><a href="/">Return to the retreat</a></main>`;
 }
+const setStudioUser = watchStudioAppearance();
 observeAuth(async (user) => {
+  setStudioUser(null);
   const generation = ++authGeneration;
   if (!user) {
     session = null;
@@ -672,6 +690,7 @@ observeAuth(async (user) => {
     const result = await api("/session", "POST", {});
     if (generation !== authGeneration) return;
     session = result.session;
+    setStudioUser(session.uid);
     openingStudio("Loading your latest draft…");
     await load();
     if (generation !== authGeneration) return;
