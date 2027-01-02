@@ -60,7 +60,7 @@
 :root.material-app #app :is(.desk-queue,.timeline-cell):focus-visible {outline-offset:-4px}
 @media (hover:hover) {
   :root.material-app :is(#app,#studio,#admin,dialog) :is(button:enabled,summary,a):hover {
-    box-shadow:inset 0 0 0 100vmax color-mix(in srgb,currentColor 8%,transparent)
+    box-shadow:inset 0 0 0 var(--space-6) color-mix(in srgb,currentColor 8%,transparent)
   }
 }
 :root.material-app :is(#app,#studio,#admin,dialog) :disabled {cursor:not-allowed}
@@ -341,3 +341,7 @@ body:not(.booking-workspace) #studio .studio-module {height:calc(100dvh - var(--
 :root.material-app dialog .workspace-menu-items button {padding:8px 16px}
 :root.material-app #app #main .timeline strong {margin-block:8px}
 :root.material-app #app #main .agenda-row small {margin-top:0}
+:root.material-app #app #main .agent-activity summary {padding-block:8px}
+:root.material-app #app #main .calendar-tools strong {margin-block:0}
+:root.material-app dialog .md-calendar-actions button {padding:8px 16px}
+:root.material-app dialog.guest-picker .studio-lookup label {margin-top:0}

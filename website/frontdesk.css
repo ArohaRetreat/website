@@ -164,7 +164,7 @@
 .frontdesk-v2 .workspace-quick-list{display:grid;gap:8px}
 .frontdesk-v2 .workspace-quick{display:grid;grid-template-columns:auto 1fr auto;justify-items:start;gap:8px;width:100%;padding:8px 8px;border-radius:12px;border:1px solid var(--md-line);background:var(--md-container);text-align:left;color:var(--md-ink)}
 .frontdesk-v2 .workspace-quick strong,.frontdesk-v2 .workspace-quick small{display:block}
-.frontdesk-v2 .workspace-quick small{font:400 13px/1.25 var(--md-body-font);margin-top:2px}
+.frontdesk-v2 .workspace-quick small{font:400 13px/1.25 var(--md-body-font);margin-top:0}
 .frontdesk-v2 .studio-trend{margin:0}
 .frontdesk-v2 .studio-trend figcaption{color:var(--md-muted);margin-bottom:8px}
 .frontdesk-v2 .trend-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;padding:8px 0}
@@ -843,7 +843,7 @@
   .frontdesk-v2 .agent-welcome h1{font-size:25px}
   .frontdesk-v2 .agent-compose,.frontdesk-v2 .has-chat .agent-compose{display:flex;flex-direction:column;width:calc(100% - 32px);margin-bottom:0}
   .frontdesk-v2 .agent-compose form{min-height:54px;border-radius:12px;padding:8px 8px}
-  .frontdesk-v2 .agent-switch{order:-1;margin:2px 0 8px}
+  .frontdesk-v2 .agent-switch{order:-1;margin:0 0 8px}
   .frontdesk-v2 .studio-surface .agent-switch button{min-height:44px;padding:8px 16px}
   .frontdesk-v2 .agent-note{padding:6px 12px max(8px,env(safe-area-inset-bottom));font-size:12px;line-height:1.35}
   .frontdesk-v2 .agent-scroll [role=log]{padding-inline:0;margin-inline:auto}
